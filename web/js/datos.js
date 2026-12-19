@@ -72,10 +72,13 @@ export const BIOGRAFIA = [
   'En montaje adaptamos el material a su destino. Trabajamos con vídeo horizontal para YouTube, cortes verticales para redes y versiones cuadradas para campañas.'
 ];
 
+// encuadre: punto de recorte en las tiras 3:4. soloGaleria: la foto ya corta
+// una cara en origen, así que solo aparece completa en la galería ampliada.
 export const FOTOS = [
   {
     imagen: './img/thake/adr06909.jpg',
-    alt: 'Comprobación de imagen en el monitor de cámara'
+    alt: 'Comprobación de imagen en el monitor de cámara',
+    encuadre: '100% 50%'
   },
   {
     imagen: './img/thake/adr03214.jpg',
@@ -83,7 +86,8 @@ export const FOTOS = [
   },
   {
     imagen: './img/thake/adr03164.jpg',
-    alt: 'Rodaje en un plató con público'
+    alt: 'Rodaje en un plató con público',
+    encuadre: '50% 100%'
   },
   {
     imagen: './img/thake/adr06788.jpg',
@@ -95,7 +99,8 @@ export const FOTOS = [
   },
   {
     imagen: './img/thake/adr05237.jpg',
-    alt: 'Claqueta frente al objetivo en un rodaje de interior'
+    alt: 'Claqueta frente al objetivo en un rodaje de interior',
+    soloGaleria: true
   },
   {
     imagen: './img/thake/adr03245.jpg',
@@ -103,11 +108,13 @@ export const FOTOS = [
   },
   {
     imagen: './img/thake/adr05090.jpg',
-    alt: 'Preparación de sonido en el set'
+    alt: 'Preparación de sonido en el set',
+    soloGaleria: true
   },
   {
     imagen: './img/thake/adr06656.jpg',
-    alt: 'Seguimiento del rodaje en el monitor'
+    alt: 'Seguimiento del rodaje en el monitor',
+    encuadre: '50% 0%'
   },
   {
     imagen: './img/thake/adr06666.jpg',
@@ -119,7 +126,8 @@ export const FOTOS = [
   },
   {
     imagen: './img/thake/adr06741.jpg',
-    alt: 'El equipo de cámara revisa el encuadre'
+    alt: 'El equipo de cámara revisa el encuadre',
+    soloGaleria: true
   },
   {
     imagen: './img/thake/adr06847.jpg',
@@ -135,19 +143,23 @@ export const FOTOS = [
   },
   {
     imagen: './img/thake/img_1872.jpeg',
-    alt: 'Primer plano de un rodaje en un comercio'
+    alt: 'Primer plano de un rodaje en un comercio',
+    soloGaleria: true
   },
   {
     imagen: './img/thake/img_1874.jpeg',
-    alt: 'Equipo de producción en un establecimiento de telefonía'
+    alt: 'Equipo de producción en un establecimiento de telefonía',
+    encuadre: '30% 50%'
   },
   {
     imagen: './img/thake/img_4437.jpeg',
-    alt: 'El equipo en el decorado del videoclip de Jenn Ríos'
+    alt: 'El equipo en el decorado del videoclip de Jenn Ríos',
+    soloGaleria: true
   },
   {
     imagen: './img/thake/img_4438.jpeg',
-    alt: 'Rodaje del videoclip de Mujer cansada'
+    alt: 'Rodaje del videoclip de Mujer cansada',
+    encuadre: '25% 50%'
   },
   {
     imagen: './img/thake/img_7480.jpeg',

@@ -104,7 +104,7 @@ export function renderInicio(raiz, ctx) {
           <div class="presentacion-estudio">
             ${datos.PRESENTACION.map(texto => `<p>${esc(texto)}</p>`).join('')}
           </div>
-          ${tiraFotos([0, 6, 8, 16, 5, 11])}
+          ${tiraFotos([0, 6, 8, 16, 20, 2])}
         </section>
 
         <section class="bloque-sep" aria-labelledby="titCaps">

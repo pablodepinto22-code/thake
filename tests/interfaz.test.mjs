@@ -73,3 +73,19 @@ test('todas las imágenes tienen dimensiones y las variantes locales existen', (
     }
   }
 });
+
+test('las tiras de fotos recortadas no usan fotos que cortan caras en origen', () => {
+  const estudio = {};
+  renderEstudio(estudio, ctx);
+  const fotografia = {};
+  renderServicios(fotografia, { ...ctx, ui: { servTab: 'fotografia' } });
+  const tiras = [inicio, estudio.innerHTML, fotografia.innerHTML]
+    .flatMap(html => [...html.matchAll(/<div class="tira-fotos">([\s\S]*?)<\/div>/g)].map(m => m[1]));
+  assert.equal(tiras.length, 3);
+  for (const tira of tiras) {
+    const indices = [...tira.matchAll(/data-foto="(\d+)"/g)].map(m => Number(m[1]));
+    assert.equal(indices.length, 6);
+    for (const i of indices) assert.ok(!datos.FOTOS[i].soloGaleria, `${datos.FOTOS[i].imagen} no cabe en una tira`);
+  }
+  assert.match(inicio, /style="object-position:50% 0%"/);
+});

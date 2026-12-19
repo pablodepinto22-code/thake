@@ -62,7 +62,7 @@ export function piezasServicio(categoria) {
 export function tiraFotos(indices) {
   return `<div class="tira-fotos">
     ${indices.map(i => `<button type="button" data-foto="${i}" aria-label="Ampliar foto · ${esc(FOTOS[i].alt)}">
-      ${imagen(FOTOS[i].imagen, FOTOS[i].alt, '(max-width: 800px) 29vw, 15vw')}
+      ${imagen(FOTOS[i].imagen, FOTOS[i].alt, '(max-width: 800px) 29vw, 15vw', { encuadre: FOTOS[i].encuadre })}
     </button>`).join('')}
   </div>
   <button type="button" class="btn-texto" data-foto="${indices[0]}">Ver las ${FOTOS.length} fotos ${ico('diagonal')}</button>`;

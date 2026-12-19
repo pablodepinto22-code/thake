@@ -40,7 +40,7 @@ export function renderServicios(raiz, ctx) {
             Ver piezas de esta disciplina ${ico('flecha')}
           </button>
         </div>
-        ${actual.id === 'fotografia' ? tiraFotos([4, 1, 7, 9, 15, 13]) : piezasServicio(actual.id)}
+        ${actual.id === 'fotografia' ? tiraFotos([4, 1, 12, 9, 0, 13]) : piezasServicio(actual.id)}
         <div class="serv-intro-grid">
           <div>
             <span class="etiqueta">Capítulo ${esc(actual.numero)} · ${esc(actual.nombre)}</span>

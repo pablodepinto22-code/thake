@@ -401,8 +401,11 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 [data-abrir-proyecto="spotahome"] .poster-marco { aspect-ratio: 16 / 9; }
 [data-abrir-proyecto="spotahome"] .poster-marco img { object-fit: contain; transform: none; }
 [data-abrir-proyecto="pereira-lg"] .poster-marco img { object-position: center 8%; transform: none; }
-/* Flavia queda centrada entre la estantería y los libros de la mesa, sin el techo oscuro. */
-[data-abrir-proyecto="flavia-casa-del-libro"] .poster-marco img { object-position: center 72%; }
+[data-abrir-proyecto="flavia-casa-del-libro"] .poster-marco img { object-position: center 50%; }
+/* En la cuadrícula 16:10 el corte es más bajo: gorra, mirada y barba completas. */
+.trabajos-grid [data-abrir-proyecto="pereira-lg"] .poster-marco img { object-position: center 22%; }
+/* En la portada 4:5, Flavia queda entre la estantería y los libros, sin el techo oscuro. */
+.galeria-asimetrica [data-abrir-proyecto="flavia-casa-del-libro"] .poster-marco img { object-position: center 72%; }
 
 .poster-tag {
   position: absolute;

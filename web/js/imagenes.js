@@ -34,12 +34,13 @@ const formatos = {
   'img_7480': [2560, 1707, [400, 800, 1280]]
 };
 
-export function imagen(ruta, alt, sizes, { diferida = true } = {}) {
+// encuadre: object-position para que el recorte no corte caras.
+export function imagen(ruta, alt, sizes, { diferida = true, encuadre = '' } = {}) {
   const clave = ruta.split('/').pop().split('.')[0];
   const [ancho, alto, variantes] = formatos[clave];
   const fuentes = variantes.map(w => `./img/formatos/${clave}-${w}.webp ${w}w`);
   fuentes.push(`${ruta} ${ancho}w`);
   return `<img src="${esc(ruta)}" width="${esc(ancho)}" height="${esc(alto)}"
-    srcset="${esc(fuentes.join(', '))}" sizes="${esc(sizes)}" alt="${esc(alt)}"
+    srcset="${esc(fuentes.join(', '))}" sizes="${esc(sizes)}" alt="${esc(alt)}"${encuadre ? ` style="object-position:${esc(encuadre)}"` : ''}
     ${diferida ? 'loading="lazy"' : ''} decoding="async" draggable="false">`;
 }

@@ -52,7 +52,7 @@ export function renderEstudio(raiz, ctx) {
         <div class="bloque-cab">
           <h2 id="titRodajes">En el <span class="enfasis">rodaje</span></h2>
         </div>
-        ${tiraFotos([18, 12, 14, 3, 10, 17])}
+        ${tiraFotos([18, 12, 14, 3, 10, 9])}
       </section>
 
       <section class="bloque-sep" aria-labelledby="titPrincipios">

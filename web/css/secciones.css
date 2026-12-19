@@ -929,7 +929,7 @@
 .serv-pieza:hover img, .tira-fotos button:hover img, .video-portada:hover img { transform: scale(1.05); }
 .serv-pieza[data-abrir-proyecto="spotahome"] img,
 .video-portada[data-video="spotahome"] img { object-fit: contain; transform: none; }
-.serv-pieza[data-abrir-proyecto="pereira-lg"] img { object-position: center 15%; }
+.serv-pieza[data-abrir-proyecto="pereira-lg"] img { object-position: center 31%; }
 .serv-pieza span {
   position: absolute;
   inset: auto 0 0;

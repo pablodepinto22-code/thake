@@ -404,7 +404,7 @@ function abrirProyecto(id) {
   titulo.textContent = t.titulo;
   cuerpo.scrollTop = 0;
   cuerpo.innerHTML = `
-    ${t.vimeo ? portadaVideo(t) : tiraFotos([1, 4, 17, 0, 3, 5])}
+    ${t.vimeo ? portadaVideo(t) : tiraFotos([1, 4, 10, 0, 3, 20])}
     <p class="modal-obra-txt">${esc(t.resumen)}</p>
     <dl class="modal-obra-meta">
       <div><dt>Cliente / contexto</dt><dd>${esc(t.cliente)}</dd></div>
