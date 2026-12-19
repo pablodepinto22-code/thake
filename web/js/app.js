@@ -111,6 +111,7 @@ async function copiarTexto(texto, mensajeOk = 'Copiado al portapapeles.') {
 const ctx = { ui, datos, esc, ico, icoTxt, formatoDuracion, mostrarToast, copiarTexto };
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tFundido = 0;
+let tViaje = 0;
 
 /* ==================== TIMECODE EN PORTADA ==================== */
 let tcTimer = 0;
@@ -275,6 +276,7 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
   if (extra) Object.assign(ui, extra);
   if (!VISTAS.includes(vista)) vista = 'inicio';
 
+  const vistaAnterior = ui.vista;
   const mismaVista = vista === ui.vista && document.documentElement.dataset.vista === vista;
   ui.vista = vista;
   if (empujarHash) {
@@ -295,15 +297,31 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
     return;
   }
   clearTimeout(tFundido);
+  clearTimeout(tViaje);
+  const raiz = document.documentElement;
   if (!main || sinMovimiento() || mismaVista) {
+    raiz.classList.remove('viajando-camara');
     ejecutar();
     return;
   }
+
+  const conCamara3D = raiz.classList.contains('escena-lista');
   main.classList.add('fundiendo');
+  if (conCamara3D) {
+    actualizarNavActiva();
+    raiz.classList.add('viajando-camara');
+    window.dispatchEvent(new CustomEvent('thake:transicion', {
+      detail: { desde: vistaAnterior, hacia: vista }
+    }));
+  }
+
   tFundido = setTimeout(() => {
     ejecutar();
     requestAnimationFrame(() => main.classList.remove('fundiendo'));
-  }, 110);
+    if (conCamara3D) {
+      tViaje = setTimeout(() => raiz.classList.remove('viajando-camara'), 200);
+    }
+  }, conCamara3D ? 320 : 110);
 }
 
 /* ==================== TEMA Y 3D ==================== */

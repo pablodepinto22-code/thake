@@ -4,12 +4,14 @@
 
 .main.fundiendo {
   opacity: 0;
-  transition: opacity 120ms ease;
+  transform: scale(0.988);
+  transition: opacity 180ms ease, transform 220ms ease;
 }
 
 .main {
   opacity: 1;
-  transition: opacity 190ms ease;
+  transform: scale(1);
+  transition: opacity 280ms ease, transform 320ms ease;
 }
 
 :is(a, button, summary, input, textarea, select):focus-visible {

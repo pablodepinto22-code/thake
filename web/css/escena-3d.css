@@ -19,27 +19,39 @@ html.escena-lista .escena-lienzo {
   opacity: 1;
 }
 
-/* Velo cinematográfico: centro despejado, viñeta suave para proteger tipografía */
+/* Velo cinematográfico: cámara protagonista en inicio, contraste equilibrado en interior */
 .escena-velo {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 280ms ease;
   background:
-    radial-gradient(ellipse 75% 65% at 54% 42%, color-mix(in srgb, var(--bg) 52%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 72%, color-mix(in srgb, var(--bg) 96%, transparent) 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bg) 80%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 30%, color-mix(in srgb, var(--bg) 82%, transparent) 76%, var(--bg) 100%);
+    radial-gradient(ellipse 72% 64% at 50% 46%, color-mix(in srgb, var(--bg) 34%, transparent) 0%, color-mix(in srgb, var(--bg) 68%, transparent) 72%, color-mix(in srgb, var(--bg) 92%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 72%, transparent) 0%, color-mix(in srgb, var(--bg) 42%, transparent) 30%, color-mix(in srgb, var(--bg) 76%, transparent) 78%, var(--bg) 100%);
 }
 
 html[data-vista="inicio"] .escena-velo {
   background:
-    radial-gradient(ellipse 72% 62% at 52% 38%, transparent 0%, color-mix(in srgb, var(--bg) 42%, transparent) 68%, color-mix(in srgb, var(--bg) 90%, transparent) 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bg) 46%, transparent) 0%, transparent 24%, color-mix(in srgb, var(--bg) 78%, transparent) 72%, var(--bg) 100%);
+    radial-gradient(ellipse 68% 60% at 50% 40%, transparent 0%, color-mix(in srgb, var(--bg) 28%, transparent) 66%, color-mix(in srgb, var(--bg) 86%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 36%, transparent) 0%, transparent 24%, color-mix(in srgb, var(--bg) 72%, transparent) 76%, var(--bg) 100%);
 }
 
 html[data-theme="light"] .escena-velo {
   background:
-    radial-gradient(ellipse 75% 65% at 54% 42%, color-mix(in srgb, var(--bg) 32%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 70%, var(--bg) 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 56%, transparent) 24%, color-mix(in srgb, var(--bg) 78%, transparent) 74%, var(--bg) 100%);
+    radial-gradient(ellipse 72% 64% at 50% 46%, color-mix(in srgb, var(--bg) 26%, transparent) 0%, color-mix(in srgb, var(--bg) 68%, transparent) 72%, color-mix(in srgb, var(--bg) 96%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 76%, transparent) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 26%, color-mix(in srgb, var(--bg) 74%, transparent) 76%, var(--bg) 100%);
+}
+
+html[data-theme="light"][data-vista="inicio"] .escena-velo {
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 40%, transparent 0%, color-mix(in srgb, var(--bg) 22%, transparent) 68%, color-mix(in srgb, var(--bg) 88%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 32%, transparent) 0%, transparent 26%, color-mix(in srgb, var(--bg) 70%, transparent) 78%, var(--bg) 100%);
+}
+
+html.viajando-camara .escena-velo {
+  opacity: 0.22;
 }
 
 /* Marcas de visor de cámara discretas en pantallas anchas */
@@ -59,7 +71,7 @@ html[data-theme="light"] .escena-velo {
   position: absolute;
   width: 16px;
   height: 16px;
-  border-color: color-mix(in srgb, var(--texto) 28%, transparent);
+  border-color: color-mix(in srgb, var(--texto) 32%, transparent);
   border-style: solid;
   border-width: 0;
 }
@@ -92,6 +104,85 @@ html[data-theme="light"] .escena-velo {
 .visor-tele strong { color: var(--texto-2); }
 .visor-tele .punto-rec { width: 5px; height: 5px; border-radius: 50%; background: var(--acento); }
 
+/* Rail lateral interactivo de profundidad dentro de la cámara */
+.camara-rail {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 90;
+  display: none;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 8px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--borde);
+}
+
+@media (min-width: 1280px) {
+  html.escena-lista .camara-rail { display: flex; }
+}
+
+.camara-rail-pista {
+  position: relative;
+  width: 2px;
+  background: var(--borde);
+  flex: none;
+}
+
+.camara-rail-pista i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 8%;
+  background: var(--texto);
+  transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.camara-rail-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.camara-rail-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background: transparent;
+  border: 0;
+  color: var(--mutado);
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  transition: color var(--t-rapido), background var(--t-rapido);
+}
+
+.camara-rail-btn strong {
+  font-weight: 600;
+}
+
+.camara-rail-btn:hover,
+.camara-rail-btn:focus-visible {
+  color: var(--texto);
+  background: color-mix(in srgb, var(--texto) 8%, transparent);
+}
+
+.camara-rail-btn.activo {
+  color: var(--texto);
+}
+
+.camara-rail-btn.activo strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Respaldo estático para ahorro de batería o sin WebGL 2 */
 .escena-imagen {
   right: 0;
@@ -105,12 +196,14 @@ html[data-theme="light"] .escena-velo {
 
 html[data-theme="light"] .escena-imagen { opacity: 0.12; }
 
-/* Halo sutil tras titulares para contraste impecable sobre pantallas 3D */
+/* Halo sutil tras titulares para contraste impecable sobre la cámara 3D */
 html.escena-on .hero-titulo,
 html.escena-on .vista h1 {
-  text-shadow: 0 2px 28px color-mix(in srgb, var(--bg) 70%, transparent);
+  text-shadow: 0 2px 28px color-mix(in srgb, var(--bg) 78%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .escena-lienzo { transition: none; }
+  .escena-lienzo,
+  .escena-velo,
+  .camara-rail-pista i { transition: none; }
 }

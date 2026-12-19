@@ -1,30 +1,178 @@
 /* ==========================================================================
-   MOTOR DE CÁMARA Y CICLO DE VIDA 3D · THAKE STUDIO (web/js/fondo-3d.js)
-   Cámara orbital amortiguada por vista, scroll, parallax de ratón y eventos
-   de foco (thake:foco) al explorar el índice de filmografía.
+   MOTOR DE CÁMARA Y VUELO ÓPTICO 3D · THAKE STUDIO (web/js/fondo-3d.js)
+   Vuela físicamente desde el exterior de la cámara de cine hacia su interior
+   (Matte Box → Óptica → Diafragma → Obturador → Sensor Full-Frame CMOS)
+   al cambiar de pestaña, manteniendo anguloCercano, watchdog, DPR adaptativo
+   y respaldo limpio (?3d=0 / sin WebGL2).
    ========================================================================== */
 import { vestirEstudio } from './escena-estudio.js';
 import { VERSION } from './version.js';
 
-const VISTAS = ['inicio', 'servicios', 'trabajos', 'estudio', 'contacto', 'legal'];
+const VISTAS = ['inicio', 'trabajos', 'servicios', 'estudio', 'contacto', 'legal'];
+const ORDEN_RAIL = ['inicio', 'trabajos', 'servicios', 'estudio', 'contacto'];
 
-const PLANOS = {
-  inicio:    [[14, 15, 74, 0, 5, 0], [34, 19, 60, 0, 8, 0]],
-  servicios: [[-36, 17, 50, 0, 9, 0], [-14, 24, 56, 0, 9, 0]],
-  trabajos:  [[6, 30, 66, 0, 9, 0], [44, 16, 44, 0, 10, 0]],
-  estudio:   [[-44, 16, -28, 0, 10, 0], [-20, 22, -46, 0, 9, 0]],
-  contacto:  [[38, 15, -32, 0, 10, 0], [16, 20, -46, 0, 9, 0]],
-  legal:     [[0, 60, 38, 0, 8, 0], [0, 52, 48, 0, 8, 0]]
+export const ESTACIONES_CAMARA = {
+  inicio: {
+    id: 'inicio',
+    codigo: '01',
+    nombre: 'EXTERIOR',
+    corto: 'EXT',
+    profundidad: 0,
+    interior: false,
+    lente: '35MM',
+    apertura: 'T1.8',
+    fov: 42,
+    iris: 0.34,
+    pos: [[23, 16.8, 52], [11, 14.0, 35]],
+    look: [[1.2, 9.2, 1.5], [0, 10.6, 4.0]]
+  },
+  trabajos: {
+    id: 'trabajos',
+    codigo: '02',
+    nombre: 'ÓPTICA',
+    corto: 'LENTE',
+    profundidad: 0.28,
+    interior: true,
+    lente: '24MM',
+    apertura: 'T2.0',
+    fov: 50,
+    iris: 0.80,
+    pos: [[0.8, 11.3, 18.0], [-0.6, 11.1, 12.8]],
+    look: [[0, 11.0, -4], [0, 11.0, -10]]
+  },
+  servicios: {
+    id: 'servicios',
+    codigo: '03',
+    nombre: 'DIAFRAGMA',
+    corto: 'IRIS',
+    profundidad: 0.52,
+    interior: true,
+    lente: '50MM',
+    apertura: 'T2.8',
+    fov: 54,
+    iris: 0.60,
+    pos: [[0.5, 11.2, 9.6], [-0.4, 11.0, 6.4]],
+    look: [[0, 11.0, -12], [0, 11.0, -15]]
+  },
+  estudio: {
+    id: 'estudio',
+    codigo: '04',
+    nombre: 'OBTURADOR',
+    corto: 'SHUTTER',
+    profundidad: 0.76,
+    interior: true,
+    lente: '85MM',
+    apertura: 'T1.4',
+    fov: 56,
+    iris: 0.96,
+    pos: [[1.4, 11.5, 2.0], [-1.2, 10.8, -0.4]],
+    look: [[0, 11.0, -14], [0, 11.0, -15.5]]
+  },
+  contacto: {
+    id: 'contacto',
+    codigo: '05',
+    nombre: 'SENSOR FF',
+    corto: 'SENSOR',
+    profundidad: 1.0,
+    interior: true,
+    lente: '100MM',
+    apertura: 'T2.8',
+    fov: 52,
+    iris: 0.96,
+    pos: [[0.4, 11.1, -6.2], [-0.4, 11.0, -9.2]],
+    look: [[0, 11.0, -15.5], [0, 11.0, -15.5]]
+  },
+  legal: {
+    id: 'legal',
+    codigo: '06',
+    nombre: 'PLANO CAD',
+    corto: 'PLANO',
+    profundidad: 0,
+    interior: false,
+    lente: '18MM',
+    apertura: 'T4.0',
+    fov: 42,
+    iris: 0.45,
+    pos: [[0, 44, 14], [0, 38, 22]],
+    look: [[0, 11, -1], [0, 11, -2]]
+  }
 };
 
-const TELEMETRIA = {
-  inicio:    { lente: '35MM', apertura: 'T1.8', escena: 'PLATÓ 01' },
-  servicios: { lente: '50MM', apertura: 'T2.0', escena: 'ÓPTICA' },
-  trabajos:  { lente: '24MM', apertura: 'T2.8', escena: 'ARCHIVO' },
-  estudio:   { lente: '85MM', apertura: 'T1.4', escena: 'ESTUDIO' },
-  contacto:  { lente: '100MM', apertura: 'T2.8', escena: 'CALL SHEET' },
-  legal:     { lente: '18MM', apertura: 'T4.0', escena: 'BASE' }
-};
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function lerp3(a, b, t) {
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+}
+
+function bezier2(p0, p1, p2, t) {
+  const m = 1 - t;
+  return [
+    m * m * p0[0] + 2 * m * t * p1[0] + t * t * p2[0],
+    m * m * p0[1] + 2 * m * t * p1[1] + t * t * p2[1],
+    m * m * p0[2] + 2 * m * t * p1[2] + t * t * p2[2]
+  ];
+}
+
+function bezier3(p0, p1, p2, p3, t) {
+  const m = 1 - t;
+  return [
+    m * m * m * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t * t * t * p3[0],
+    m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1],
+    m * m * m * p0[2] + 3 * m * m * t * p1[2] + 3 * m * t * t * p2[2] + t * t * t * p3[2]
+  ];
+}
+
+function suavizar(x) {
+  const c = Math.max(0, Math.min(1, x));
+  return c * c * (3 - 2 * c);
+}
+
+function easeInOutCubic(x) {
+  const c = Math.max(0, Math.min(1, x));
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
+export function obtenerEstacionCamara(vista, progreso = 0) {
+  const est = ESTACIONES_CAMARA[vista] || ESTACIONES_CAMARA.inicio;
+  const k = suavizar(progreso);
+  return {
+    estacion: est,
+    interior: est.interior,
+    pos: lerp3(est.pos[0], est.pos[1], k),
+    look: lerp3(est.look[0], est.look[1], k),
+    fov: est.fov,
+    iris: est.iris,
+    profundidad: est.profundidad
+  };
+}
+
+export function calcularTrayectoriaCamara(origen, destino, u) {
+  const raw = Math.max(0, Math.min(1, u));
+  const t = easeInOutCubic(raw);
+  const impulso = Math.sin(raw * Math.PI);
+
+  let pos;
+  if (!origen.interior && destino.interior) {
+    pos = bezier3(origen.pos, [0, 11.0, 24.5], [0, 11.0, 17.5], destino.pos, t);
+  } else if (origen.interior && !destino.interior) {
+    pos = bezier3(origen.pos, [0, 11.0, 17.5], [0, 11.0, 24.5], destino.pos, t);
+  } else if (origen.interior && destino.interior) {
+    const ctrl = [0, 11.0, (origen.pos[2] + destino.pos[2]) * 0.5];
+    pos = bezier2(origen.pos, ctrl, destino.pos, t);
+  } else {
+    const ctrl = lerp3(origen.pos, destino.pos, 0.5);
+    pos = bezier2(origen.pos, ctrl, destino.pos, t);
+  }
+
+  const look = lerp3(origen.look, destino.look, t);
+  const fov = lerp(origen.fov, destino.fov, t) + impulso * 7.5;
+  const iris = Math.min(1, lerp(origen.iris, destino.iris, t) + impulso * 0.38);
+  const profundidad = lerp(origen.profundidad, destino.profundidad, t);
+
+  return { pos, look, fov, iris, profundidad, impulso };
+}
 
 const CLAVE_OFF = 'thake-3d-off';
 const CLAVE_ARRANQUE = 'thake-3d-arranque';
@@ -96,6 +244,12 @@ export function puedeFondo3D(lienzo = document.createElement('canvas')) {
 
 export const fondo3DApagadoManual = () => leer(CLAVE_OFF) === 'manual';
 
+function limpiarElementos3D() {
+  document.getElementById('fondo3D')?.remove();
+  document.querySelectorAll('.escena-velo, .visor-hud, .visor-tele, .camara-rail').forEach(e => e.remove());
+  document.documentElement.classList.remove('escena-on', 'escena-lista', 'escena-interactiva', 'viajando-camara');
+}
+
 export async function iniciarFondo3D() {
   if (controladorActivo) return controladorActivo;
   if (document.getElementById('fondo3D')) return null;
@@ -104,7 +258,7 @@ export async function iniciarFondo3D() {
   const modo = puedeFondo3D(lienzo);
   document.documentElement.classList.toggle('escena-apagada', !modo);
   if (!modo) {
-    document.documentElement.classList.remove('escena-on', 'escena-lista', 'escena-interactiva');
+    document.documentElement.classList.remove('escena-on', 'escena-lista', 'escena-interactiva', 'viajando-camara');
     return null;
   }
   if (modo === 'imagen') {
@@ -121,9 +275,7 @@ export async function iniciarFondo3D() {
     return controladorActivo;
   } catch (err) {
     poner(CLAVE_ARRANQUE, null);
-    document.getElementById('fondo3D')?.remove();
-    document.querySelectorAll('.escena-velo, .visor-hud, .visor-tele').forEach(e => e.remove());
-    document.documentElement.classList.remove('escena-on', 'escena-lista', 'escena-interactiva');
+    limpiarElementos3D();
     montarImagen();
     console.warn('[3d]', err?.message || err);
     return null;
@@ -134,9 +286,7 @@ export async function alternarFondo3D() {
   if (controladorActivo || document.getElementById('fondo3D')) {
     controladorActivo?.detener();
     controladorActivo = null;
-    document.getElementById('fondo3D')?.remove();
-    document.querySelectorAll('.escena-velo, .visor-hud, .visor-tele').forEach(e => e.remove());
-    document.documentElement.classList.remove('escena-on', 'escena-lista', 'escena-interactiva');
+    limpiarElementos3D();
     poner(CLAVE_OFF, 'manual');
     return false;
   }
@@ -167,18 +317,44 @@ function crearHud() {
   marco.className = 'visor-hud';
   marco.setAttribute('aria-hidden', 'true');
   marco.innerHTML = '<i class="visor-esq visor-esq-1"></i><i class="visor-esq visor-esq-2"></i><i class="visor-esq visor-esq-3"></i><i class="visor-esq visor-esq-4"></i>';
+
   const tele = document.createElement('div');
   tele.className = 'visor-tele';
   tele.id = 'visorTele';
   tele.setAttribute('aria-hidden', 'true');
-  tele.innerHTML = '<span class="punto-rec"></span><strong>35MM</strong><span>T1.8</span><span>PLATÓ 01</span><span>24 FPS</span>';
-  return { marco, tele };
+
+  const rail = document.createElement('nav');
+  rail.className = 'camara-rail';
+  rail.id = 'camaraRail';
+  rail.setAttribute('aria-label', 'Profundidad dentro de la cámara 3D');
+  rail.innerHTML = `
+    <div class="camara-rail-pista" aria-hidden="true"><i id="camaraRailBar"></i></div>
+    <div class="camara-rail-lista">
+      ${ORDEN_RAIL.map(id => {
+        const est = ESTACIONES_CAMARA[id];
+        return `<button type="button" class="camara-rail-btn" data-ir="${est.id}" data-rail-vista="${est.id}"><span>${est.codigo}</span><strong>${est.corto}</strong></button>`;
+      }).join('')}
+    </div>
+  `;
+
+  return { marco, tele, rail };
 }
 
-function actualizarTelemetria(tele, vista) {
-  if (!tele) return;
-  const t = TELEMETRIA[vista] || TELEMETRIA.inicio;
-  tele.innerHTML = `<span class="punto-rec"></span><strong>${t.lente}</strong><span>${t.apertura}</span><span>${t.escena}</span><span>24 FPS</span>`;
+function actualizarHud(tele, rail, vista) {
+  const est = ESTACIONES_CAMARA[vista] || ESTACIONES_CAMARA.inicio;
+  if (tele) {
+    tele.innerHTML = `<span class="punto-rec"></span><strong>${est.lente}</strong><span>${est.apertura}</span><span>${est.codigo} ${est.nombre}</span><span>24 FPS</span>`;
+  }
+  if (rail) {
+    const bar = rail.querySelector('#camaraRailBar');
+    if (bar) bar.style.height = `${Math.max(8, Math.round(est.profundidad * 100))}%`;
+    for (const btn of rail.querySelectorAll('[data-rail-vista]')) {
+      const act = btn.dataset.railVista === est.id;
+      btn.classList.toggle('activo', act);
+      if (act) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
+    }
+  }
 }
 
 function montar(THREE, lienzo) {
@@ -191,8 +367,9 @@ function montar(THREE, lienzo) {
   const velo = document.createElement('div');
   velo.className = 'escena-velo';
   velo.setAttribute('aria-hidden', 'true');
-  const { marco, tele } = crearHud();
+  const { marco, tele, rail } = crearHud();
   document.body.prepend(lienzo, velo, marco, tele);
+  document.body.appendChild(rail);
 
   const renderer = new THREE.WebGLRenderer({ canvas: lienzo, context: lienzo.getContext('webgl2') });
   const dprMax = tactil ? Math.min(window.devicePixelRatio || 1, 2) : Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
@@ -200,7 +377,7 @@ function montar(THREE, lienzo) {
   renderer.setPixelRatio(dpr);
 
   const escena = new THREE.Scene();
-  const camara = new THREE.PerspectiveCamera(44, 1, 0.5, 420);
+  const camara = new THREE.PerspectiveCamera(42, 1, 0.35, 360);
   const tiempo = { value: 0 };
   const estudio = vestirEstudio(THREE, escena, tiempo, tactil);
 
@@ -214,23 +391,32 @@ function montar(THREE, lienzo) {
     sucio = true;
   }
 
-  const actual = { p: new THREE.Vector3(), o: new THREE.Vector3() };
-  const meta = { p: new THREE.Vector3(), o: new THREE.Vector3() };
-  const orbita = new THREE.Vector3();
-  const orbitaMeta = new THREE.Vector3();
-  const vel = { p: new THREE.Vector3(), o: new THREE.Vector3() };
-  const vA = new THREE.Vector3();
-  const vB = new THREE.Vector3();
+  const actual = {
+    pos: new THREE.Vector3(17, 15.2, 39),
+    look: new THREE.Vector3(0, 11.2, 2),
+    fov: 42,
+    iris: 0.34,
+    profundidad: 0,
+    interior: false
+  };
+  const velPos = new THREE.Vector3();
+  const velLook = new THREE.Vector3();
   const dA = new THREE.Vector3();
   const dB = new THREE.Vector3();
 
   let vista = '';
   let progreso = 0;
-  let nuevaVista = true;
-  let viajeOrbita = 0.45;
   let focoOffset = 0;
-  const VIAJE = 0.38;
   let ptrX = 0, ptrY = 0, ptrMetaX = 0, ptrMetaY = 0;
+  let enfoque = 0;
+
+  // Estado del vuelo óptico entre estaciones
+  const DURACION_VUELO = 0.72;
+  let enVuelo = false;
+  let vueloT = 0;
+  let vueloOrigen = null;
+  let vueloDestinoVista = 'inicio';
+  let pulsoTransicion = 0;
 
   function amortiguar(cur, obj, v, tau, dt) {
     const w = 2 / tau;
@@ -242,32 +428,22 @@ function montar(THREE, lienzo) {
     cur.copy(obj).add(dA.add(dB).multiplyScalar(e));
   }
 
-  function calcularMeta() {
-    const [a, b] = PLANOS[vista] || PLANOS.inicio;
-    const k = suavizar(progreso);
-    meta.p.copy(vA.set(a[0], a[1], a[2])).lerp(vB.set(b[0], b[1], b[2]), k);
-    meta.o.copy(vA.set(a[3], a[4], a[5])).lerp(vB.set(b[3], b[4], b[5]), k);
-    const dx = meta.p.x - meta.o.x;
-    const dz = meta.p.z - meta.o.z;
-    const angulo = Math.atan2(dx, dz) * 180 / Math.PI + focoOffset;
-    orbitaMeta.set(anguloCercano(orbita.x, angulo + ptrX * 10), meta.p.y - meta.o.y - ptrY * 4.5, Math.hypot(dx, dz));
-    if (!visible) {
-      orbita.copy(orbitaMeta);
-      actual.o.copy(meta.o);
-    }
-    if (nuevaVista) {
-      vel.p.set(0, 0, 0);
-      vel.o.set(0, 0, 0);
-      viajeOrbita = Math.max(VIAJE, Math.abs(orbitaMeta.x - orbita.x) / 240);
-      nuevaVista = false;
-    }
-  }
-
-  function situarCamara() {
-    const rad = orbita.x * Math.PI / 180;
-    actual.p.set(Math.sin(rad) * orbita.z, orbita.y, Math.cos(rad) * orbita.z).add(actual.o);
-    camara.position.copy(actual.p);
-    camara.lookAt(actual.o);
+  function arrancarVuelo(destinoVista) {
+    vueloDestinoVista = VISTAS.includes(destinoVista) ? destinoVista : 'inicio';
+    const estAct = ESTACIONES_CAMARA[vista] || ESTACIONES_CAMARA.inicio;
+    vueloOrigen = {
+      interior: actual.profundidad > 0.08 ? true : estAct.interior,
+      pos: [actual.pos.x, actual.pos.y, actual.pos.z],
+      look: [actual.look.x, actual.look.y, actual.look.z],
+      fov: actual.fov,
+      iris: actual.iris,
+      profundidad: actual.profundidad
+    };
+    vueloT = 0;
+    enVuelo = true;
+    velPos.set(0, 0, 0);
+    velLook.set(0, 0, 0);
+    despertar(3800);
   }
 
   let altoPagina = 0;
@@ -281,17 +457,30 @@ function montar(THREE, lienzo) {
     progreso = Math.min(1, Math.max(0, window.scrollY / max));
   }
 
-  function leerVista() {
+  function leerVista({ inicial = false } = {}) {
     const v = VISTAS.includes(raiz.dataset.vista) ? raiz.dataset.vista : 'inicio';
     if (v === vista) return;
+    const primera = inicial || !vista;
     vista = v;
     focoOffset = 0;
     estudio.enfocar(-1);
-    nuevaVista = true;
-    actualizarTelemetria(tele, vista);
+    actualizarHud(tele, rail, vista);
+    if (primera) {
+      const target = obtenerEstacionCamara(vista, progreso);
+      actual.pos.set(...target.pos);
+      actual.look.set(...target.look);
+      actual.fov = target.fov;
+      actual.iris = target.iris;
+      actual.profundidad = target.profundidad;
+      actual.interior = target.interior;
+      enVuelo = false;
+    } else {
+      arrancarVuelo(vista);
+    }
   }
 
   let ancho = 0, alto = 0;
+  let fovBaseAspect = 0;
   function medir(forzar) {
     const w = window.innerWidth;
     let h = Math.max(window.innerHeight, document.documentElement.clientHeight);
@@ -303,7 +492,8 @@ function montar(THREE, lienzo) {
     alto = h;
     renderer.setSize(w, h, true);
     camara.aspect = w / h;
-    camara.fov = camara.aspect < 0.9 ? 56 : 44;
+    fovBaseAspect = camara.aspect < 0.9 ? 12 : 0;
+    camara.fov = actual.fov + fovBaseAspect;
     camara.updateProjectionMatrix();
     sucio = true;
   }
@@ -332,7 +522,7 @@ function montar(THREE, lienzo) {
   let calentamiento = 10;
   let confirmado = false;
   function vigilar(intervalo) {
-    if (confirmado || intervalo <= 0) return;
+    if (confirmado || forzado() || intervalo <= 0) return;
     if (calentamiento > 0) { calentamiento--; return; }
     primeros.push(Math.min(intervalo, 1000));
     if (primeros.length < 12) return;
@@ -355,6 +545,9 @@ function montar(THREE, lienzo) {
     montarImagen();
   }
 
+  const vMetaPos = new THREE.Vector3();
+  const vMetaLook = new THREE.Vector3();
+
   function fotograma(ahora) {
     raf = 0;
     if (detenido) return;
@@ -362,24 +555,61 @@ function montar(THREE, lienzo) {
     const dt = Math.max(0.001, Math.min(1 / 30, (ahora - (ultimoPintado || ahora)) / 1000));
     ptrX += (ptrMetaX - ptrX) * Math.min(1, dt * 6);
     ptrY += (ptrMetaY - ptrY) * Math.min(1, dt * 6);
-    calcularMeta();
 
-    const dist = orbita.distanceTo(orbitaMeta) + actual.o.distanceTo(meta.o);
-    const moviendo = dist > 0.04 || vel.p.lengthSq() + vel.o.lengthSq() > 0.0004;
-    if (moviendo) {
-      amortiguar(orbita, orbitaMeta, vel.p, viajeOrbita, dt);
-      amortiguar(actual.o, meta.o, vel.o, VIAJE, dt);
+    const destino = obtenerEstacionCamara(vista, progreso);
+    let moviendo = false;
+
+    if (enVuelo && vueloOrigen) {
+      vueloT = Math.min(1, vueloT + dt / DURACION_VUELO);
+      const res = calcularTrayectoriaCamara(vueloOrigen, destino, vueloT);
+      actual.pos.set(...res.pos);
+      actual.look.set(...res.look);
+      actual.fov = res.fov;
+      actual.iris = res.iris;
+      actual.profundidad = res.profundidad;
+      pulsoTransicion = res.impulso;
+      enfoque += dt * (1.4 + res.impulso * 3.0);
+      moviendo = true;
+      if (vueloT >= 1) {
+        enVuelo = false;
+        pulsoTransicion = 0;
+      }
     } else {
-      orbita.copy(orbitaMeta);
-      actual.o.copy(meta.o);
-      vel.p.set(0, 0, 0);
-      vel.o.set(0, 0, 0);
+      // Gimbal más amplio en exterior; micro-paralaje controlado dentro del chasis
+      const ampX = destino.interior ? 1.15 : 5.2 + focoOffset * 0.14;
+      const ampY = destino.interior ? 0.65 : 2.2;
+      const offX = destino.interior ? ptrX * ampX : ptrX * ampX + focoOffset * 0.18;
+      const offY = -ptrY * ampY;
+
+      vMetaPos.set(destino.pos[0] + offX, destino.pos[1] + offY, destino.pos[2]);
+      vMetaLook.set(destino.look[0] + ptrX * (destino.interior ? 0.9 : 0.6), destino.look[1] - ptrY * 0.45, destino.look[2]);
+
+      const dist = actual.pos.distanceTo(vMetaPos) + actual.look.distanceTo(vMetaLook);
+      moviendo = dist > 0.03 || Math.abs(actual.fov - destino.fov) > 0.05 || Math.abs(actual.iris - destino.iris) > 0.01;
+      amortiguar(actual.pos, vMetaPos, velPos, 0.34, dt);
+      amortiguar(actual.look, vMetaLook, velLook, 0.34, dt);
+      actual.fov = lerp(actual.fov, destino.fov, Math.min(1, dt * 6));
+      actual.iris = lerp(actual.iris, destino.iris, Math.min(1, dt * 6));
+      actual.profundidad = lerp(actual.profundidad, destino.profundidad, Math.min(1, dt * 6));
+      pulsoTransicion *= Math.max(0, 1 - dt * 5);
+    }
+
+    camara.position.copy(actual.pos);
+    camara.lookAt(actual.look);
+    const fovFinal = actual.fov + fovBaseAspect;
+    if (Math.abs(camara.fov - fovFinal) > 0.04) {
+      camara.fov = fovFinal;
+      camara.updateProjectionMatrix();
     }
 
     const t = (ahora - inicioMs) / 1000;
     tiempo.value = t;
-    estudio.actualizar(t, ptrX, ptrY);
-    situarCamara();
+    estudio.actualizar(t, ptrX, ptrY, {
+      iris: actual.iris,
+      enfoque,
+      profundidad: actual.profundidad,
+      transicion: pulsoTransicion
+    });
 
     try { renderer.render(escena, camara); }
     catch (err) { fallar('error al renderizar: ' + err.message); return; }
@@ -404,7 +634,7 @@ function montar(THREE, lienzo) {
   }
 
   raiz.classList.add('escena-on');
-  leerVista();
+  leerVista({ inicial: true });
   medir(true);
   aplicarTema();
 
@@ -419,13 +649,27 @@ function montar(THREE, lienzo) {
   const onFoco = e => {
     const idx = e.detail?.indice;
     if (typeof idx === 'number' && idx >= 0) {
-      focoOffset = (idx % 6) * 22 - 44;
+      focoOffset = ((idx % 6) - 2.5) * 8;
       estudio.enfocar(idx);
     } else {
       focoOffset = 0;
       estudio.enfocar(-1);
     }
     despertar(3000);
+  };
+  const onTransicion = e => {
+    const hacia = e.detail?.hacia;
+    if (hacia && VISTAS.includes(hacia)) {
+      progreso = 0;
+      altoPagina = 0;
+      if (hacia !== vista) {
+        vista = hacia;
+        focoOffset = 0;
+        estudio.enfocar(-1);
+        actualizarHud(tele, rail, vista);
+      }
+      arrancarVuelo(hacia);
+    }
   };
   const onVis = () => { if (!document.hidden) despertar(3500); };
   const onHide = () => poner(CLAVE_ARRANQUE, null);
@@ -435,13 +679,18 @@ function montar(THREE, lienzo) {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('thake:foco', onFoco);
+  window.addEventListener('thake:transicion', onTransicion);
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', onHide);
   lienzo.addEventListener('webglcontextlost', onLost);
 
   const obs = new MutationObserver(() => {
-    leerVista();
-    if (nuevaVista) { progreso = 0; altoPagina = 0; }
+    const cambioVista = vista !== (VISTAS.includes(raiz.dataset.vista) ? raiz.dataset.vista : 'inicio');
+    if (cambioVista) {
+      progreso = 0;
+      altoPagina = 0;
+      leerVista();
+    }
     aplicarTema();
     despertar(3600);
   });
@@ -450,8 +699,8 @@ function montar(THREE, lienzo) {
   const obsDialog = new MutationObserver(() => { if (!pausado()) despertar(); });
   obsDialog.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
 
-  calcularMeta();
-  situarCamara();
+  camara.position.copy(actual.pos);
+  camara.lookAt(actual.look);
   Promise.resolve(renderer.compileAsync?.(escena, camara)).catch(() => {}).then(() => {
     if (!detenido) {
       activoHasta = performance.now() + 5000;
@@ -470,6 +719,7 @@ function montar(THREE, lienzo) {
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('pointermove', onPointer);
     window.removeEventListener('thake:foco', onFoco);
+    window.removeEventListener('thake:transicion', onTransicion);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', onHide);
     lienzo.removeEventListener('webglcontextlost', onLost);
@@ -478,16 +728,13 @@ function montar(THREE, lienzo) {
     velo.remove();
     marco.remove();
     tele.remove();
-    raiz.classList.remove('escena-on', 'escena-lista', 'escena-interactiva');
+    rail.remove();
+    raiz.classList.remove('escena-on', 'escena-lista', 'escena-interactiva', 'viajando-camara');
   }
 
-  return { detener, estado: () => ({ dpr, vista, progreso, confirmado }) };
+  return { detener, estado: () => ({ dpr, vista, progreso, confirmado, enVuelo }) };
 }
 
 export function anguloCercano(actual, destino) {
   return destino + 360 * Math.round((actual - destino) / 360);
-}
-
-function suavizar(x) {
-  return x * x * (3 - 2 * x);
 }
