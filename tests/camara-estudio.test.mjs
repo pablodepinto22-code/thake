@@ -69,3 +69,33 @@ test('calcularProgresoPortada acota el avance de la portada sticky y abre el iri
   assert.ok(fin.pos[2] < ini.pos[2], 'hacer scroll en portada debe acercar la cámara al objetivo');
   assert.ok(fin.iris > ini.iris, 'hacer scroll en portada debe abrir el diafragma');
 });
+
+test('el encuadre lateral se centra antes de atravesar el cristal', () => {
+  const portada = obtenerEstacionCamara('inicio');
+  const eje = obtenerEstacionCamara('inicio', 0.75);
+  const fondo = obtenerEstacionCamara('inicio', 1);
+  assert.equal(portada.encuadre, 1);
+  assert.ok(portada.pos[0] > 0);
+  assert.equal(eje.encuadre, 0);
+  assert.ok(Math.abs(eje.pos[0]) < 0.5);
+  assert.ok(eje.pos[2] > 14);
+  assert.ok(fondo.pos[2] < 14);
+  assert.equal(fondo.pos[0], 0);
+});
+
+test('la transición de ida y vuelta conserva la posición y la apertura en cada sección', () => {
+  const inicio = obtenerEstacionCamara('inicio');
+  for (const vista of ['trabajos', 'servicios', 'estudio', 'contacto']) {
+    const destino = obtenerEstacionCamara(vista);
+    for (const u of [0, .25, .5, .75, 1]) {
+      const ida = calcularTrayectoriaCamara(inicio, destino, u);
+      const vuelta = calcularTrayectoriaCamara(destino, inicio, 1-u);
+      assert.ok(ida.pos.every((v, i) => Math.abs(v - vuelta.pos[i]) < 1e-8));
+      assert.ok(Math.abs(ida.encuadre - vuelta.encuadre) < 1e-8);
+      assert.ok(Math.abs(ida.fov - vuelta.fov) < 1e-8);
+      assert.ok(Math.abs(ida.iris - vuelta.iris) < 1e-8);
+      assert.ok(ida.iris >= 0 && ida.iris <= 1);
+      if (u === .5) assert.ok(ida.fov > Math.max(inicio.fov, destino.fov));
+    }
+  }
+});

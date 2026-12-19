@@ -4,8 +4,8 @@
   "description": "Producción audiovisual, fotografía, motion graphics y piezas para redes en Madrid.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#09090a",
+  "theme_color": "#09090a",
   "lang": "es",
   "icons": [
     {

@@ -7,9 +7,9 @@
 const BASE = new URL('../vendor/gsap/', import.meta.url);
 
 export const SELECTOR_BLOQUES = [
-  '.hero-slate', '.hero-titulo', '.hero-lado',
+  '.titulo-seccion > *', '.tabs-linea', '.archivo-ctrls', '.cinta-gate',
   '.poster-item', '.indice-fila', '.cap-fila', '.cierre-rodaje',
-  '.serv-portada-img', '.serv-intro-grid', '.detalle-item', '.proceso-paso',
+  '.serv-piezas', '.serv-intro-grid', '.detalle-item', '.proceso-paso',
   '.estudio-quote', '.estudio-relato', '.estudio-foto', '.principio-card',
   '.callsheet', '.canal-card', '.legal-doc'
 ].join(', ');
@@ -62,23 +62,45 @@ function bloquesArriba(raiz, alto, max) {
 
 function entrada(vista, { tardia = false } = {}) {
   const sec = document.querySelector(`section[data-vista="${vista}"]`);
-  if (!sec || !gsap) return;
+  if (!sec || !gsap || reducido()) return;
   ctxVista?.revert();
   ctxVista = gsap.context(() => {
     const arriba = tardia ? [] : bloquesArriba(sec, window.innerHeight, 12);
     if (arriba.length) {
       gsap.from(arriba, {
         opacity: 0,
-        y: 16,
-        duration: 0.4,
-        stagger: Math.min(0.04, 0.22 / arriba.length),
+        y: 24,
+        duration: 0.6,
+        stagger: Math.min(0.07, 0.28 / arriba.length),
         clearProps: 'opacity,transform'
       });
     }
   }, sec);
 }
 
+// Observar únicamente lo que entra desde debajo del pliegue. El contenido
+// sigue disponible si cambia la preferencia del usuario o no carga GSAP.
+let observador;
+function revelarAlDesplazar(vista) {
+  observador?.disconnect();
+  if (reducido() || !window.IntersectionObserver) return;
+  const sec = document.querySelector(`section[data-vista="${vista}"]`);
+  if (!sec) return;
+  observador = new IntersectionObserver((entradas, origen) => {
+    for (const { target, isIntersecting } of entradas) {
+      if (!isIntersecting) continue;
+      origen.unobserve(target);
+      if (!reducido()) target.classList.add('revelado');
+    }
+  }, { rootMargin: '0px 0px -3% 0px' });
+  const elementos = sec.querySelectorAll('.bloque-cab, .poster-marco, .cap-fila, .cierre-titulo, .proceso-grid, .principios-grid, .newsletter-caja');
+  for (const el of elementos) {
+    if (el.getBoundingClientRect().top >= window.innerHeight) observador.observe(el);
+  }
+}
+
 export function trasRender(vista) {
+  revelarAlDesplazar(vista);
   if (!gsap) {
     if (vista === 'inicio' && enEspera) return;
     const portada = vista === 'inicio' && !promesa;

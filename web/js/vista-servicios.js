@@ -1,3 +1,4 @@
+import { piezasServicio, tiraFotos } from './medios.js';
 /* ==========================================================================
    VISTA SERVICIOS (web/js/vista-servicios.js)
    Presentación editorial de las 4 disciplinas con imagen panorámica 21:9,
@@ -31,15 +32,13 @@ export function renderServicios(raiz, ctx) {
       </div>
 
       <div id="servContenido">
-        <div class="serv-portada-img">
-          <img src="${esc(actual.imagen)}" alt="${esc(actual.imagenAlt)}" loading="lazy">
-        </div>
-
+        ${actual.id === 'fotografia' ? tiraFotos([4, 1, 7, 9, 15, 13]) : piezasServicio(actual.id)}
         <div class="serv-intro-grid">
           <div>
             <span class="etiqueta">Capítulo ${esc(actual.numero)} · ${esc(actual.nombre)}</span>
             <h2>${esc(actual.titulo)}</h2>
             <p>${esc(actual.descripcion)}</p>
+            ${(actual.parrafos || []).map(texto => `<p>${esc(texto)}</p>`).join('')}
             <div class="serv-ctas">
               <button type="button" class="btn btn-primario" data-presupuesto-serv="${esc(actual.id)}">
                 <span>Abrir hoja de producción</span>${ico('flecha')}
@@ -72,11 +71,17 @@ export function renderServicios(raiz, ctx) {
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">Metodología</span>
-              <h2 id="titProceso">Cómo <span class="serif-it">rodamos</span></h2>
+              <h2 id="titProceso">${actual.tituloProceso ? esc(actual.tituloProceso) : 'Cómo trabajamos'}</h2>
             </div>
           </div>
+          ${actual.introProceso ? `<p class="proceso-intro">${esc(actual.introProceso)}</p>` : ''}
           <div class="proceso-grid">
-            ${PROCESO_ESTUDIO.map(p => `
+            ${actual.proceso ? actual.proceso.map((texto, i) => `
+              <article class="proceso-paso">
+                <strong>0${i + 1}</strong>
+                <p>${esc(texto)}</p>
+              </article>
+            `).join('') : PROCESO_ESTUDIO.map(p => `
               <article class="proceso-paso">
                 <strong>${esc(p.numero)}</strong>
                 <h3>${esc(p.titulo)}</h3>
@@ -86,6 +91,9 @@ export function renderServicios(raiz, ctx) {
           </div>
         </section>
 
+        <div class="serv-ctas">
+          <button type="button" class="btn btn-primario" data-presupuesto-serv="${esc(actual.id)}">Solicita tu presupuesto ${ico('diagonal')}</button>
+        </div>
         <section class="bloque-sep" aria-labelledby="titFaqs">
           <div class="bloque-cab">
             <div>

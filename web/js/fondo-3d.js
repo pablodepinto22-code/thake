@@ -1,15 +1,10 @@
-/* ==========================================================================
-   MOTOR DE CÁMARA Y VUELO ÓPTICO 3D · THAKE STUDIO (web/js/fondo-3d.js)
-   Vuela físicamente desde el exterior de la cámara de cine hacia su interior
-   (Matte Box → Óptica → Diafragma → Obturador → Sensor Full-Frame CMOS)
-   al cambiar de pestaña, manteniendo anguloCercano, watchdog, DPR adaptativo
-   y respaldo limpio (?3d=0 / sin WebGL2).
-   ========================================================================== */
+/* El recorrido por el exterior, el objetivo, el diafragma, el obturador y
+   el sensor comparte un único contexto WebGL entre las vistas de la SPA. */
 import { vestirEstudio } from './escena-estudio.js';
 import { VERSION } from './version.js';
 
 const VISTAS = ['inicio', 'trabajos', 'servicios', 'estudio', 'contacto', 'legal'];
-const ORDEN_RAIL = ['inicio', 'trabajos', 'servicios', 'estudio', 'contacto'];
+export const VUELO_MS = 960;
 
 export const ESTACIONES_CAMARA = {
   inicio: {
@@ -21,11 +16,11 @@ export const ESTACIONES_CAMARA = {
     interior: false,
     lente: '35MM',
     apertura: 'T1.8',
-    fov: 42,
+    fov: 36,
     iris: 0.30,
     irisFin: 0.86,
-    pos: [[0.0, 10.6, 62.0], [0.0, 11.0, 14.5]],
-    look: [[0, 10.2, 2.0], [0, 11.0, -4.0]]
+    pos: [[22, 20, 41], [0, 11, 10.8]],
+    look: [[0, 11.6, 1.5], [0, 11, -4]]
   },
   trabajos: {
     id: 'trabajos',
@@ -38,7 +33,7 @@ export const ESTACIONES_CAMARA = {
     apertura: 'T2.0',
     fov: 50,
     iris: 0.80,
-    pos: [[0.8, 11.3, 18.0], [-0.6, 11.1, 12.8]],
+    pos: [[0.3, 11.2, 13.1], [-0.3, 11.1, 10.5]],
     look: [[0, 11.0, -4], [0, 11.0, -10]]
   },
   servicios: {
@@ -80,8 +75,8 @@ export const ESTACIONES_CAMARA = {
     apertura: 'T2.8',
     fov: 52,
     iris: 0.96,
-    pos: [[0.4, 11.1, -6.2], [-0.4, 11.0, -9.2]],
-    look: [[0, 11.0, -15.5], [0, 11.0, -15.5]]
+    pos: [[0.4, 11.1, -3.5], [-0.4, 11.0, -5.7]],
+    look: [[0, 11.0, -11.45], [0, 11.0, -11.45]]
   },
   legal: {
     id: 'legal',
@@ -144,13 +139,18 @@ export function calcularProgresoPortada(scrollY, altoSeccion, altoVentana) {
 export function obtenerEstacionCamara(vista, progreso = 0) {
   const est = ESTACIONES_CAMARA[vista] || ESTACIONES_CAMARA.inicio;
   const k = suavizar(progreso);
+  const exterior = est.id === 'inicio';
+  const giro = exterior ? suavizar(progreso / .72) : k;
   const iris = typeof est.irisFin === 'number' ? lerp(est.iris, est.irisFin, k) : est.iris;
   return {
     estacion: est,
     interior: est.interior,
-    pos: lerp3(est.pos[0], est.pos[1], k),
-    look: lerp3(est.look[0], est.look[1], k),
-    fov: est.fov,
+    pos: exterior
+      ? bezier3(est.pos[0], [3, 12, 42], [0, 11, 25], est.pos[1], k)
+      : lerp3(est.pos[0], est.pos[1], k),
+    look: lerp3(est.look[0], est.look[1], giro),
+    encuadre: exterior ? 1 - giro : 0,
+    fov: exterior ? lerp(est.fov, 49, k) : est.fov,
     iris,
     profundidad: est.profundidad
   };
@@ -159,13 +159,13 @@ export function obtenerEstacionCamara(vista, progreso = 0) {
 export function calcularTrayectoriaCamara(origen, destino, u) {
   const raw = Math.max(0, Math.min(1, u));
   const t = easeInOutCubic(raw);
-  const impulso = Math.sin(raw * Math.PI);
+  const impulso = Math.sin(raw * Math.PI) ** 2;
 
   let pos;
-  if (!origen.interior && destino.interior) {
-    pos = bezier3(origen.pos, [0, 11.0, 24.5], [0, 11.0, 17.5], destino.pos, t);
-  } else if (origen.interior && !destino.interior) {
-    pos = bezier3(origen.pos, [0, 11.0, 17.5], [0, 11.0, 24.5], destino.pos, t);
+  if (!origen.interior && (origen.encuadre > .1 || origen.pos[2] > 24) && destino.interior) {
+    pos = bezier3(origen.pos, [2, 11.6, 40], [0, 11.0, 17.5], destino.pos, t);
+  } else if (origen.interior && !destino.interior && destino.pos[2] > 24) {
+    pos = bezier3(origen.pos, [0, 11.0, 17.5], [2, 11.6, 40], destino.pos, t);
   } else if (origen.interior && destino.interior) {
     const ctrl = [0, 11.0, (origen.pos[2] + destino.pos[2]) * 0.5];
     pos = bezier2(origen.pos, ctrl, destino.pos, t);
@@ -174,12 +174,16 @@ export function calcularTrayectoriaCamara(origen, destino, u) {
     pos = bezier2(origen.pos, ctrl, destino.pos, t);
   }
 
+  const encuadre = lerp(origen.encuadre, destino.encuadre, t);
   const look = lerp3(origen.look, destino.look, t);
-  const fov = lerp(origen.fov, destino.fov, t) + impulso * 7.5;
+  // El campo se abre por encima de ambos planos, incluso al pasar del
+  // angular interior al encuadre más cerrado de la portada.
+  const apertura = Math.abs(destino.fov - origen.fov) / 2 + 3;
+  const fov = lerp(origen.fov, destino.fov, t) + impulso * apertura;
   const iris = Math.min(1, lerp(origen.iris, destino.iris, t) + impulso * 0.38);
   const profundidad = lerp(origen.profundidad, destino.profundidad, t);
 
-  return { pos, look, fov, iris, profundidad, impulso };
+  return { pos, look, fov, iris, profundidad, impulso, encuadre };
 }
 
 const CLAVE_OFF = 'thake-3d-off';
@@ -216,16 +220,17 @@ function apagado() {
   return false;
 }
 
-export function puedeFondo3D(lienzo = document.createElement('canvas')) {
+export function puedeFondo3D(lienzo = document.createElement('canvas'), manual = false) {
   const param = new URLSearchParams(location.search).get('3d');
-  if (param === '0') poner(CLAVE_OFF, 'manual');
-  if (param === '1') {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'imagen';
+  if (param === '0' && !manual) return '';
+  if (param === '1' || manual) {
     poner(CLAVE_OFF, null);
     poner(CLAVE_ARRANQUE, null);
     poner(CLAVE_FALLOS, null);
     poner(CLAVE_FORZAR, '1');
   }
-  if (leer(CLAVE_OFF) === 'manual' || param === '0') return '';
+  if (leer(CLAVE_OFF) === 'manual') return '';
   if (apagado()) return 'imagen';
   if (leer(CLAVE_ARRANQUE)) {
     if (apagarFondo3D('el último arranque no terminó')) return 'imagen';
@@ -235,11 +240,10 @@ export function puedeFondo3D(lienzo = document.createElement('canvas')) {
   if (!forzado() && ((navigator.deviceMemory || 4) <= 3 || ((navigator.hardwareConcurrency || 4) <= 4 && esTactil()))) {
     return 'imagen';
   }
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'imagen';
   try {
     const gl = lienzo.getContext('webgl2', {
       antialias: true,
-      alpha: false,
+      alpha: true,
       failIfMajorPerformanceCaveat: !forzado(),
       powerPreference: esTactil() ? 'low-power' : 'default'
     });
@@ -254,23 +258,22 @@ export const fondo3DApagadoManual = () => leer(CLAVE_OFF) === 'manual';
 
 function limpiarElementos3D() {
   document.getElementById('fondo3D')?.remove();
-  document.querySelectorAll('.escena-velo, .visor-hud, .visor-tele, .camara-rail').forEach(e => e.remove());
   document.documentElement.classList.remove('escena-on', 'escena-lista', 'escena-interactiva', 'viajando-camara');
 }
 
-export async function iniciarFondo3D() {
+export async function iniciarFondo3D(manual = false) {
   if (controladorActivo) return controladorActivo;
   if (document.getElementById('fondo3D')) return null;
 
   const lienzo = document.createElement('canvas');
-  const modo = puedeFondo3D(lienzo);
+  const modo = puedeFondo3D(lienzo, manual);
   document.documentElement.classList.toggle('escena-apagada', !modo);
+  document.documentElement.classList.toggle('escena-estatica', modo === 'imagen');
   if (!modo) {
     document.documentElement.classList.remove('escena-on', 'escena-lista', 'escena-interactiva', 'viajando-camara');
     return null;
   }
   if (modo === 'imagen') {
-    montarImagen();
     return null;
   }
   try {
@@ -278,16 +281,23 @@ export async function iniciarFondo3D() {
       import('../vendor/three/three-hud.min.js'),
       new Promise((_, no) => setTimeout(() => no(new Error('tarda demasiado en cargar')), 12000))
     ]);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || controladorActivo) return controladorActivo;
     poner(CLAVE_ARRANQUE, String(Date.now()));
     controladorActivo = montar(THREE, lienzo);
     return controladorActivo;
   } catch (err) {
     poner(CLAVE_ARRANQUE, null);
     limpiarElementos3D();
-    montarImagen();
+    document.documentElement.classList.add('escena-estatica');
     console.warn('[3d]', err?.message || err);
     return null;
   }
+}
+
+export function actualizarPreferenciaMovimiento() {
+  controladorActivo?.detener();
+  controladorActivo = null;
+  return iniciarFondo3D();
 }
 
 export async function alternarFondo3D() {
@@ -301,68 +311,7 @@ export async function alternarFondo3D() {
   poner(CLAVE_OFF, null);
   poner(CLAVE_ARRANQUE, null);
   poner(CLAVE_FALLOS, null);
-  await iniciarFondo3D();
-  return true;
-}
-
-function montarImagen() {
-  if (document.getElementById('fondo3D')) return;
-  const raiz = document.documentElement;
-  const foto = document.createElement('div');
-  foto.id = 'fondo3D';
-  foto.className = 'escena-lienzo escena-imagen';
-  foto.setAttribute('aria-hidden', 'true');
-  const velo = document.createElement('div');
-  velo.className = 'escena-velo';
-  velo.setAttribute('aria-hidden', 'true');
-  document.body.prepend(foto, velo);
-  raiz.classList.add('escena-on');
-  requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.add('escena-lista')));
-}
-
-function crearHud() {
-  const marco = document.createElement('div');
-  marco.className = 'visor-hud';
-  marco.setAttribute('aria-hidden', 'true');
-  marco.innerHTML = '<i class="visor-esq visor-esq-1"></i><i class="visor-esq visor-esq-2"></i><i class="visor-esq visor-esq-3"></i><i class="visor-esq visor-esq-4"></i>';
-
-  const tele = document.createElement('div');
-  tele.className = 'visor-tele';
-  tele.id = 'visorTele';
-  tele.setAttribute('aria-hidden', 'true');
-
-  const rail = document.createElement('nav');
-  rail.className = 'camara-rail';
-  rail.id = 'camaraRail';
-  rail.setAttribute('aria-label', 'Profundidad dentro de la cámara 3D');
-  rail.innerHTML = `
-    <div class="camara-rail-pista" aria-hidden="true"><i id="camaraRailBar"></i></div>
-    <div class="camara-rail-lista">
-      ${ORDEN_RAIL.map(id => {
-        const est = ESTACIONES_CAMARA[id];
-        return `<button type="button" class="camara-rail-btn" data-ir="${est.id}" data-rail-vista="${est.id}"><span>${est.codigo}</span><strong>${est.corto}</strong></button>`;
-      }).join('')}
-    </div>
-  `;
-
-  return { marco, tele, rail };
-}
-
-function actualizarHud(tele, rail, vista) {
-  const est = ESTACIONES_CAMARA[vista] || ESTACIONES_CAMARA.inicio;
-  if (tele) {
-    tele.innerHTML = `<span class="punto-rec"></span><strong>${est.lente}</strong><span>${est.apertura}</span><span>${est.codigo} ${est.nombre}</span><span>24 FPS</span>`;
-  }
-  if (rail) {
-    const bar = rail.querySelector('#camaraRailBar');
-    if (bar) bar.style.height = `${Math.max(8, Math.round(est.profundidad * 100))}%`;
-    for (const btn of rail.querySelectorAll('[data-rail-vista]')) {
-      const act = btn.dataset.railVista === est.id;
-      btn.classList.toggle('activo', act);
-      if (act) btn.setAttribute('aria-current', 'step');
-      else btn.removeAttribute('aria-current');
-    }
-  }
+  return Boolean(await iniciarFondo3D(true));
 }
 
 function montar(THREE, lienzo) {
@@ -372,17 +321,14 @@ function montar(THREE, lienzo) {
   lienzo.id = 'fondo3D';
   lienzo.className = 'escena-lienzo';
   lienzo.setAttribute('aria-hidden', 'true');
-  const velo = document.createElement('div');
-  velo.className = 'escena-velo';
-  velo.setAttribute('aria-hidden', 'true');
-  const { marco, tele, rail } = crearHud();
-  document.body.prepend(lienzo, velo, marco, tele);
-  document.body.appendChild(rail);
-
-  const renderer = new THREE.WebGLRenderer({ canvas: lienzo, context: lienzo.getContext('webgl2') });
-  const dprMax = tactil ? Math.min(window.devicePixelRatio || 1, 2) : Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
-  const dpr = forzado() ? 0.75 : tactil ? dprMax : Math.min(dprMax, Math.max(1, window.devicePixelRatio || 1));
+  document.querySelector('.fondo-plato').after(lienzo);
+  const renderer = new THREE.WebGLRenderer({ canvas: lienzo, context: lienzo.getContext('webgl2'), alpha: true });
+  // Limitar también el número de píxeles en monitores grandes.
+  const presupuesto = tactil ? 1600000 : 2700000;
+  let dpr = Math.min(tactil ? 1.8 : 1.5, window.devicePixelRatio || 1,
+    Math.sqrt(presupuesto / (window.innerWidth * window.innerHeight)));
   renderer.setPixelRatio(dpr);
+  renderer.setClearColor(0, 0);
 
   const escena = new THREE.Scene();
   const camara = new THREE.PerspectiveCamera(42, 1, 0.35, 360);
@@ -394,18 +340,15 @@ function montar(THREE, lienzo) {
     if (tema === raiz.dataset.theme) return;
     tema = raiz.dataset.theme;
     estudio.iluminar(tema === 'light');
-    const bg = getComputedStyle(raiz).getPropertyValue('--bg').trim() || '#000000';
-    renderer.setClearColor(bg, 1);
-    sucio = true;
   }
 
   const actual = {
-    pos: new THREE.Vector3(0.0, 10.6, 62.0),
+    pos: new THREE.Vector3(),
+    encuadre: 1,
     look: new THREE.Vector3(0, 10.2, 2.0),
     fov: 42,
     iris: 0.30,
-    profundidad: 0,
-    interior: false
+    profundidad: 0
   };
   const velPos = new THREE.Vector3();
   const velLook = new THREE.Vector3();
@@ -420,11 +363,10 @@ function montar(THREE, lienzo) {
   let enfoque = 0;
 
   // Estado del vuelo óptico entre estaciones
-  const DURACION_VUELO = 0.72;
+  let inicioVuelo = 0;
   let enVuelo = false;
-  let vueloT = 0;
   let vueloOrigen = null;
-  let vueloDestinoVista = 'inicio';
+  let giroManual = 0;
   let pulsoTransicion = 0;
 
   function amortiguar(cur, obj, v, tau, dt) {
@@ -437,18 +379,17 @@ function montar(THREE, lienzo) {
     cur.copy(obj).add(dA.add(dB).multiplyScalar(e));
   }
 
-  function arrancarVuelo(destinoVista) {
-    vueloDestinoVista = VISTAS.includes(destinoVista) ? destinoVista : 'inicio';
-    const estAct = ESTACIONES_CAMARA[vista] || ESTACIONES_CAMARA.inicio;
+  function arrancarVuelo() {
+    inicioVuelo = performance.now();
     vueloOrigen = {
-      interior: actual.profundidad > 0.08 ? true : estAct.interior,
+      interior: actual.encuadre < .01 && actual.pos.z < 17,
+      encuadre: actual.encuadre,
       pos: [actual.pos.x, actual.pos.y, actual.pos.z],
       look: [actual.look.x, actual.look.y, actual.look.z],
       fov: actual.fov,
       iris: actual.iris,
       profundidad: actual.profundidad
     };
-    vueloT = 0;
     enVuelo = true;
     velPos.set(0, 0, 0);
     velLook.set(0, 0, 0);
@@ -461,6 +402,7 @@ function montar(THREE, lienzo) {
   ro.observe(document.body);
 
   function leerScroll() {
+    enfoque = 0;
     if (vista === 'inicio') {
       const hero = document.getElementById('heroScrollEscena');
       if (hero) {
@@ -480,24 +422,25 @@ function montar(THREE, lienzo) {
     const primera = inicial || !vista;
     vista = v;
     focoOffset = 0;
-    estudio.enfocar(-1);
-    actualizarHud(tele, rail, vista);
+
     if (primera) {
+      leerScroll();
       const target = obtenerEstacionCamara(vista, progreso);
       actual.pos.set(...target.pos);
       actual.look.set(...target.look);
+      actual.encuadre = target.encuadre;
       actual.fov = target.fov;
       actual.iris = target.iris;
       actual.profundidad = target.profundidad;
-      actual.interior = target.interior;
       enVuelo = false;
     } else {
-      arrancarVuelo(vista);
+      arrancarVuelo();
     }
   }
 
   let ancho = 0, alto = 0;
-  let fovBaseAspect = 0;
+  const marco = document.querySelector('.encuadre-camara');
+  let escala = 1, recorteX = 0, recorteY = 0;
   function medir(forzar) {
     const w = window.innerWidth;
     let h = Math.max(window.innerHeight, document.documentElement.clientHeight);
@@ -509,13 +452,12 @@ function montar(THREE, lienzo) {
     alto = h;
     renderer.setSize(w, h, true);
     camara.aspect = w / h;
-    fovBaseAspect = camara.aspect < 0.9 ? 12 : 0;
-    camara.fov = actual.fov + fovBaseAspect;
-    camara.updateProjectionMatrix();
-    sucio = true;
+    const encuadre = marco.getBoundingClientRect();
+    escala = h / encuadre.height;
+    recorteX = w/2 - encuadre.left - encuadre.width/2;
+    recorteY = h/2 - encuadre.top - encuadre.height/2;
   }
 
-  let sucio = true;
   let ultimoPintado = 0;
   let visible = false;
   let raf = 0;
@@ -528,7 +470,6 @@ function montar(THREE, lienzo) {
 
   function despertar(ms = 3400) {
     activoHasta = Math.max(activoHasta, performance.now() + ms);
-    sucio = true;
     if (durmiendo && !detenido && !pausado()) {
       durmiendo = false;
       raf = requestAnimationFrame(fotograma);
@@ -538,14 +479,23 @@ function montar(THREE, lienzo) {
   const primeros = [];
   let calentamiento = 10;
   let confirmado = false;
+  let ajustado = false;
   function vigilar(intervalo) {
-    if (confirmado || forzado() || intervalo <= 0) return;
+    if (confirmado || intervalo <= 0) return;
     if (calentamiento > 0) { calentamiento--; return; }
     primeros.push(Math.min(intervalo, 1000));
     if (primeros.length < 12) return;
     const orden = [...primeros].sort((a, b) => a - b);
     const mediana = orden[Math.floor(orden.length / 2)];
-    if (mediana > (primeros.length < 24 ? 180 : 100)) {
+    if (!ajustado && mediana > 48 && dpr > .72) {
+      ajustado = true;
+      dpr = Math.max(.7, dpr * .65);
+      renderer.setPixelRatio(dpr);
+      primeros.length = 0;
+      calentamiento = 4;
+      return;
+    }
+    if (!forzado() && mediana > (primeros.length < 24 ? 180 : 100)) {
       fallar(`rendimiento bajo (${Math.round(mediana)} ms/frame)`);
       return;
     }
@@ -559,7 +509,7 @@ function montar(THREE, lienzo) {
     apagarFondo3D(motivo);
     detener();
     controladorActivo = null;
-    montarImagen();
+    document.documentElement.classList.add('escena-estatica');
   }
 
   const vMetaPos = new THREE.Vector3();
@@ -569,7 +519,7 @@ function montar(THREE, lienzo) {
     raf = 0;
     if (detenido) return;
     if (pausado()) { durmiendo = true; return; }
-    const dt = Math.max(0.001, Math.min(1 / 30, (ahora - (ultimoPintado || ahora)) / 1000));
+    const dt = Math.max(0.001, Math.min(0.1, (ahora - (ultimoPintado || ahora)) / 1000));
     ptrX += (ptrMetaX - ptrX) * Math.min(1, dt * 6);
     ptrY += (ptrMetaY - ptrY) * Math.min(1, dt * 6);
 
@@ -577,10 +527,11 @@ function montar(THREE, lienzo) {
     let moviendo = false;
 
     if (enVuelo && vueloOrigen) {
-      vueloT = Math.min(1, vueloT + dt / DURACION_VUELO);
+      const vueloT = Math.min(1, (ahora - inicioVuelo) / VUELO_MS);
       const res = calcularTrayectoriaCamara(vueloOrigen, destino, vueloT);
       actual.pos.set(...res.pos);
       actual.look.set(...res.look);
+      actual.encuadre = res.encuadre;
       actual.fov = res.fov;
       actual.iris = res.iris;
       actual.profundidad = res.profundidad;
@@ -592,15 +543,16 @@ function montar(THREE, lienzo) {
         pulsoTransicion = 0;
       }
     } else {
-      // Gimbal más contenido al acercarse por los raíles y dentro del chasis
-      const factorExt = vista === 'inicio' ? (1 - progreso * 0.65) : 1;
-      const ampX = destino.interior ? 1.1 : (3.6 * factorExt + focoOffset * 0.08);
-      const ampY = destino.interior ? 0.6 : 1.5 * factorExt;
-      const offX = destino.interior ? ptrX * ampX : ptrX * ampX + focoOffset * 0.12;
-      const offY = -ptrY * ampY;
-
-      vMetaPos.set(destino.pos[0] + offX, destino.pos[1] + offY, destino.pos[2]);
-      vMetaLook.set(destino.look[0] + ptrX * (destino.interior ? 0.9 : 0.45), destino.look[1] - ptrY * 0.35, destino.look[2]);
+      // Movimiento orbital alrededor del centro físico, sin desplazar el rótulo.
+      const exterior = destino.encuadre;
+      const angulo = (giroManual + .085*ptrX + .018*Math.sin(ahora*.00065))*exterior;
+      const [x,y,z] = destino.pos;
+      const c = Math.cos(angulo), s = Math.sin(angulo);
+      const px = ptrX * .32 * (1-exterior);
+      const py = -ptrY * (.23 + 3.6 * exterior);
+      vMetaPos.set(x*c + z*s + px, y + py, z*c - x*s);
+      vMetaLook.set(destino.look[0] + px + focoOffset*.02, destino.look[1] - ptrY*.18, destino.look[2]);
+      actual.encuadre = lerp(actual.encuadre, exterior, 1-Math.exp(-dt*9));
 
       const dist = actual.pos.distanceTo(vMetaPos) + actual.look.distanceTo(vMetaLook);
       moviendo = dist > 0.03 || Math.abs(actual.fov - destino.fov) > 0.05 || Math.abs(actual.iris - destino.iris) > 0.01;
@@ -614,11 +566,13 @@ function montar(THREE, lienzo) {
 
     camara.position.copy(actual.pos);
     camara.lookAt(actual.look);
-    const fovFinal = actual.fov + fovBaseAspect;
-    if (Math.abs(camara.fov - fovFinal) > 0.04) {
-      camara.fov = fovFinal;
-      camara.updateProjectionMatrix();
-    }
+    const enc = actual.encuadre;
+    camara.rotateZ(-.15 * enc + .025*pulsoTransicion);
+    camara.fov = actual.fov;
+    camara.zoom = 1 / lerp(1, escala, enc);
+    // El desplazamiento de la proyección deja sitio para la tipografía sin
+    // deformar el objetivo. Desaparece al llegar al eje óptico.
+    camara.setViewOffset(ancho, alto, recorteX * enc, recorteY * enc, ancho, alto);
 
     const t = (ahora - inicioMs) / 1000;
     tiempo.value = t;
@@ -638,14 +592,14 @@ function montar(THREE, lienzo) {
       if (detenido) return;
     }
     ultimoPintado = ahora;
-    sucio = false;
 
     if (!visible && !detenido) {
+      poner(CLAVE_ARRANQUE, null);
       visible = true;
       raiz.classList.add('escena-lista', 'escena-interactiva');
     }
 
-    if (!moviendo && !sucio && ahora > activoHasta && tactil) {
+    if ((!moviendo || progreso >= 1 || tactil) && ahora > activoHasta && (tactil || vista !== 'inicio' || progreso >= 1)) {
       durmiendo = true;
       return;
     }
@@ -657,10 +611,15 @@ function montar(THREE, lienzo) {
   medir(true);
   aplicarTema();
 
-  const onResize = () => { medir(false); despertar(); };
-  const onScroll = () => { leerScroll(); despertar(); };
+  const onResize = () => { medir(false); leerScroll(); despertar(); };
+  const onScroll = () => {
+    if (raiz.dataset.vista !== vista) return;
+    const anterior = progreso;
+    leerScroll();
+    if (anterior !== progreso) despertar();
+  };
   const onPointer = e => {
-    if (tactil) return;
+    if (tactil || (vista === 'inicio' && progreso >= 1)) return;
     ptrMetaX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
     ptrMetaY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
     despertar(2800);
@@ -669,10 +628,8 @@ function montar(THREE, lienzo) {
     const idx = e.detail?.indice;
     if (typeof idx === 'number' && idx >= 0) {
       focoOffset = ((idx % 6) - 2.5) * 8;
-      estudio.enfocar(idx);
     } else {
       focoOffset = 0;
-      estudio.enfocar(-1);
     }
     despertar(3000);
   };
@@ -684,11 +641,14 @@ function montar(THREE, lienzo) {
       if (hacia !== vista) {
         vista = hacia;
         focoOffset = 0;
-        estudio.enfocar(-1);
-        actualizarHud(tele, rail, vista);
       }
-      arrancarVuelo(hacia);
+      giroManual = 0;
+      arrancarVuelo();
     }
+  };
+  const onGiro = e => {
+    giroManual = e.detail * Math.PI / 180;
+    despertar();
   };
   const onCinta = e => {
     const p = e.detail?.progreso;
@@ -707,6 +667,7 @@ function montar(THREE, lienzo) {
   window.addEventListener('thake:foco', onFoco);
   window.addEventListener('thake:transicion', onTransicion);
   window.addEventListener('thake:cinta', onCinta);
+  window.addEventListener('thake:giro', onGiro);
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', onHide);
   lienzo.addEventListener('webglcontextlost', onLost);
@@ -748,15 +709,14 @@ function montar(THREE, lienzo) {
     window.removeEventListener('thake:foco', onFoco);
     window.removeEventListener('thake:transicion', onTransicion);
     window.removeEventListener('thake:cinta', onCinta);
+    window.removeEventListener('thake:giro', onGiro);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', onHide);
     lienzo.removeEventListener('webglcontextlost', onLost);
-    try { renderer.dispose(); } catch { /* nada */ }
+    renderer.dispose();
+    renderer.forceContextLoss();
     lienzo.remove();
-    velo.remove();
-    marco.remove();
-    tele.remove();
-    rail.remove();
+
     raiz.classList.remove('escena-on', 'escena-lista', 'escena-interactiva', 'viajando-camara');
   }
 

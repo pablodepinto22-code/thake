@@ -1,9 +1,10 @@
+import { tiraFotos } from './medios.js';
 /* ==========================================================================
    VISTA INICIO · FILM HOUSE (web/js/vista-inicio.js)
    1. Escenario Hero full-bleed sobre el plató 3D + Showreel modal.
    2. Cinta horizontal continua de créditos y sectores.
    3. Galería asimétrica de 12 columnas (4 piezas clave).
-   4. Índice interactivo de filmografía (10 piezas) con preview flotante.
+   4. Índice interactivo de filmografía con preview flotante.
    5. Capítulos editoriales de disciplinas (01–04).
    6. Cierre monumental de rodaje.
    ========================================================================== */
@@ -15,7 +16,9 @@ const CREDITOS_CINTA = [
   'CASA DEL LIBRO',
   'FLAIROSOL BATLLE',
   'MASTER HORIZON',
-  'PÁDEL & RESTAURACIÓN',
+  'PÁDELPROSHOP',
+  'ABBY × HERETICS',
+  'JENN RÍOS',
   'MADRID · 24 FPS'
 ];
 
@@ -41,57 +44,52 @@ export function renderInicio(raiz, ctx) {
     <section class="hero-scroll-escena" id="heroScrollEscena" aria-label="Portada 3D interactiva">
       <div class="hero-sticky">
         <div class="contenedor hero-sticky-inner">
-          <div class="hero-slate">
-            <span class="slate-rec"><i class="slate-dot" aria-hidden="true"></i><span>Plató Madrid · Cam-A · Dos hermanos</span></span>
-            <span>Producción · Fotografía · Motion · Redes</span>
-            <span class="mono" id="heroTimecode">TC 00:00:00:00 · 24FPS</span>
-          </div>
-
-          <div class="hero-aire" aria-hidden="true">
-            <figure class="visor-respaldo-cine">
-              <img src="./img/camara-plato.jpg" alt="" width="1408" height="768" fetchpriority="high">
-            </figure>
-          </div>
-
+          <div id="zonaCamara" aria-hidden="true"></div>
           <div class="hero-fases">
             <div class="hero-fase-1" id="heroFase1">
-              <div class="hero-scroll-guia">
-                <span class="hero-scroll-flecha" aria-hidden="true">↓</span>
-                <span>Desliza para entrar en cámara</span>
+              <div class="hero-slate">
+                <i class="slate-dot" aria-hidden="true"></i> Estudio audiovisual
+                <span aria-hidden="true"></span> Madrid, ES
               </div>
-              <div class="hero-prog-wrap" aria-hidden="true">
-                <div class="hero-prog-barra"><i id="heroProgBar"></i></div>
-                <span class="mono" id="heroProgTxt">00%</span>
-              </div>
+              <h1 class="hero-titulo" aria-label="Thake Studio">
+                <span><b>Thake</b></span>
+                <span><b>Studio<i aria-hidden="true"></i></b></span>
+              </h1>
+              <p class="hero-descripcion">Producción audiovisual, fotografía y motion graphics para marcas y artistas.</p>
               <div class="hero-acciones">
-                <button type="button" class="btn btn-acento btn-sm" data-abrir-reel>
-                  ${ico('play')}<span>Showreel</span>
+                <button type="button" class="btn btn-primario" data-abrir-reel>
+                  ${ico('play', 'play-solido')} Ver showreel
                 </button>
-                <button type="button" class="btn btn-borde btn-sm" data-ir="trabajos">
-                  <span>Proyectos</span>
+                <button type="button" class="btn btn-borde" data-ir="trabajos">
+                  Ver proyectos ${ico('diagonal')}
                 </button>
               </div>
             </div>
 
-            <div class="hero-fase-2" id="heroFase2">
-              <h1 class="hero-titulo">
-                Historias<br>
-                que <span class="serif-it">se sienten</span><br>
-                en pantalla
-              </h1>
-
-              <div class="hero-lado">
-                <p>${esc(ESTUDIO.bajada)}</p>
-                <div class="hero-acciones">
-                  <button type="button" class="btn btn-acento" data-abrir-reel>
-                    ${ico('play')}<span>Play Showreel</span>
-                  </button>
-                  <button type="button" class="btn btn-borde" data-ir="trabajos">
-                    <span>Ver cinta de proyectos</span>
-                  </button>
-                </div>
-                <a class="hero-mail" href="mailto:${esc(ESTUDIO.email)}">${esc(ESTUDIO.email)} ↗</a>
-              </div>
+            <div class="hero-fase-2" id="heroFase2" inert>
+              <h2>Historias que <span class="serif-it">se sienten</span> en pantalla</h2>
+              <p>${esc(ESTUDIO.bajada)}</p>
+              <button type="button" class="btn btn-primario" data-ir="estudio">
+                Conoce el estudio ${ico('diagonal')}
+              </button>
+            </div>
+          </div>
+          <div class="hero-pie">
+            <button type="button" class="hero-scroll-guia" data-explorar>
+              <span>${ico('bajar')}</span> <span>Explorar</span>
+            </button>
+            <div class="control-orbita">
+              <button type="button" class="btn-3d" data-toggle-3d aria-pressed="true" aria-label="Alternar escena 3D">
+                ${ico('cubo3d')} 3D
+              </button>
+              <label class="orbita" title="Girar la cámara en 3D">
+                <span class="sr-only">Girar la cámara en grados</span>
+                <input type="range" min="-48" max="48" step="1" value="0" id="giroCamara">
+              </label>
+              <button type="button" class="orbita-reset" aria-label="Centrar cámara" title="Centrar cámara">${ico('orbita')}</button>
+            </div>
+            <div class="timecode mono" aria-hidden="true">
+              <i class="slate-dot"></i> REC <span id="heroTimecode">00:00:00:00</span>
             </div>
           </div>
         </div>
@@ -110,10 +108,10 @@ export function renderInicio(raiz, ctx) {
         <section class="bloque-sep" aria-labelledby="titSeleccion">
           <div class="bloque-cab">
             <div>
-              <span class="etiqueta">01 · Selección curada</span>
-              <h2 id="titSeleccion">Frames <span class="serif-it">destacados</span></h2>
+              <span class="etiqueta">01 · Selección de trabajos</span>
+              <h2 id="titSeleccion">Proyectos <span class="serif-it">destacados</span></h2>
             </div>
-            <button type="button" class="btn-texto" data-ir="trabajos">Abrir cinta de proyectos (${TRABAJOS.length}) →</button>
+            <button type="button" class="btn-texto" data-ir="trabajos">Ver todos (${TRABAJOS.length}) →</button>
           </div>
 
           <div class="galeria-asimetrica">
@@ -144,7 +142,7 @@ export function renderInicio(raiz, ctx) {
               <span class="etiqueta">02 · Filmografía</span>
               <h2 id="titIndice">Índice de <span class="serif-it">piezas</span></h2>
             </div>
-            <button type="button" class="btn-texto" data-ir="trabajos">Ver en cinta 35mm →</button>
+            <button type="button" class="btn-texto" data-ir="trabajos">Ver cinta de 35 mm →</button>
           </div>
 
           <div class="indice-wrap">
@@ -168,13 +166,24 @@ export function renderInicio(raiz, ctx) {
           </div>
         </section>
 
+        <section class="bloque-sep" aria-labelledby="titThake">
+          <div class="bloque-cab">
+            <h2 id="titThake">Somos <span class="serif-it">Thake Studio</span></h2>
+            <button type="button" class="btn-texto" data-ir="estudio">Conócenos ${ico('diagonal')}</button>
+          </div>
+          <div class="presentacion-estudio">
+            ${datos.PRESENTACION.map(texto => `<p>${esc(texto)}</p>`).join('')}
+          </div>
+          ${tiraFotos([0, 6, 8, 16, 5, 11])}
+        </section>
+
         <section class="bloque-sep" aria-labelledby="titCaps">
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">03 · Qué hacemos</span>
               <h2 id="titCaps">Cuatro <span class="serif-it">disciplinas</span></h2>
             </div>
-            <button type="button" class="btn-texto" data-ir="servicios">Detalle y FAQs →</button>
+            <button type="button" class="btn-texto" data-ir="servicios">Ver servicios →</button>
           </div>
 
           <div class="cap-lista">
@@ -199,7 +208,7 @@ export function renderInicio(raiz, ctx) {
               <a class="cierre-link" href="mailto:${esc(ESTUDIO.email)}">${esc(ESTUDIO.email)}</a>
               <a class="cierre-link" href="tel:+${esc(ESTUDIO.telefonoRaw)}">${esc(ESTUDIO.telefono)}</a>
             </div>
-            <button type="button" class="btn btn-primario" data-ir="contacto">Abrir hoja de producción →</button>
+            <button type="button" class="btn btn-primario" data-ir="contacto">Cuéntanos tu idea →</button>
           </div>
         </section>
       </div>

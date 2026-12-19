@@ -2,17 +2,30 @@
    PULIDO, DOCK MÓVIL Y PALETA ⌘K · THAKE STUDIO (web/css/pulido.css)
    ========================================================================== */
 
-.main.fundiendo {
-  opacity: 0;
-  transform: scale(0.988);
-  transition: opacity 180ms ease, transform 220ms ease;
-}
-
+/* La vista saliente deja ver el viaje de la cámara. No se escala la página
+   completa, así se mantiene estable el anclaje de las secciones sticky. */
 .main {
   opacity: 1;
-  transform: scale(1);
-  transition: opacity 280ms ease, transform 320ms ease;
+  transition: opacity .38s ease;
 }
+.main.fundiendo {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: .17s;
+}
+html.viajando-camara .main.fundiendo { transition-duration: .24s; }
+html.viajando-camara .pie { opacity: 0; }
+
+@keyframes revelarBloque {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes revelarFoto {
+  from { clip-path: inset(0 0 30%); }
+  to { clip-path: inset(0); }
+}
+.revelado { animation: revelarBloque .68s cubic-bezier(.16,.76,.25,1) both; }
+.poster-marco.revelado { animation: revelarFoto .85s cubic-bezier(.16,.76,.25,1) both; }
 
 :is(a, button, summary, input, textarea, select):focus-visible {
   outline: 1.5px solid var(--acento);
@@ -50,13 +63,13 @@
   background: transparent;
   border: 0;
   color: var(--mutado);
-  font-family: var(--f-mono);
-  font-size: 9.5px;
+  font-family: var(--f-body);
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: -.01em;
 }
 
+.dock-btn .ic { width: 19px; height: 19px; }
 .dock-btn.activo,
 .dock-btn[aria-expanded="true"] {
   color: var(--acento);
@@ -121,7 +134,9 @@
 
 /* ==================== PALETA RÁPIDA (⌘K) ==================== */
 
+#modalPaleta { width: min(660px, calc(100vw - 28px)); }
 .paleta-caja { padding: 0; }
+@media (max-width: 560px) { .paleta-item .mono { display: none; } }
 
 .paleta-barra {
   display: flex;
@@ -139,8 +154,7 @@
   border: 0;
   background: transparent;
   color: var(--texto);
-  font-family: var(--f-mono);
-  font-size: 13px;
+  font-size: 16px;
   padding: 6px 0;
 }
 
@@ -183,10 +197,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .grano-film, .cinta-pista, .reel-escena img { animation: none !important; }
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

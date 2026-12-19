@@ -1,10 +1,11 @@
+import { tiraFotos } from './medios.js';
 /* ==========================================================================
    VISTA ESTUDIO (web/js/vista-estudio.js)
    Manifiesto editorial de los dos hermanos en Madrid, sectores y boletín.
    ========================================================================== */
 
 export function renderEstudio(raiz, ctx) {
-  const { ui, datos, esc, ico } = ctx;
+  const { datos, esc, ico } = ctx;
   const { ESTUDIO } = datos;
 
   raiz.innerHTML = `
@@ -12,8 +13,8 @@ export function renderEstudio(raiz, ctx) {
       <div class="pagina-cab">
         <div class="titulo-seccion">
           <span class="etiqueta">04 · Quiénes somos</span>
-          <h1>Dos hermanos <span class="serif-it">detrás</span> de cámara</h1>
-          <p>Desde Madrid transformamos ideas en piezas audiovisuales frescas, honestas y con dirección cercana.</p>
+          <h1>Dos hermanos <span class="serif-it">detrás</span> de la cámara</h1>
+          <p>${esc(ESTUDIO.claim)}</p>
         </div>
       </div>
 
@@ -21,9 +22,7 @@ export function renderEstudio(raiz, ctx) {
 
       <div class="estudio-split">
         <div class="estudio-relato">
-          <p>Lo que empezó como una inquietud personal se ha convertido en un estudio creativo con sede en Madrid. Hemos creado campañas publicitarias para marcas de pádel, grabado graduaciones para universidad, producido contenido para restaurantes y colaborado con youtubers e influencers logrando viralizar sus vídeos.</p>
-          <p>También hemos estado presentes en uno de los mayores eventos digitales de habla hispana, La Velada del Año, creando material exclusivo para uno de los participantes.</p>
-          <p>Nuestro estilo es versátil: pasamos de un spot publicitario a un reel gastronómico para redes, o de cubrir un evento multitudinario a editar una pieza con estética cinematográfica. Sin ego y sin capas intermedias.</p>
+          ${datos.BIOGRAFIA.map(texto => `<p>${esc(texto)}</p>`).join('')}
 
           <div class="tags-plano" style="margin-top:26px" aria-label="Sectores">
             ${ESTUDIO.sectores.map(sec => `<span class="tag-plano">${esc(sec)}</span>`).join('')}
@@ -36,10 +35,26 @@ export function renderEstudio(raiz, ctx) {
         </div>
 
         <figure class="estudio-foto">
-          <img src="./img/redes-vertical.jpg" alt="Equipo de Thake Studio grabando en localización en Madrid" loading="lazy">
-          <figcaption>Madrid · Rodaje en localización · 24 FPS</figcaption>
+          <img src="${esc(datos.FOTOS[19].imagen)}" alt="${esc(datos.FOTOS[19].alt)}" loading="lazy">
+          <figcaption>Madrid · Equipo de rodaje</figcaption>
         </figure>
       </div>
+
+      <dl class="estudio-cifras" aria-label="Thake Studio en cifras">
+        ${ESTUDIO.cifras.map(c => `
+          <div>
+            <dt>${esc(c.etiqueta)}</dt>
+            <dd>${esc(c.valor)}</dd>
+          </div>
+        `).join('')}
+      </dl>
+
+      <section class="bloque-sep" aria-labelledby="titRodajes">
+        <div class="bloque-cab">
+          <h2 id="titRodajes">En el <span class="serif-it">rodaje</span></h2>
+        </div>
+        ${tiraFotos([18, 12, 14, 3, 10, 17])}
+      </section>
 
       <section class="bloque-sep" aria-labelledby="titPrincipios">
         <div class="bloque-cab">
@@ -72,7 +87,7 @@ export function renderEstudio(raiz, ctx) {
           <div>
             <span class="etiqueta">Recursos</span>
             <h2 id="titNews">Herramientas <span class="serif-it">prácticas</span> del audiovisual</h2>
-            <p>Guías breves sobre guion, ritmo de edición y producción real para marcas y creadores.</p>
+            <p>Guías breves sobre guion, ritmo de edición y producción real para marcas y creadores. Envía la solicitud desde tu aplicación de correo para confirmar el alta.</p>
           </div>
           <form class="newsletter-form" id="formNewsletter" novalidate>
             <div class="campo">
@@ -83,11 +98,8 @@ export function renderEstudio(raiz, ctx) {
               <label for="newsEmail">Correo electrónico</label>
               <input id="newsEmail" name="email" type="email" class="input" placeholder="hola@marca.es" autocomplete="email">
             </div>
-            ${ui.newsError ? `<p class="form-error" role="alert">${esc(ui.newsError)}</p>` : ''}
-            ${ui.newsOk ? `<p class="form-ok" role="status">${esc(ui.newsOk)}</p>` : ''}
-            <button type="submit" class="btn btn-primario">
-              ${ico('check')}<span>Suscribirme</span>
-            </button>
+            <p class="form-error" id="newsError" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primario">${ico('correo')}<span>Solicitar por correo</span></button>
           </form>
         </div>
       </section>

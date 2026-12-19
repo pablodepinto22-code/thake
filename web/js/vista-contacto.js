@@ -27,15 +27,18 @@ export function renderContacto(raiz, ctx) {
   const { ESTUDIO, SERVICIOS } = datos;
   const ori = calcularOrientacionProyecto(ui.brief);
   const waHref = construirEnlaceWhatsApp(ESTUDIO.telefonoRaw, ori.resumenTexto);
-  const mailHref = construirEnlaceMailto(ESTUDIO.email, 'Nuevo proyecto · Thake Studio', ui.contacto.mensaje || ori.resumenTexto);
+  const { mensaje, nombre, email, telefono } = ui.contacto;
+  const propuesta = [mensaje || ori.resumenTexto, nombre, email, telefono].filter(Boolean).join('\n');
+  const waContacto = construirEnlaceWhatsApp(ESTUDIO.telefonoRaw, propuesta);
+  const mailHref = construirEnlaceMailto(ESTUDIO.email, 'Nuevo proyecto · Thake Studio', propuesta);
 
   raiz.innerHTML = `
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">05 · Call Sheet · Madrid</span>
+          <span class="etiqueta">05 · Contacto · Madrid</span>
           <h1>Hablemos de tu <span class="serif-it">próximo</span> proyecto</h1>
-          <p>Prepara en un minuto el alcance orientativo y pásalo al formulario, WhatsApp o correo directo.</p>
+          <p>Elige qué necesitas y consulta los plazos. Puedes enviarnos tu propuesta por correo o WhatsApp.</p>
         </div>
       </div>
 
@@ -114,7 +117,7 @@ export function renderContacto(raiz, ctx) {
           <section class="callsheet" aria-labelledby="titFormContacto">
             <div class="callsheet-cab">
               <span>Envío directo · 02</span>
-              <span>Respuesta &lt; 24H</span>
+              <span>Correo · WhatsApp</span>
             </div>
             <h2 id="titFormContacto">Cuéntanos la idea</h2>
             <p>Te respondemos directamente los dos hermanos con preguntas concretas o calendario.</p>
@@ -129,6 +132,10 @@ export function renderContacto(raiz, ctx) {
                 <label for="cEmail">Correo electrónico</label>
                 <input id="cEmail" name="email" type="email" class="input" placeholder="nombre@empresa.es"
                   value="${esc(ui.contacto.email)}" autocomplete="email">
+              </div>
+              <div class="campo">
+                <label for="cTelefono">Teléfono (opcional)</label>
+                <input id="cTelefono" name="telefono" type="tel" class="input" placeholder="+34" value="${esc(telefono)}" autocomplete="tel">
               </div>
               <div class="campo">
                 <label for="cMensaje">Mensaje</label>
@@ -146,7 +153,7 @@ export function renderContacto(raiz, ctx) {
                   <p>${esc(ui.contactoOk)}</p>
                   <div class="serv-ctas" style="margin-top:12px">
                     <a class="btn btn-primario btn-sm" href="${esc(mailHref)}">${ico('correo')}<span>Abrir en correo</span></a>
-                    <a class="btn btn-borde btn-sm" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">${ico('whatsapp')}<span>Abrir WhatsApp</span></a>
+                    <a class="btn btn-borde btn-sm" href="${esc(waContacto)}" target="_blank" rel="noopener noreferrer">${ico('whatsapp')}<span>Abrir WhatsApp</span></a>
                   </div>
                 </div>
               ` : ''}

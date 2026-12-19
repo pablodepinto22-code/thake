@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Thake Studio · Creative House &amp; Estudio audiovisual en Madrid</title>
   <meta name="description" content="Thake Studio: producción audiovisual, fotografía editorial, motion graphics (2D/3D) y piezas para redes en Madrid. Dos hermanos al mando, estética cinematográfica y dirección directa.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#09090a">
   <link rel="icon" type="image/svg+xml" href="./img/icono.svg">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="canonical" href="https://thakestudio.es/">
@@ -14,12 +14,12 @@
   <meta property="og:title" content="Thake Studio · Estudio audiovisual en Madrid">
   <meta property="og:description" content="Historias que se sienten en pantalla. Producción audiovisual, fotografía, motion graphics y piezas para redes.">
   <meta property="og:url" content="https://thakestudio.es/">
-  <meta property="og:image" content="./img/velada-backstage.jpg">
+  <meta property="og:image" content="./img/thake/1126764368.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="preload" href="./fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/ibm-plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/relato.css">
@@ -29,9 +29,10 @@
 
   <!-- Módulos de inicio en paralelo (lista de scripts/grafo-modulos.mjs; un test la vigila) -->
   <link rel="modulepreload" href="./js/app.js">
+  <link rel="modulepreload" href="./js/medios.js">
   <link rel="modulepreload" href="./js/datos.js">
-  <link rel="modulepreload" href="./js/iconos.js">
   <link rel="modulepreload" href="./js/sec-comun.js">
+  <link rel="modulepreload" href="./js/iconos.js">
   <link rel="modulepreload" href="./js/motor-estudio.js">
   <link rel="modulepreload" href="./js/animaciones.js">
   <link rel="modulepreload" href="./js/fondo-3d.js">
@@ -72,6 +73,8 @@
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="fondo-plato" aria-hidden="true"><div class="encuadre-camara"></div></div>
+  <div class="escena-velo" aria-hidden="true"></div>
   <div class="grano-film" aria-hidden="true"></div>
 
   <!-- Cortinilla de apertura (< 0,85 s, una vez por sesión) -->
@@ -85,28 +88,33 @@
   <header class="cabecera" id="cabecera">
     <div class="cab-inner">
       <a class="marca" href="#inicio" data-ir="inicio" aria-label="Thake Studio · Inicio">
+        <svg viewBox="0 0 40 40" class="marca-simbolo" fill="currentColor" aria-hidden="true">
+          <path id="pala" d="M4 9.8A19 19 0 0 1 18 1.1L9 16.7Z"/>
+          <use href="#pala" transform="rotate(60 20 20)"/><use href="#pala" transform="rotate(120 20 20)"/>
+          <use href="#pala" transform="rotate(180 20 20)"/><use href="#pala" transform="rotate(240 20 20)"/>
+          <use href="#pala" transform="rotate(300 20 20)"/>
+        </svg>
         <strong>THAKE<span class="marca-sup">®</span></strong>
-        <small>MAD 40.4°N</small>
       </a>
 
       <nav class="nav-principal" aria-label="Navegación principal">
-        <a class="nav-link activo" href="#inicio" data-ir="inicio" data-nav-vista="inicio"><span class="nav-num">01</span>Inicio</a>
-        <a class="nav-link" href="#trabajos" data-ir="trabajos" data-nav-vista="trabajos"><span class="nav-num">02</span>Proyectos</a>
-        <a class="nav-link" href="#servicios" data-ir="servicios" data-nav-vista="servicios"><span class="nav-num">03</span>Servicios</a>
-        <a class="nav-link" href="#estudio" data-ir="estudio" data-nav-vista="estudio"><span class="nav-num">04</span>Estudio</a>
-        <a class="nav-link" href="#contacto" data-ir="contacto" data-nav-vista="contacto"><span class="nav-num">05</span>Contacto</a>
+        <a class="nav-link activo" href="#inicio" data-ir="inicio" data-nav-vista="inicio">Inicio</a>
+        <a class="nav-link" href="#trabajos" data-ir="trabajos" data-nav-vista="trabajos">Proyectos</a>
+        <a class="nav-link" href="#servicios" data-ir="servicios" data-nav-vista="servicios">Servicios</a>
+        <a class="nav-link" href="#estudio" data-ir="estudio" data-nav-vista="estudio">Estudio</a>
       </nav>
 
       <div class="cab-acciones">
         <button type="button" class="btn-ctrl btn-buscar-top" data-abrir-paleta aria-label="Buscar en la web">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-          <span class="btn-buscar-txt">Buscar</span>
-          <span class="btn-buscar-kbd">⌘K</span>
         </button>
-        <button type="button" class="btn-ctrl" data-toggle-3d aria-pressed="true" aria-label="Alternar escena 3D" title="Escena 3D">3D</button>
         <button type="button" class="btn-ctrl btn-ctrl-ico" id="btnTema" aria-label="Cambiar a modo claro" title="Modo claro">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M2.5 12H5M19 12h2.5M4.5 19.5l1.8-1.8M17.7 6.3l1.8-1.8"/></svg>
         </button>
+        <a class="cab-contacto btn btn-borde" href="#contacto" data-ir="contacto" data-nav-vista="contacto">
+          Hablemos
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
       </div>
     </div>
   </header>
@@ -123,7 +131,7 @@
 
   <!-- Vista previa flotante del índice de filmografía (escritorio) -->
   <div class="indice-preview" id="indicePreview" aria-hidden="true">
-    <img id="indicePreviewImg" src="" alt="">
+    <img id="indicePreviewImg" alt="">
     <span id="indicePreviewTxt"></span>
   </div>
 
@@ -132,9 +140,8 @@
     <div class="contenedor">
       <div class="pie-grid">
         <div class="pie-marca">
-          <a class="marca" href="#inicio" data-ir="inicio">
-            <strong>THAKE<span class="marca-sup">®</span></strong>
-            <small>MAD 40.4°N</small>
+          <a class="pie-logo" href="#inicio" data-ir="inicio" aria-label="Thake Studio · Inicio">
+            <img src="./img/thake/thake-studio.png" alt="Thake Studio · Creamos contenido" loading="lazy">
           </a>
           <p>Dos hermanos apasionados por contar historias con imagen. Producción audiovisual, fotografía, motion graphics y piezas para redes.</p>
         </div>
@@ -197,7 +204,7 @@
     </button>
     <button type="button" class="dock-btn" data-ir="contacto" data-nav-vista="contacto">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-      <span>Call Sheet</span>
+      <span>Contacto</span>
     </button>
     <button type="button" class="dock-btn" id="btnDockMas" aria-expanded="false" aria-controls="dockMenu">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -224,12 +231,25 @@
   <!-- Showreel modal -->
   <dialog class="modal modal-reel" id="modalReel" aria-label="Showreel de Thake Studio">
     <div class="modal-cab" style="border-color:rgba(255,255,255,0.16)">
-      <h2 style="font-family:var(--f-mono);font-size:12px;letter-spacing:0.16em;text-transform:uppercase">Thake Studio · Showreel Selección</h2>
+      <h2 id="modalReelTitulo">Thake Studio · Showreel</h2>
       <button type="button" class="btn-cerrar" style="color:#ffffff;border-color:rgba(255,255,255,0.28)" data-cerrar-modal="modalReel" aria-label="Cerrar showreel">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div id="modalReelCuerpo"></div>
+  </dialog>
+
+  <dialog class="modal modal-foto" id="modalFoto" aria-labelledby="fotoTitulo">
+    <div class="modal-cab">
+      <h2 id="fotoTitulo" aria-live="polite">Fotografía</h2>
+      <button type="button" class="btn-cerrar" data-cerrar-modal="modalFoto" aria-label="Cerrar galería">×</button>
+    </div>
+    <img draggable="false" alt="">
+    <div class="foto-pie">
+      <button type="button" class="btn btn-borde btn-sm" data-foto-paso="-1" aria-label="Foto anterior">←</button>
+      <span class="mono" id="fotoNum"></span>
+      <button type="button" class="btn btn-borde btn-sm" data-foto-paso="1" aria-label="Foto siguiente">→</button>
+    </div>
   </dialog>
 
   <!-- Modal de detalle de proyecto -->

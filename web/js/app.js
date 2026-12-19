@@ -1,10 +1,11 @@
 /* ==========================================================================
    CONTROLADOR SPA · THAKE STUDIO (web/js/app.js)
    - Navegación SPA con hash y alias.
-   - Showreel interactivo modal (#modalReel) con capítulos y timecode 24 FPS.
+   - Reproductor de Vimeo bajo demanda y galería de fotografías.
    - Vista previa flotante en el índice de filmografía + enfoque 3D (thake:foco).
    - Tema oscuro/claro, conmutador 3D, buscador ⌘K y Call Sheet.
    ========================================================================== */
+import { abrirReel, enlazarMedios, portadaVideo, tiraFotos } from './medios.js';
 import * as datos from './datos.js';
 import { ico, icoTxt } from './iconos.js';
 import { esc, $, $$, formatoDuracion, normalizarTexto } from './sec-comun.js';
@@ -13,10 +14,14 @@ import {
   calcularOrientacionProyecto,
   validarContacto,
   validarSuscripcion,
-  construirEnlaceWhatsApp
+  construirEnlaceWhatsApp,
+  construirEnlaceMailto
 } from './motor-estudio.js';
 import * as animaciones from './animaciones.js';
-import { iniciarFondo3D, alternarFondo3D, fondo3DApagadoManual, calcularProgresoPortada } from './fondo-3d.js';
+import {
+  iniciarFondo3D, alternarFondo3D, fondo3DApagadoManual,
+  actualizarPreferenciaMovimiento, calcularProgresoPortada, VUELO_MS
+} from './fondo-3d.js';
 import { renderInicio } from './vista-inicio.js';
 import { renderServicios } from './vista-servicios.js';
 import { renderTrabajos, pintarGrid } from './vista-trabajos.js';
@@ -49,15 +54,6 @@ const RENDERERS = {
   legal: renderLegal
 };
 
-const REEL_IDS = [
-  'velada-del-ano',
-  'pereira-lg',
-  'spotahome',
-  'master-horizon',
-  'flavia-casa-del-libro',
-  'padel-restauracion-eventos'
-];
-
 const ui = {
   vista: VISTAS.includes(document.documentElement.dataset.vista) ? document.documentElement.dataset.vista : 'inicio',
   servTab: 'produccion',
@@ -71,11 +67,9 @@ const ui = {
     plazo: 'normal',
     extras: ['guion']
   },
-  contacto: { nombre: '', email: '', mensaje: '', privacidad: false },
+  contacto: { nombre: '', email: '', telefono: '', mensaje: '', privacidad: false },
   contactoError: '',
-  contactoOk: '',
-  newsError: '',
-  newsOk: ''
+  contactoOk: ''
 };
 
 let toastTimer = null;
@@ -125,115 +119,19 @@ function formatearTC(frame) {
   const m = Math.floor(sTot / 60) % 60;
   const h = Math.floor(sTot / 3600) % 24;
   const z = n => String(n).padStart(2, '0');
-  return `TC ${z(h)}:${z(m)}:${z(s)}:${z(f)} · 24FPS`;
+  return `${z(h)}:${z(m)}:${z(s)}:${z(f)}`;
 }
 
 function arrancarTimecode() {
   clearInterval(tcTimer);
   if (sinMovimiento()) return;
   tcTimer = setInterval(() => {
-    if (document.hidden || ui.vista !== 'inicio') return;
+    if (document.hidden || ui.vista !== 'inicio' || window.scrollY > window.innerHeight * 2) return;
     const el = $('#heroTimecode');
     if (!el) return;
     tcFrame += 3;
     el.textContent = formatearTC(tcFrame);
   }, 125);
-}
-
-/* ==================== SHOWREEL MODAL ==================== */
-let reelIdx = 0;
-let reelPlaying = true;
-let reelTimer = 0;
-let reelProg = 0;
-const REEL_DUR_MS = 4500;
-
-function obtenerCapitulosReel() {
-  return REEL_IDS.map(id => datos.TRABAJOS.find(t => t.id === id)).filter(Boolean);
-}
-
-const REEL_LABELS = {
-  'velada-del-ano': 'La Velada',
-  'pereira-lg': 'Pereira × LG',
-  spotahome: 'Spotahome',
-  'master-horizon': 'Horizon',
-  'flavia-casa-del-libro': 'Casa del Libro',
-  'padel-restauracion-eventos': 'Pádel Madrid'
-};
-
-function pintarReel() {
-  const caps = obtenerCapitulosReel();
-  const actual = caps[reelIdx] || caps[0];
-  const cont = $('#modalReelCuerpo');
-  if (!cont || !actual) return;
-  cont.innerHTML = `
-    <div class="reel-escena">
-      <img src="${esc(actual.imagen)}" alt="${esc(actual.titulo)}">
-      <div class="reel-oscuro"></div>
-      <div class="reel-hud-top">
-        <span class="slate-rec"><i class="slate-dot" aria-hidden="true"></i><span>THAKE SHOWREEL · ${String(reelIdx + 1).padStart(2, '0')}/${String(caps.length).padStart(2, '0')}</span></span>
-        <span class="mono">${esc(actual.ratio)} · ${actual.duracion ? esc(formatoDuracion(actual.duracion)) : esc(actual.anio)}</span>
-      </div>
-      <div class="reel-hud-bot">
-        <div>
-          <span class="etiqueta">${esc(actual.cliente)}</span>
-          <h3>${esc(actual.titulo)}</h3>
-        </div>
-        <div class="hero-acciones">
-          <button type="button" class="btn btn-borde btn-sm" style="color:#ffffff;border-color:rgba(255,255,255,0.42)" data-reel-ficha="${esc(actual.id)}">Ver ficha →</button>
-        </div>
-      </div>
-    </div>
-    <div class="reel-barra-prog"><i id="reelProgBar" style="width:${reelProg}%"></i></div>
-    <div class="reel-controles">
-      <div class="reel-caps" role="tablist" aria-label="Capítulos del showreel">
-        ${caps.map((c, i) => `
-          <button type="button" class="reel-cap-btn${i === reelIdx ? ' activo' : ''}" data-reel-cap="${i}">
-            ${String(i + 1).padStart(2, '0')} ${esc(REEL_LABELS[c.id] || c.titulo)}
-          </button>
-        `).join('')}
-      </div>
-      <button type="button" class="btn btn-borde btn-sm" style="color:#ffffff;border-color:rgba(255,255,255,0.38)" id="btnReelPlay">
-        ${reelPlaying ? 'Pausar' : 'Reanudar'}
-      </button>
-    </div>
-  `;
-}
-
-function detenerReelLoop() {
-  clearInterval(reelTimer);
-  reelTimer = 0;
-}
-
-function iniciarReelLoop() {
-  detenerReelLoop();
-  if (!reelPlaying || sinMovimiento()) return;
-  const paso = 100;
-  reelTimer = setInterval(() => {
-    const dlg = $('#modalReel');
-    if (!dlg?.open) { detenerReelLoop(); return; }
-    reelProg += (paso / REEL_DUR_MS) * 100;
-    if (reelProg >= 100) {
-      reelProg = 0;
-      const caps = obtenerCapitulosReel();
-      reelIdx = (reelIdx + 1) % caps.length;
-      pintarReel();
-      return;
-    }
-    const bar = $('#reelProgBar');
-    if (bar) bar.style.width = `${Math.min(100, reelProg)}%`;
-  }, paso);
-}
-
-function abrirReel() {
-  const dlg = $('#modalReel');
-  if (!dlg) return;
-  reelIdx = 0;
-  reelProg = 0;
-  reelPlaying = true;
-  pintarReel();
-  if (typeof dlg.showModal === 'function') dlg.showModal();
-  else dlg.setAttribute('open', '');
-  iniciarReelLoop();
 }
 
 /* ==================== NAVEGACIÓN SPA ==================== */
@@ -248,28 +146,52 @@ function aplicarHashInicial() {
 let cintaArrastro = false;
 
 function actualizarHeroScroll() {
-  if (ui.vista !== 'inicio' || sinMovimiento()) return;
+  const raiz = document.documentElement;
+  raiz.classList.toggle('desplazado', window.scrollY > 24);
+  if (ui.vista !== 'inicio') return;
   const hero = $('#heroScrollEscena');
+  if (!hero) return;
+  const p = sinMovimiento() ? 0 : calcularProgresoPortada(window.scrollY, hero.offsetHeight, window.innerHeight);
+  const op1 = Math.min(1, Math.max(0, 1 - (p - .03) / .32));
+  const op2 = Math.min(1, Math.max(0, (p - .51) / .31));
   const f1 = $('#heroFase1');
   const f2 = $('#heroFase2');
-  if (!hero) return;
-  const p = calcularProgresoPortada(window.scrollY, hero.offsetHeight, window.innerHeight);
-  const f1Op = Math.max(0, Math.min(1, 1 - (p - 0.14) / 0.24));
-  const f2Op = Math.max(0, Math.min(1, (p - 0.28) / 0.30));
-  if (f1) {
-    f1.style.opacity = String(f1Op.toFixed(3));
-    f1.style.transform = `translateY(${((1 - f1Op) * -12).toFixed(1)}px)`;
-  }
-  if (f2) {
-    f2.style.opacity = String(f2Op.toFixed(3));
-    f2.style.transform = `translateY(${((1 - f2Op) * 24).toFixed(1)}px)`;
-  }
-  const bar = $('#heroProgBar');
-  const txt = $('#heroProgTxt');
-  const pct = Math.round(p * 100);
-  if (bar) bar.style.width = `${pct}%`;
-  if (txt) txt.textContent = `${String(pct).padStart(2, '0')}%`;
-  document.documentElement.classList.toggle('hero-fase-2-activa', p >= 0.36);
+  f1.style.opacity = op1;
+  f1.style.transform = `translate3d(0, ${(op1 - 1) * 46}px, 0)`;
+  f1.inert = op1 < .1;
+  f2.style.opacity = op2;
+  f2.style.transform = `translate3d(0, ${(1 - op2) * 48}px, 0)`;
+  f2.inert = op2 < .1;
+  raiz.style.setProperty('--velo-portada', (op2 * .76).toFixed(3));
+  raiz.classList.toggle('hero-fase-2-activa', p >= .34);
+  const texto = $('[data-explorar] span:last-child');
+  const siguiente = p >= .9 || sinMovimiento() ? 'Ver selección' : 'Explorar';
+  if (texto.textContent !== siguiente) texto.textContent = siguiente;
+}
+
+// El deslizador y el arrastre del propio modelo comparten valor y límites.
+// El gesto vertical siempre queda en manos del navegador.
+function enlazarGiro() {
+  const control = $('#giroCamara');
+  const zona = $('#zonaCamara');
+  const girar = grados => {
+    control.value = grados;
+    window.dispatchEvent(new CustomEvent('thake:giro', { detail: control.valueAsNumber }));
+  };
+  control.addEventListener('input', () => girar(control.value));
+  $('.orbita-reset').addEventListener('click', () => girar(0));
+  let desde, inicial;
+  zona.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    desde = e.clientX;
+    inicial = control.valueAsNumber;
+    zona.setPointerCapture(e.pointerId);
+  });
+  zona.addEventListener('pointermove', e => {
+    if (zona.hasPointerCapture(e.pointerId)) {
+      girar(inicial + (desde - e.clientX) * 120 / zona.clientWidth);
+    }
+  });
 }
 
 function actualizarIndicadorCinta(pista) {
@@ -356,7 +278,11 @@ function pintarVistaActual() {
   const sec = $(`section.vista[data-vista="${ui.vista}"]`);
   if (!sec) return;
   RENDERERS[ui.vista]?.(sec, ctx);
-  if (ui.vista === 'inicio') actualizarHeroScroll();
+  if (ui.vista === 'inicio') {
+    enlazarGiro();
+    actualizarHeroScroll();
+    actualizarBoton3D();
+  }
   if (ui.vista === 'trabajos') enlazarCintaFilm();
   animaciones.trasRender(ui.vista);
 }
@@ -378,6 +304,7 @@ function ocultarPreview() {
 function navegar(destino, { empujarHash = true, extra = null } = {}) {
   cerrarMenuDock();
   ocultarPreview();
+  const vistaAnterior = ui.vista;
   let vista = destino;
   if (ALIAS_HASH[destino]) {
     vista = ALIAS_HASH[destino].vista;
@@ -386,11 +313,11 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
   if (extra) Object.assign(ui, extra);
   if (!VISTAS.includes(vista)) vista = 'inicio';
 
-  const vistaAnterior = ui.vista;
-  const mismaVista = vista === ui.vista && document.documentElement.dataset.vista === vista;
+  if (vista !== vistaAnterior) $('#toast').hidden = true;
+  const mismaVista = vista === vistaAnterior && document.documentElement.dataset.vista === vista;
   ui.vista = vista;
   if (empujarHash) {
-    const nuevoHash = `#${vista}`;
+    const nuevoHash = `#${vista === 'servicios' ? ui.servTab : vista === 'legal' ? ui.legalTab : vista}`;
     if (location.hash !== nuevoHash) history.pushState(null, '', nuevoHash);
   }
 
@@ -402,7 +329,7 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
   };
 
   const main = $('#contenido');
-  if (mismaVista && !extra) {
+  if (mismaVista && !extra && !ALIAS_HASH[destino]) {
     window.scrollTo({ top: 0, behavior: sinMovimiento() ? 'auto' : 'smooth' });
     return;
   }
@@ -411,27 +338,27 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
   const raiz = document.documentElement;
   if (!main || sinMovimiento() || mismaVista) {
     raiz.classList.remove('viajando-camara');
+    main?.classList.remove('fundiendo');
     ejecutar();
     return;
   }
 
-  const conCamara3D = raiz.classList.contains('escena-lista');
+  const conCamara3D = raiz.classList.contains('escena-interactiva');
+  actualizarNavActiva();
   main.classList.add('fundiendo');
+  raiz.classList.toggle('viajando-camara', conCamara3D);
   if (conCamara3D) {
-    actualizarNavActiva();
-    raiz.classList.add('viajando-camara');
     window.dispatchEvent(new CustomEvent('thake:transicion', {
       detail: { desde: vistaAnterior, hacia: vista }
     }));
   }
 
+  // El nuevo plano se hace legible en la frenada, una vez atravesada la óptica.
   tFundido = setTimeout(() => {
     ejecutar();
-    requestAnimationFrame(() => main.classList.remove('fundiendo'));
-    if (conCamara3D) {
-      tViaje = setTimeout(() => raiz.classList.remove('viajando-camara'), 200);
-    }
-  }, conCamara3D ? 320 : 110);
+    raiz.classList.remove('viajando-camara');
+    tViaje = setTimeout(() => main.classList.remove('fundiendo'), conCamara3D ? 90 : 0);
+  }, conCamara3D ? VUELO_MS * .57 : 170);
 }
 
 /* ==================== TEMA Y 3D ==================== */
@@ -445,7 +372,7 @@ function actualizarBotonTema() {
     b.title = claro ? 'Modo oscuro' : 'Modo claro';
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = claro ? '#ffffff' : '#000000';
+  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 }
 
 function alternarTema() {
@@ -494,8 +421,9 @@ function abrirProyecto(id) {
   if (!t || !dlg || !cuerpo || !titulo) return;
 
   titulo.textContent = t.titulo;
+  cuerpo.scrollTop = 0;
   cuerpo.innerHTML = `
-    <img class="modal-obra-img" src="${esc(t.imagen)}" alt="${esc(t.titulo)}">
+    ${t.vimeo ? portadaVideo(t) : tiraFotos([1, 4, 17, 0, 3, 5])}
     <p class="modal-obra-txt">${esc(t.resumen)}</p>
     <dl class="modal-obra-meta">
       <div><dt>Cliente / contexto</dt><dd>${esc(t.cliente)}</dd></div>
@@ -531,12 +459,17 @@ function entradasPaleta() {
       tipo: 'Servicio',
       titulo: s.nombre,
       sub: s.corto,
+      texto: [s.descripcion, ...s.subservicios.map(v => v.titulo), ...s.faqs.map(f => f.q)].join(' '),
       acc: () => navegar('servicios', { extra: { servTab: s.id } })
+    })),
+    ...datos.LEGAL_SECCIONES.map(d => ({
+      tipo: 'Documento', titulo: d.nombre, sub: 'Información legal', acc: () => navegar(d.id)
     })),
     ...datos.TRABAJOS.map(t => ({
       tipo: 'Trabajo',
       titulo: t.titulo,
       sub: `${t.cliente} · ${t.ratio}`,
+      texto: t.resumen,
       acc: () => { navegar('trabajos'); abrirProyecto(t.id); }
     }))
   ];
@@ -549,7 +482,7 @@ function pintarPaleta(filtro = '') {
   const q = normalizarTexto(filtro);
   paletaActual = entradasPaleta().filter(item => {
     if (!q) return true;
-    return normalizarTexto(`${item.tipo} ${item.titulo} ${item.sub}`).includes(q);
+    return normalizarTexto(`${item.tipo} ${item.titulo} ${item.sub} ${item.texto || ''}`).includes(q);
   });
   if (!paletaActual.length) {
     lista.innerHTML = '<div class="vacio-caja" style="padding:20px">Sin resultados.</div>';
@@ -589,29 +522,21 @@ function enlazarEventos() {
   document.addEventListener('click', async e => {
     const t = e.target;
 
-    if (t.closest('[data-abrir-reel]')) { abrirReel(); return; }
-
-    const btnReelCap = t.closest('[data-reel-cap]');
-    if (btnReelCap) {
-      reelIdx = Number(btnReelCap.dataset.reelCap);
-      reelProg = 0;
-      pintarReel();
-      iniciarReelLoop();
+    if (t.closest('[data-explorar]')) {
+      const hero = $('#heroScrollEscena');
+      const final = hero.offsetHeight - window.innerHeight;
+      if (sinMovimiento() || window.scrollY >= final * .9) {
+        animaciones.desplazarA($('.inicio-cuerpo'));
+      } else {
+        window.scrollTo({ top: final, behavior: 'smooth' });
+      }
       return;
     }
 
-    if (t.closest('#btnReelPlay')) {
-      reelPlaying = !reelPlaying;
-      if (reelPlaying) iniciarReelLoop();
-      else detenerReelLoop();
-      const b = $('#btnReelPlay');
-      if (b) b.textContent = reelPlaying ? 'Pausar' : 'Reanudar';
-      return;
-    }
+    if (t.closest('[data-abrir-reel]')) { cerrarMenuDock(); abrirReel(); return; }
 
     const btnReelFicha = t.closest('[data-reel-ficha]');
     if (btnReelFicha) {
-      detenerReelLoop();
       $('#modalReel')?.close();
       abrirProyecto(btnReelFicha.dataset.reelFicha);
       return;
@@ -626,6 +551,7 @@ function enlazarEventos() {
     const btnServTab = t.closest('[data-serv-tab]');
     if (btnServTab) {
       ui.servTab = btnServTab.dataset.servTab;
+      if (location.hash !== `#${ui.servTab}`) history.pushState(null, '', `#${ui.servTab}`);
       pintarVistaActual();
       animaciones.contenido($('#servContenido'));
       return;
@@ -684,7 +610,7 @@ function enlazarEventos() {
 
     const btnAbrirObra = t.closest('[data-abrir-proyecto]');
     if (btnAbrirObra) {
-      if (cintaArrastro) return;
+      if (cintaArrastro && btnAbrirObra.closest('.cinta-film-pista')) return;
       abrirProyecto(btnAbrirObra.dataset.abrirProyecto);
       return;
     }
@@ -695,6 +621,7 @@ function enlazarEventos() {
       $('#modalProyecto')?.close();
       if (obra) {
         ui.brief.servicios = [obra.categoria];
+        ui.contactoOk = '';
         ui.contacto.mensaje = `Hola Thake Studio, me interesa un proyecto con enfoque similar a «${obra.titulo}» (${obra.ratio}).`;
       }
       navegar('contacto');
@@ -704,6 +631,7 @@ function enlazarEventos() {
     const btnLegalTab = t.closest('[data-legal-tab]');
     if (btnLegalTab) {
       ui.legalTab = btnLegalTab.dataset.legalTab;
+      if (location.hash !== `#${ui.legalTab}`) history.pushState(null, '', `#${ui.legalTab}`);
       pintarVistaActual();
       animaciones.contenido($('#legalContenido'));
       return;
@@ -718,7 +646,6 @@ function enlazarEventos() {
     const btnCerrarModal = t.closest('[data-cerrar-modal]');
     if (btnCerrarModal) {
       const id = btnCerrarModal.dataset.cerrarModal;
-      if (id === 'modalReel') detenerReelLoop();
       document.getElementById(id)?.close();
       return;
     }
@@ -778,6 +705,8 @@ function enlazarEventos() {
     if (t.closest('#btnVolcarBrief')) {
       const ori = calcularOrientacionProyecto(ui.brief);
       ui.contacto.mensaje = ori.resumenTexto;
+      ui.contactoOk = '';
+      $('#formContacto .form-ok')?.remove();
       const ta = $('#cMensaje');
       if (ta) { ta.value = ori.resumenTexto; ta.focus(); }
       mostrarToast('Briefing volcado al formulario.');
@@ -789,7 +718,8 @@ function enlazarEventos() {
     if (t.closest('[data-toggle-3d]')) {
       const activo = await alternarFondo3D();
       actualizarBoton3D();
-      mostrarToast(activo ? 'Escena 3D activada.' : 'Escena 3D desactivada.');
+      if ($('#giroCamara')) $('#giroCamara').value = 0;
+      if (!t.closest('.btn-3d')) mostrarToast(activo ? 'Escena 3D activada.' : 'Vista estática.');
       return;
     }
 
@@ -813,7 +743,6 @@ function enlazarEventos() {
     if (t.closest('#cerrarDock')) { cerrarMenuDock(); return; }
 
     if (t.tagName === 'DIALOG') {
-      if (t.id === 'modalReel') detenerReelLoop();
       t.close();
     }
   });
@@ -856,6 +785,11 @@ function enlazarEventos() {
       return;
     }
     if (e.target.id === 'paletaInput') { pintarPaleta(e.target.value); return; }
+    if (e.target.form?.id === 'formContacto') {
+      ui.contactoOk = '';
+      $('#formContacto .form-ok')?.remove();
+    }
+    if (e.target.id === 'cTelefono') ui.contacto.telefono = e.target.value;
     if (e.target.id === 'cNombre') ui.contacto.nombre = e.target.value;
     if (e.target.id === 'cEmail') ui.contacto.email = e.target.value;
     if (e.target.id === 'cMensaje') ui.contacto.mensaje = e.target.value;
@@ -868,6 +802,7 @@ function enlazarEventos() {
       ui.contacto = {
         nombre: $('#cNombre')?.value || '',
         email: $('#cEmail')?.value || '',
+        telefono: $('#cTelefono')?.value || '',
         mensaje: $('#cMensaje')?.value || '',
         privacidad: Boolean($('#cPrivacidad')?.checked)
       };
@@ -889,24 +824,33 @@ function enlazarEventos() {
       const nombre = $('#newsNombre')?.value || '';
       const email = $('#newsEmail')?.value || '';
       const res = validarSuscripcion({ nombre, email });
-      if (!res.ok) {
-        ui.newsError = res.errores[0];
-        ui.newsOk = '';
-      } else {
-        ui.newsError = '';
-        ui.newsOk = `Gracias, ${nombre.trim()}. Escríbenos a ${datos.ESTUDIO.email} para confirmar el alta.`;
-        mostrarToast('Solicitud registrada.');
+      const aviso = $('#newsError');
+      aviso.hidden = res.ok;
+      aviso.textContent = res.errores[0] || '';
+      if (res.ok) {
+        location.href = construirEnlaceMailto(datos.ESTUDIO.email, 'Recursos audiovisuales de Thake Studio',
+          `Hola, soy ${nombre.trim()}. Quiero recibir los recursos de Thake Studio en ${email.trim()}.`);
       }
-      pintarVistaActual();
     }
   });
 
   window.addEventListener('scroll', actualizarHeroScroll, { passive: true });
   window.addEventListener('resize', actualizarHeroScroll, { passive: true });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+    arrancarTimecode();
+    actualizarHeroScroll();
+    actualizarPreferenciaMovimiento().finally(actualizarBoton3D);
+  });
 
   window.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirPaleta(); }
-    if (e.key === 'Escape') { cerrarMenuDock(); detenerReelLoop(); }
+    if (e.key === 'Escape') {
+      if ($('#modalPaleta')?.open) {
+        e.preventDefault();
+        $('#modalPaleta').close();
+      }
+      cerrarMenuDock();
+    }
   });
 
   window.addEventListener('hashchange', () => {
@@ -921,6 +865,7 @@ function iniciar() {
   actualizarBotonTema();
   actualizarNavActiva();
   enlazarEventos();
+  enlazarMedios();
   pintarVistaActual();
   arrancarTimecode();
 

@@ -4,10 +4,12 @@
    ========================================================================== */
 
 export function renderLegal(raiz, ctx) {
-  const { ui, datos, esc } = ctx;
+  const { ui, datos, esc, ico } = ctx;
   const { LEGAL_SECCIONES } = datos;
   const actual = LEGAL_SECCIONES.find(s => s.id === ui.legalTab) || LEGAL_SECCIONES[0];
   ui.legalTab = actual.id;
+  const enlace = `${datos.ESTUDIO.dominio}/${actual.ruta}/`;
+  const fuente = texto => `<a class="link-inline" href="${esc(enlace)}" target="_blank" rel="noopener noreferrer">${esc(texto)} ${ico('diagonal')}</a>`;
 
   raiz.innerHTML = `
     <div class="contenedor">
@@ -28,8 +30,25 @@ export function renderLegal(raiz, ctx) {
       </div>
 
       <article class="legal-doc" id="legalContenido">
-        ${actual.html}
+        <p>${fuente('Documento original en thakestudio.es')}</p>
+        ${actual.id === 'cookies' ? `<p>Esta versión guarda tus preferencias de tema, 3D e introducción en el navegador. Los reproductores de Vimeo se conectan al solicitar un vídeo y utilizan la opción de privacidad DNT.</p>` : ''}
+        <div id="textoLegal" aria-busy="true"></div>
       </article>
     </div>
   `;
+  const destino = raiz.querySelector('#textoLegal');
+  import('./documentos.js').then(({ DOCUMENTOS }) => {
+    destino.innerHTML = DOCUMENTOS[actual.ruta].map(([tipo, texto]) => {
+      if (tipo === 'enlace') return `<p>${fuente(texto)}</p>`;
+      if (tipo === 'tabla') {
+        return `<div class="tabla-accesible" tabindex="0"><table>${texto.map((fila, i) =>
+          `<tr>${fila.map(c => i ? `<td>${esc(c)}</td>` : `<th scope="col">${esc(c)}</th>`).join('')}</tr>`
+        ).join('')}</table></div>`;
+      }
+      if (!['h2', 'h3', 'h4', 'p'].includes(tipo)) return '';
+      return `<${tipo}>${esc(texto)}</${tipo}>`;
+    }).join('');
+  }).catch(() => {
+    destino.textContent = 'Puedes consultar el documento en el enlace anterior.';
+  }).finally(() => destino.removeAttribute('aria-busy'));
 }

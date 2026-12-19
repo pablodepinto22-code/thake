@@ -11,8 +11,17 @@ SPA estática sin build preparada para desplegar directamente en Cloudflare Page
 5. **Contacto (`#contacto`)**: configurador orientativo de proyecto (plazo y entregables) integrado con el formulario de contacto, teléfono, email y enlace directo a WhatsApp.
 6. **Legal (`#legal`)**: Aviso legal, Política de privacidad, Política de cookies y Política de accesibilidad.
 
-## Separación para futuros rediseños 3D
+## Cámara, movimiento y tipografías
 
-- Si cambias la **estética 2D**, toca `web/css/*.css` y `web/js/vista-*.js` sin tocar `datos.js`, `motor-estudio.js` ni `fondo-3d.js`.
-- Si cambias o amplías la **escena 3D**, toca únicamente `web/js/escena-estudio.js` (geometría, shaders, luces) y los `PLANOS` / telemetría de `web/js/fondo-3d.js`.
-- Si el dispositivo no soporta WebGL 2, tiene poca memoria, activa ahorro de datos o pide reducir movimiento, la web muestra automáticamente una versión estática de fondo sin errores ni bloqueos.
+- En Inicio, arrastra la cámara en horizontal o usa las flechas del teclado con el control de giro seleccionado. Pulsa el icono de giro para volver al encuadre inicial. El desplazamiento vertical alinea el objetivo y abre el diafragma.
+- El botón 3D alterna entre WebGL y la imagen del modelo en `img/camara-3d.webp`. El modo estático se activa también con movimiento reducido, ahorro de datos, falta de WebGL 2 o rendimiento insuficiente.
+- `js/escena-estudio.js` construye la geometría, los materiales y las luces. En `js/fondo-3d.js`, `ESTACIONES_CAMARA` define las posiciones de cada vista y `calcularTrayectoriaCamara` interpola los viajes. El encuadre inicial sigue las medidas de `.encuadre-camara` en `css/escena-3d.css`.
+- Las fuentes WOFF2 y sus licencias están en `fonts/`. En `css/base.css` se asignan Inter Tight a los títulos, Manrope al cuerpo, Instrument Serif a las cursivas e IBM Plex Mono a los indicadores.
+
+## Contenido de thakestudio.es
+
+La portada, la biografía, las cuatro disciplinas, las preguntas frecuentes y el catálogo están en `js/datos.js`. Las fotos y las carátulas están en `img/thake/`. El reproductor de `js/medios.js` carga Vimeo al solicitar la reproducción. El vídeo de Pereira en La Velada y la ficha Master Horizon de la web de origen comparten el mismo enlace.
+
+`js/documentos.js` contiene los textos de las cuatro páginas legales. La identificación fiscal, el domicilio y los datos de contacto particulares se consultan en las páginas originales enlazadas. La tabla de accesibilidad conserva sus cuatro columnas. Los documentos se descargan bajo demanda.
+
+Las solicitudes de contacto se preparan en el navegador para enviarlas por correo o WhatsApp. La suscripción abre una solicitud por correo. El sitio estático no registra altas ni envía datos automáticamente a WordPress.

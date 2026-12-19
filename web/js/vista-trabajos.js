@@ -4,10 +4,11 @@
    códigos de borde, contador de fotogramas y arrastre físico.
    También permite alternar a Cuadrícula e Índice (filmografía).
    ========================================================================== */
+import { ico } from './iconos.js';
 import { filtrarTrabajos } from './motor-estudio.js';
 
 export function renderTrabajos(raiz, ctx) {
-  const { ui, datos, esc, ico, formatoDuracion } = ctx;
+  const { ui, datos, esc, formatoDuracion } = ctx;
   const { CATEGORIAS_TRABAJOS, TRABAJOS } = datos;
   const lista = filtrarTrabajos(TRABAJOS, { categoria: ui.trabCat, busqueda: ui.trabBusca });
 
@@ -17,7 +18,7 @@ export function renderTrabajos(raiz, ctx) {
         <div class="titulo-seccion">
           <span class="etiqueta">02 · Proyectos · ${TRABAJOS.length} piezas</span>
           <h1>Cinta de <span class="serif-it">proyectos</span></h1>
-          <p>Desliza el rollo de película 35 mm para recorrer campañas, motion graphics 2D/3D, colaboraciones y eventos como La Velada del Año.</p>
+          <p>Campañas, fotografía, motion graphics y eventos. Explora las piezas en cinta, cuadrícula o índice.</p>
         </div>
       </div>
 
@@ -72,8 +73,8 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
         <span class="mono cinta-rollo">ROLLO 01 · THAKE 35MM DOUBLE-X</span>
         <span class="mono cinta-contador" id="cintaContador">FOTOGRAMA 01 / ${total}</span>
         <div class="cinta-nav">
-          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="-1" aria-label="Fotograma anterior">←</button>
-          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="1" aria-label="Fotograma siguiente">→</button>
+          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="-1" aria-label="Fotograma anterior">${ico("flecha")}</button>
+          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="1" aria-label="Fotograma siguiente">${ico("flecha")}</button>
         </div>
       </div>
 
@@ -120,7 +121,7 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
 
       <div class="cinta-pie">
         <div class="cinta-prog"><i id="cintaProgFill"></i></div>
-        <span class="mono meta-txt">Arrastra la cinta, usa la rueda o las flechas</span>
+        <span class="mono meta-txt">Arrastra la cinta o usa las flechas</span>
       </div>
     `;
   }
