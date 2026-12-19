@@ -28,6 +28,8 @@
   --texto: #f8f7f4;
   --texto-2: #c6c5c6;
   --mutado: #bbbabd;
+  /* Metadatos pequeños (cliente, año, pies): más contraste que --mutado. */
+  --meta: #cfced1;
   --acento: #ff5226;
   --acento-texto: #110b08;
   --borde: rgb(255 255 255 / 15%);
@@ -55,6 +57,7 @@ html[data-theme="light"] {
   --texto: #111113;
   --texto-2: #434346;
   --mutado: #535156;
+  --meta: #39383d;
   --acento: #cf380f;
   --acento-texto: #fff;
   --borde: rgb(13 10 5 / 16%);
@@ -200,9 +203,10 @@ p { margin: 0; }
 .meta-txt {
   font-family: var(--f-mono);
   font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--mutado);
+  color: var(--meta);
 }
 
 /* Navegación */

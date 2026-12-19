@@ -18,7 +18,7 @@ export function renderTrabajos(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">02 · Proyectos · ${TRABAJOS.length} piezas</span>
+          <span class="etiqueta">${TRABAJOS.length} piezas · Madrid</span>
           <h1>Cinta de <span class="enfasis">proyectos</span></h1>
           <p>Campañas, fotografía, motion graphics y eventos. Explora las piezas en cinta, cuadrícula o índice.</p>
         </div>
@@ -72,8 +72,8 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
     const sprocketRow = '<span class="film-sprockets" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
     return `
       <div class="cinta-cab">
-        <span class="mono cinta-rollo">ROLLO 01 · THAKE 35MM DOUBLE-X</span>
-        <span class="mono cinta-contador" id="cintaContador">FOTOGRAMA 01 / ${total}</span>
+        <span class="mono cinta-rollo">THAKE 35MM DOUBLE-X</span>
+        <span class="mono cinta-contador" id="cintaContador">01 / ${total}</span>
         <div class="cinta-nav">
           <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="-1" aria-label="Fotograma anterior">${ico("flecha")}</button>
           <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="1" aria-label="Fotograma siguiente">${ico("flecha")}</button>
@@ -95,7 +95,7 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
                   <div class="film-edge-txt mono">
                     <span>THAKE 5222</span>
                     <span class="film-tag">${esc(metaDur)}</span>
-                    <span>${num}A · ${esc(t.ratio)}</span>
+                    <span>${esc(t.ratio)}</span>
                   </div>
                 </div>
                 <div class="film-frame">

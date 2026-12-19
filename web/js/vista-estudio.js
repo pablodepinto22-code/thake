@@ -13,7 +13,7 @@ export function renderEstudio(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">04 · Estudio</span>
+          <span class="etiqueta">Estudio · Madrid</span>
           <h1>Dos hermanos <span class="enfasis">detrás</span> de la cámara</h1>
           <p>${esc(ESTUDIO.claim)}</p>
         </div>
@@ -64,17 +64,14 @@ export function renderEstudio(raiz, ctx) {
         </div>
         <div class="principios-grid">
           <article class="principio-card">
-            <span class="etiqueta">01</span>
             <h3>Comunicación directa</h3>
             <p>Hablas directamente con quienes piensan, graban y editan tu pieza. Decisiones rápidas y cero burocracia.</p>
           </article>
           <article class="principio-card">
-            <span class="etiqueta">02</span>
             <h3>Idea antes de cámara</h3>
             <p>Guion, storyboard y calendario claros antes de rodar para invertir el presupuesto donde de verdad luce.</p>
           </article>
           <article class="principio-card">
-            <span class="etiqueta">03</span>
             <h3>Emoción y resultados</h3>
             <p>Ritmo, retención y formatos adaptados para que el contenido no pase desapercibido y mueva decisiones.</p>
           </article>

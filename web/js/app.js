@@ -205,7 +205,7 @@ function actualizarIndicadorCinta(pista) {
   const idx = Math.min(total - 1, Math.round(progreso * Math.max(0, total - 1)));
   const cont = $('#cintaContador');
   if (cont) {
-    cont.textContent = `FOTOGRAMA ${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    cont.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   }
   const fill = $('#cintaProgFill');
   if (fill) {

@@ -15,7 +15,7 @@ export function renderServicios(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">03 · Servicios · Madrid</span>
+          <span class="etiqueta">Servicios · Madrid</span>
           <h1>De la idea al <span class="enfasis">máster</span> final</h1>
           <p>Producción, fotografía, animación 2D/3D y contenido vertical integrados bajo la misma dirección creativa.</p>
         </div>
@@ -26,7 +26,7 @@ export function renderServicios(raiz, ctx) {
           <button type="button" class="tab-btn${s.id === actual.id ? ' activo' : ''}"
             role="tab" aria-selected="${s.id === actual.id}"
             data-serv-tab="${esc(s.id)}">
-            <span>${esc(s.numero)}</span><span>${esc(s.nombre)}</span>
+            ${esc(s.nombre)}
           </button>
         `).join('')}
       </div>
@@ -43,7 +43,7 @@ export function renderServicios(raiz, ctx) {
         ${actual.id === 'fotografia' ? tiraFotos([4, 1, 12, 9, 0, 13]) : piezasServicio(actual.id)}
         <div class="serv-intro-grid">
           <div>
-            <span class="etiqueta">Capítulo ${esc(actual.numero)} · ${esc(actual.nombre)}</span>
+            <span class="etiqueta">Disciplina · ${esc(actual.nombre)}</span>
             <h2>${esc(actual.titulo)}</h2>
             <p>${esc(actual.descripcion)}</p>
             ${(actual.parrafos || []).map(texto => `<p>${esc(texto)}</p>`).join('')}
@@ -61,7 +61,6 @@ export function renderServicios(raiz, ctx) {
           ${actual.subservicios.map((sub, i) => `
             <details class="detalle-item">
               <summary>
-                <span class="mono" aria-hidden="true">${esc(String(i + 1).padStart(2, '0'))}</span>
                 <span class="detalle-titulo">${esc(sub.titulo)}</span>
                 <span class="detalle-resumen">${esc(sub.resumen)}</span>
                 ${ico('mas')}
@@ -79,20 +78,18 @@ export function renderServicios(raiz, ctx) {
             </div>
           </div>
           ${actual.introProceso ? `<p class="proceso-intro">${esc(actual.introProceso)}</p>` : ''}
-          <div class="proceso-grid">
-            ${actual.proceso ? actual.proceso.map((texto, i) => `
-              <article class="proceso-paso">
-                <strong>0${i + 1}</strong>
+          <ol class="proceso-grid">
+            ${actual.proceso ? actual.proceso.map(texto => `
+              <li class="proceso-paso">
                 <p>${esc(texto)}</p>
-              </article>
+              </li>
             `).join('') : PROCESO_ESTUDIO.map(p => `
-              <article class="proceso-paso">
-                <strong>${esc(p.numero)}</strong>
+              <li class="proceso-paso">
                 <h3>${esc(p.titulo)}</h3>
                 <p>${esc(p.texto)}</p>
-              </article>
+              </li>
             `).join('')}
-          </div>
+          </ol>
         </section>
 
         <section class="bloque-sep" aria-labelledby="titFaqs">
