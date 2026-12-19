@@ -69,9 +69,11 @@ html.con-intro .intro {
 
 /* La portada conserva el scroll nativo. El mismo recorrido gobierna la
    posición del objetivo en Three y la opacidad de los dos titulares. */
+/* 150svh: unos 0,5 pantallas de recorrido fijado. Los destacados llegan
+   antes de dos pantallas de scroll sin perder el acercamiento al objetivo. */
 .hero-scroll-escena {
   position: relative;
-  height: calc(168svh - var(--h-cab));
+  height: calc(150svh - var(--h-cab));
 }
 .hero-sticky {
   position: sticky;
@@ -163,6 +165,26 @@ html.con-intro .intro {
   gap: clamp(22px,4svh,38px);
   text-align: center;
   text-wrap: balance;
+}
+/* Velo local tras el titular y el párrafo: se funde con la propia fase, así
+   el texto no cruza las palas del iris. Es absoluto: no mueve el layout. */
+.hero-fase-2 { position: relative; isolation: isolate; }
+.hero-fase-2::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -14% -16%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 55%, transparent);
+  pointer-events: none;
+}
+html[data-theme="light"] .hero-fase-2::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 94%, transparent) 62%, transparent);
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero-fase-2::before { inset: -10% -7vw; }
+  html[data-theme="light"] .hero-fase-2::before {
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 94%, transparent) 80%, transparent);
+  }
 }
 .hero-fase-2 h2 {
   font-size: clamp(3rem,7.4vw,8.2rem);

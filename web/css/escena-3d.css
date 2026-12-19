@@ -42,6 +42,8 @@ html.escena-interactiva .escena-lienzo { opacity: 1; }
   transition: opacity 400ms ease;
 }
 html[data-vista="inicio"] .escena-velo { opacity: var(--velo-portada,0); }
+/* En claro la óptica es más clara que el texto: el velo final cubre algo más. */
+html[data-theme="light"][data-vista="inicio"] .escena-velo { opacity: calc(var(--velo-portada,0) * 1.16); }
 /* El fondo de lectura es opaco desde el primer fotograma, incluso si WebGL
    termina de cargar después. Durante el viaje queda libre la óptica. */
 html:not([data-vista="inicio"]):not(.viajando-camara) .escena-velo {
