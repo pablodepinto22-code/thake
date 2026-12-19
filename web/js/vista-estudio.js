@@ -1,3 +1,4 @@
+import { imagen } from './imagenes.js';
 import { tiraFotos } from './medios.js';
 /* ==========================================================================
    VISTA ESTUDIO (web/js/vista-estudio.js)
@@ -12,13 +13,11 @@ export function renderEstudio(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">04 · Quiénes somos</span>
+          <span class="etiqueta">04 · Estudio</span>
           <h1>Dos hermanos <span class="enfasis">detrás</span> de la cámara</h1>
           <p>${esc(ESTUDIO.claim)}</p>
         </div>
       </div>
-
-      <p class="estudio-quote">«Un buen vídeo o una buena foto no solo se miran: se sienten.»</p>
 
       <div class="estudio-split">
         <div class="estudio-relato">
@@ -35,7 +34,7 @@ export function renderEstudio(raiz, ctx) {
         </div>
 
         <figure class="estudio-foto">
-          <img src="${esc(datos.FOTOS[19].imagen)}" alt="${esc(datos.FOTOS[19].alt)}" loading="lazy">
+          ${imagen(datos.FOTOS[19].imagen, datos.FOTOS[19].alt, '(max-width: 980px) 90vw, 42vw')}
           <figcaption>Madrid · Equipo de rodaje</figcaption>
         </figure>
       </div>

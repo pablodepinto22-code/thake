@@ -28,7 +28,8 @@ html[data-theme="light"] .fondo-plato {
   left: min(73%, 50% + 390px);
   top: 48.8%;
   transform: translate(-50%,-50%);
-  background: url(../img/camara-3d.webp) center / contain no-repeat;
+  max-width: none;
+  height: auto;
 }
 html.escena-interactiva .encuadre-camara,
 html:not([data-vista="inicio"]) .encuadre-camara { visibility: hidden; }
@@ -41,6 +42,15 @@ html.escena-interactiva .escena-lienzo { opacity: 1; }
   transition: opacity 400ms ease;
 }
 html[data-vista="inicio"] .escena-velo { opacity: var(--velo-portada,0); }
+/* El fondo de lectura es opaco desde el primer fotograma, incluso si WebGL
+   termina de cargar después. Durante el viaje queda libre la óptica. */
+html:is([data-vista="servicios"],[data-vista="estudio"],[data-vista="contacto"]):not(.viajando-camara) .escena-velo {
+  opacity: 1;
+  transition: none;
+}
+html:is([data-vista="servicios"],[data-vista="estudio"]):not(.viajando-camara) .escena-velo {
+  background: radial-gradient(ellipse at 92% 8%, color-mix(in srgb, var(--acento) 6%, var(--bg)), var(--bg) 60%);
+}
 html.viajando-camara .escena-velo { opacity: .12; }
 
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px) {

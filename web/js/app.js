@@ -2,7 +2,7 @@
    CONTROLADOR SPA · THAKE STUDIO (web/js/app.js)
    - Navegación SPA con hash y alias.
    - Reproductor de Vimeo bajo demanda y galería de fotografías.
-   - Vista previa flotante en el índice de filmografía + enfoque 3D (thake:foco).
+   - Vista previa por fila en el índice de filmografía + enfoque 3D (thake:foco).
    - Tema oscuro/claro, conmutador 3D, buscador ⌘K y Call Sheet.
    ========================================================================== */
 import { iniciarMenuMovil, cerrarMenuMovil } from './menu-movil.js';
@@ -148,7 +148,7 @@ let cintaArrastro = false;
 
 function actualizarHeroScroll() {
   const raiz = document.documentElement;
-  raiz.classList.toggle('desplazado', window.scrollY > 24);
+  raiz.classList.toggle('desplazado', window.scrollY > 0);
   if (ui.vista !== 'inicio') return;
   const hero = $('#heroScrollEscena');
   if (!hero) return;
@@ -278,9 +278,10 @@ function enlazarCintaFilm() {
 function pintarVistaActual() {
   const sec = $(`section.vista[data-vista="${ui.vista}"]`);
   if (!sec) return;
+  document.documentElement.classList.toggle('desplazado', window.scrollY > 0);
   RENDERERS[ui.vista]?.(sec, ctx);
   if (ui.vista === 'inicio') {
-    enlazarGiro();
+    $('#giroCamara').value = 0;
     actualizarHeroScroll();
     actualizarBoton3D();
   }
@@ -297,14 +298,13 @@ function actualizarNavActiva() {
   }
 }
 
-function ocultarPreview() {
-  $('#indicePreview')?.classList.remove('visible');
+function restablecerFoco3D() {
   window.dispatchEvent(new CustomEvent('thake:foco', { detail: { indice: -1 } }));
 }
 
 function navegar(destino, { empujarHash = true, extra = null } = {}) {
   cerrarMenuMovil();
-  ocultarPreview();
+  restablecerFoco3D();
   const vistaAnterior = ui.vista;
   let vista = destino;
   if (ALIAS_HASH[destino]) {
@@ -394,7 +394,7 @@ function actualizarBoton3D() {
 /* ==================== MODAL DE PROYECTO ==================== */
 
 function abrirProyecto(id) {
-  ocultarPreview();
+  restablecerFoco3D();
   const t = datos.TRABAJOS.find(x => x.id === id);
   const dlg = $('#modalProyecto');
   const cuerpo = $('#modalProyectoCuerpo');
@@ -432,7 +432,7 @@ function entradasPaleta() {
   return [
     { tipo: 'Acción', titulo: 'Reproducir Showreel', sub: 'Selección visual de Thake Studio', acc: () => abrirReel() },
     { tipo: 'Vista', titulo: 'Inicio', sub: 'Escenario 3D y selección', acc: () => navegar('inicio') },
-    { tipo: 'Vista', titulo: 'Trabajos', sub: 'Archivo en galería o índice', acc: () => navegar('trabajos') },
+    { tipo: 'Vista', titulo: 'Proyectos', sub: 'Archivo en galería o índice', acc: () => navegar('trabajos') },
     { tipo: 'Vista', titulo: 'Servicios', sub: 'Disciplinas y FAQs', acc: () => navegar('servicios') },
     { tipo: 'Vista', titulo: 'Estudio', sub: 'Dos hermanos en Madrid', acc: () => navegar('estudio') },
     { tipo: 'Vista', titulo: 'Contacto', sub: 'Hoja de producción (Call Sheet)', acc: () => navegar('contacto') },
@@ -718,29 +718,17 @@ function enlazarEventos() {
     }
   });
 
-  // Hover en filas del índice y tarjetas: preview flotante + pivote 3D
+  // Hover en filas del índice y tarjetas: pivote 3D
   document.addEventListener('pointerover', e => {
     const focoEl = e.target.closest('[data-foco-3d]');
     if (focoEl) {
       window.dispatchEvent(new CustomEvent('thake:foco', { detail: { indice: Number(focoEl.dataset.foco3d) } }));
     }
-    const prevEl = e.target.closest('[data-preview-img]');
-    const caja = $('#indicePreview');
-    if (prevEl && caja && window.innerWidth > 1024) {
-      const img = $('#indicePreviewImg');
-      const txt = $('#indicePreviewTxt');
-      if (img) img.src = prevEl.dataset.previewImg;
-      if (txt) txt.textContent = prevEl.dataset.previewTxt || '';
-      caja.classList.add('visible');
-    }
   });
 
   document.addEventListener('pointerout', e => {
-    if (e.target.closest('[data-preview-img]') && !e.relatedTarget?.closest?.('[data-preview-img]')) {
-      $('#indicePreview')?.classList.remove('visible');
-    }
     if (e.target.closest('[data-foco-3d]') && !e.relatedTarget?.closest?.('[data-foco-3d]')) {
-      window.dispatchEvent(new CustomEvent('thake:foco', { detail: { indice: -1 } }));
+      restablecerFoco3D();
     }
   });
 
@@ -832,6 +820,7 @@ function enlazarEventos() {
 function iniciar() {
   aplicarHashInicial();
   iniciarMenuMovil();
+  enlazarGiro();
   document.documentElement.dataset.vista = ui.vista;
   actualizarBotonTema();
   actualizarNavActiva();

@@ -8,7 +8,7 @@ export const ESTUDIO = {
   nombre: 'Thake Studio',
   subtitulo: 'Estudio audiovisual · Madrid',
   dominio: 'https://thakestudio.es',
-  claim: 'Historias que se graban, se sienten y dejan marca.',
+  claim: 'Desde Madrid, producimos campañas, videoclips y contenido para creadores. También hacemos fotografía y animación 2D y 3D.',
   bajada:
     'Somos dos hermanos con base en Madrid. Transformamos ideas en campañas publicitarias, fotografía editorial, motion graphics y piezas para redes con ritmo, claridad y dirección cercana.',
   telefono: '+34 648 439 745',
@@ -59,17 +59,17 @@ export const PROCESO_ESTUDIO = [
 ];
 
 export const PRESENTACION = [
-  'Somos Thake Studio. Dos hermanos apasionados por la creación de contenido audiovisual desde nuestra base en Madrid. Transformamos ideas en experiencias visuales que inspiran y conectan. Desde campañas publicitarias hasta colaboraciones con influencers, hacemos que tu mensaje no pase desapercibido.',
-  'En Thake Studio, entendemos que un buen contenido audiovisual va más allá de la estética: se trata de transmitir emociones genuinas y contar historias que dejen una impresión duradera.',
-  'Nuestra experiencia colaborando con diversas marcas, universidades y creadores de contenido nos ha dotado de una perspectiva única que nos permite adaptar nuestras técnicas a diferentes sectores e industrias. Este enfoque nos da la flexibilidad de innovar y ser creativos, garantizando que el contenido no solo sea atractivo sino también relevante y alineado con los objetivos del cliente.',
-  'Además, nuestro estilo distintivo se centra en mantener una comunicación clara y efectiva con nuestros clientes, asegurando que cada proyecto refleje su visión de manera auténtica. No subestimamos el poder de una buena historia y trabajamos diligentemente para asegurarnos de que cada proyecto deje una marca en su audiencia.'
+  'Trabajamos desde Madrid. En Thake, los dos hermanos que preparan el guion contigo también están en el rodaje y en la sala de montaje.',
+  'Hemos trabajado con creadores como Flavia en la campaña de Casa del Libro y con artistas como Jenn Ríos en el videoclip de «Mujer cansada».',
+  'Hay proyectos que empiezan en una mesa de dibujo. En la pieza de Spotahome usamos animación para explicar cómo funciona el producto.',
+  'En estas fotos puedes ver qué ocurre entre tomas, desde la primera claqueta hasta la revisión del encuadre en el monitor.'
 ];
 
 export const BIOGRAFIA = [
-  'En Thake Studio somos dos hermanos con la misma pasión: crear historias que se cuentan con imágenes. Lo que empezó como una inquietud personal se ha convertido en un estudio creativo con sede en Madrid donde producimos contenido audiovisual que inspira, conecta y deja huella.',
-  'Nos gusta trabajar en proyectos diversos porque ahí es donde encontramos nuestra fuerza. Hemos creado campañas publicitarias para marcas de pádel, grabado graduaciones para universidad, producido contenido para restaurantes y colaborado con youtubers e influencers en la edición de sus vídeos logrando viralizarlos. Incluso hemos estado presentes en uno de los mayores eventos digitales de habla hispana, La Velada del Año, creando material exclusivo para uno de los participantes.',
-  'Nuestro estilo es fresco, dinámico y versátil. Podemos pasar de grabar un spot publicitario a un reel gastronómico para redes, o de cubrir un evento multitudinario a editar un vídeo con estética cinematográfica. Siempre con la misma misión: que tu contenido no pase desapercibido y logre conectar de verdad con la gente.',
-  'En Thake Studio creemos que un buen vídeo o una buena foto no solo se miran: se sienten. Por eso cada proyecto lo abordamos como una oportunidad de transmitir emociones, contar una historia y generar resultados reales.'
+  'Empezamos grabando juntos y hoy dirigimos Thake Studio en Madrid. En la primera conversación acordamos qué tiene que contar la pieza y dónde se va a ver.',
+  'Para La Velada del Año V documentamos la preparación de Pereira. En su colaboración con LG, el reto era integrar un producto en una pieza de humor para redes.',
+  'Un rodaje de producto pide otro ritmo. En los vídeos para restaurantes trabajamos la luz, la textura y el movimiento de cada plato. También cubrimos graduaciones universitarias y campañas de pádel.',
+  'En montaje adaptamos el material a su destino. Trabajamos con vídeo horizontal para YouTube, cortes verticales para redes y versiones cuadradas para campañas.'
 ];
 
 export const FOTOS = [
@@ -187,46 +187,55 @@ export const SERVICIOS = [
     subservicios: [
       {
         titulo: 'Servicios de producción audiovisual para marcas y empresas',
+        resumen: 'Vídeos para lanzamientos y campañas de empresa.',
         texto:
           'Diseñamos servicios de producción audiovisual para empresas que aterrizan objetivos de negocio en piezas concretas: desde paquetes de vídeo para lanzamientos de producto hasta contenidos para embudos de venta. Trabajamos con una estrategia audiovisual que ordena mensajes, tono y audiencias; así, cada clip tiene un porqué y cada entrega un impacto medible.'
       },
       {
         titulo: 'Grabación de vídeo publicitario',
+        resumen: 'Spots y anuncios adaptados al canal de publicación.',
         texto:
           'La publicidad exige ritmo y claridad. Aquí cruzamos narrativa y performance para producción de spot publicitario y anuncios en vídeo optimizados para redes sociales. Medimos retención, los primeros segundos y el call to action para que tus anuncios de vídeo destaquen en el scroll. En Madrid o en localizaciones cercanas lo resolvemos con equipos ágiles y un plan de rodaje realista. Resultado: piezas que se ven, se entienden y se recuerdan.'
       },
       {
         titulo: 'Concepto creativo, guion y storyboard',
+        resumen: 'Del primer guion al dibujo de cada plano.',
         texto:
           'Nada se graba sin una idea sólida. Empezamos con workshops breves para afinar propuesta de valor y tono; de ahí pasamos al desarrollo de guion para anuncio de producto y al storyboard para campaña de video marketing. Este paso acelera decisiones, reduce cambios y enfoca lo importante. Aquí vive la creatividad publicitaria que diferencia a tu marca: pocas palabras, imágenes nítidas y un mensaje sin dudas. Todo queda claro antes de encender la cámara; eso ahorra tiempo y presupuesto.'
       },
       {
         titulo: 'Rodaje, edición y postproducción',
+        resumen: 'Imagen, sonido y montaje hasta la copia final.',
         texto:
           'En set dirigimos con calma y precisión. Iluminación, sonido y arte reman en la misma dirección para que el montaje fluya. Cerramos con edición profesional para spot publicitario, color grading y mezcla de audio para anuncios y, cuando suma, motion graphics y postproducción de detalle. Entregamos versiones adaptadas a formatos y duraciones, listas para pauta y redes, sin fricciones técnicas. Lo complejo, en simple.'
       },
       {
         titulo: 'Grabación de vídeo corporativo',
+        resumen: 'Vídeos para presentar equipos y explicar procesos.',
         texto:
           'Si tu reto es presentar la empresa, humanizar procesos o explicar un servicio, apostamos por vídeo corporativo para presentación de empresa y vídeo para comunicación interna. Cuidamos identidad de marca y tono institucional para que la pieza informe, inspire y alinee equipos. Objetivo: que el vídeo trabaje por ti durante meses, no días.'
       },
       {
         titulo: 'Vídeo institucional y de marca empleadora',
+        resumen: 'La cultura de la empresa contada desde dentro.',
         texto:
           'Convertimos tus valores en relato visual: vídeo institucional para presentación de empresa con foco en cultura, impacto y propósito. Para marca empleadora, mostramos personas reales, contextos reales y expectativas claras: el talento detecta rápido lo auténtico. Así se construye reputación corporativa de dentro hacia fuera.'
       },
       {
         titulo: 'Testimoniales, casos de éxito y eventos',
+        resumen: 'Entrevistas y planos de apoyo para dar contexto.',
         texto:
           'Nada vende mejor que un cliente satisfecho. Diseñamos video testimonial con entrevistas ágiles y b-roll significativo; además, realizamos cobertura audiovisual de eventos de empresa con narrativa clara, no solo resúmenes. Preparamos guías de preguntas que evitan respuestas vacías y elevan la credibilidad.'
       },
       {
         titulo: 'Branded content / contenido de marca que conecta',
+        resumen: 'Series para redes a partir de una idea de marca.',
         texto:
           'El algoritmo premia lo útil y lo humano. Creamos series de contenido de marca para redes sociales que sostienen conversación y autoridad; si la historia lo pide, producimos mini documental de marca para profundizar. Es contenido que entretiene, enseña y, de paso, vende sin forzar. Aquí muchas marcas tropiezan: invierten en piezas bonitas que no generan interacción. Nuestra respuesta: valor primero, formato después.'
       },
       {
         titulo: '¿Por qué Thake Studio?',
+        resumen: 'Localizaciones y permisos para rodar en Madrid.',
         texto:
           'Somos de Madrid y conocemos sus ritmos, permisos y espacios. Pero lo que más valoran nuestros clientes es la escucha: traducimos metas de negocio en decisiones creativas. Hemos trabajado con marcas, universidades e influencers; esa mezcla nos permite adaptar lenguaje y formato a cada sector. Nuestro sello: historias que emocionan, procesos claros y entregas a tiempo. Menos ego, más resultados.'
       }
@@ -273,19 +282,23 @@ export const SERVICIOS = [
     subservicios: [
       {
         titulo: 'Campañas publicitarias',
+        resumen: 'Luz y estilismo al servicio de la campaña.',
         texto:
           'Sesiones concebidas para transmitir los valores de tu marca con dirección de luz, estilismo limpio y coherencia visual.'
       },
       {
         titulo: 'Eventos corporativos y grandes citas',
+        resumen: 'Ponentes, público y detalles de la jornada.',
         texto: 'Cobertura discreta y atenta para capturar ponencias, ambiente y detalles clave de la jornada.'
       },
       {
         titulo: 'Graduaciones y ámbito universitario',
+        resumen: 'Retratos y reportajes de fin de curso.',
         texto: 'Retratos y reportajes con energía cercana que conservan el recuerdo real del cierre de etapa.'
       },
       {
         titulo: 'Producto y gastronomía',
+        resumen: 'Texturas y composición para carta y tienda online.',
         texto: 'Composición precisa y textura realista para restaurantes, lanzamientos e e-commerce.'
       }
     ],
@@ -320,36 +333,43 @@ export const SERVICIOS = [
     subservicios: [
       {
         titulo: 'Servicios de Motion Graphics (2D/3D), vídeos explicativos y spots animados',
+        resumen: 'Animación para campañas y vídeos explicativos.',
         texto:
           'Damos forma a campañas con animación 2D y 3D, vídeos explicativos y spots animados para publicidad digital. Imaginamos, diseñamos y animamos con un objetivo: que tu mensaje se entienda y se recuerde. Nuestro enfoque va más allá de lo estético; buscamos emociones reales que encajen con tu audiencia y con los objetivos del proyecto, desde awareness hasta performance.'
       },
       {
         titulo: 'Creamos vídeos animados corporativos, sociales y para producto',
+        resumen: 'Piezas para presentar productos y formar equipos.',
         texto:
           'Desarrollamos vídeos animados corporativos para presentaciones, onboarding o comunicación interna; piezas ágiles para redes sociales y contenidos de branded content que aportan coherencia a tu marca. Si vas a un lanzamiento de producto, construimos el guion visual que despeja dudas y acelera la decisión. La idea: menos ruido, más claridad y una narrativa que no se olvida.'
       },
       {
         titulo: 'Dirección de arte para animaciones: estilo, color y narrativa',
+        resumen: 'Color, formas y ritmo para cada secuencia.',
         texto:
           'La diferencia entre un vídeo bonito y uno que conecta está en la dirección de arte. Definimos estilo visual, paletas de color y ritmo narrativo para que cada segundo sume. Nuestro trabajo en identidad visual y storytelling se adapta a tu sector —educación, retail, tecnología— y se nota en la consistencia de la campaña, del primer frame al último.'
       },
       {
         titulo: '¿Qué es Motion Graphics y cuándo usarlo?',
+        resumen: 'Recursos gráficos para explicar ideas complejas.',
         texto:
           'Los gráficos en movimiento combinan diseño, tipografía, iconografía y ritmo para explicar ideas complejas sin perder atención. Úsalo cuando necesites comunicación visual clara: explicar un servicio, resumir un informe, presentar una app o formar a equipos. ¿La diferencia entre motion graphics y animación tradicional? Aquí prima la síntesis y la información; es el formato ideal para marketing y formación donde cada mensaje debe caer de pie.'
       },
       {
         titulo: 'Beneficios para tu marca · más recuerdo, más conversión, menos coste de producción',
+        resumen: 'Cómo asociar el mensaje a una imagen de marca.',
         texto:
           'Un buen vídeo animado puede mejorar el recall porque asocia concepto y emoción en segundos. También impulsa la tasa de conversión al reducir fricción: cuando la gente entiende, decide. Y, frente a grandes rodajes, el motion graphics aporta flexibilidad y control de costes: puedes actualizar textos, iconos o idiomas sin rehacerlo todo. Resultado: más impacto, menos dolor de cabeza.'
       },
       {
         titulo: 'Entregables y formatos listos para web, redes y TV',
+        resumen: 'Formatos de pantalla, subtítulos y exportación.',
         texto:
           'Te damos archivos listos para web, redes y TV: 1:1, 9:16, 16:9; subtitulado para reproducción sin sonido; y formatos de exportación optimizados (MP4/H.264, ProRes si lo pides). También preparamos versiones cortas para ads y stories, miniaturas que invitan al clic y guías de uso para que tu equipo lo integre sin fricción.'
       },
       {
         titulo: 'Packs y presupuestos a medida',
+        resumen: 'Qué define el alcance y el coste de la animación.',
         texto:
           'Trabajamos con tarifas claras y escalables: desde piezas cortas para social hasta campañas multipieza. Si necesitas un presupuesto para vídeo animado corporativo, te lo detallamos por fases (guion, diseño, animación, audio) para que veas dónde inviertes. ¿Cuánto cuesta un motion graphics profesional? Depende de duración, complejidad y plazos, pero siempre te daremos opciones reales para tu objetivo y tu timeline.'
       }
@@ -392,21 +412,25 @@ export const SERVICIOS = [
     subservicios: [
       {
         titulo: 'Colaboraciones con influencers y marcas',
+        resumen: 'Integración de producto en la voz del creador.',
         texto:
           'Piezas pensadas para encajar con la voz del creador y el objetivo comercial de la marca, como Pereira x LG o Casa del Libro.'
       },
       {
         titulo: 'Reels gastronómicos y lifestyle',
+        resumen: 'Rodajes en localización para vídeo vertical.',
         texto:
           'Rodajes ágiles en localización con luz cuidada, sonido envolvente y planos pensados para abrir apetito y generar guardados.'
       },
       {
         titulo: 'Edición para YouTube y clips cortos',
+        resumen: 'Cortes y subtítulos para reutilizar vídeos largos.',
         texto:
           'Ritmo de corte, diseño sonoro, subtítulos y adaptaciones verticales para multiplicar el alcance de cada vídeo largo.'
       },
       {
         titulo: 'Cobertura exclusiva de eventos digitales',
+        resumen: 'Edición en el recinto para publicar en el momento.',
         texto: 'Producción rápida in situ lista para publicar mientras el evento sigue vivo en conversación.'
       }
     ],

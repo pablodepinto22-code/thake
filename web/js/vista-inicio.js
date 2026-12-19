@@ -1,11 +1,12 @@
-import { tiraFotos } from './medios.js';
+import { imagen } from './imagenes.js';
+import { pintarIndice, tiraFotos } from './medios.js';
 /* ==========================================================================
    VISTA INICIO · FILM HOUSE (web/js/vista-inicio.js)
    1. Escenario Hero full-bleed sobre el plató 3D + Showreel modal.
    2. Cinta horizontal continua de créditos y sectores.
    3. Galería asimétrica de 12 columnas (4 piezas clave).
-   4. Índice interactivo de filmografía con preview flotante.
-   5. Capítulos editoriales de disciplinas (01–04).
+   4. Índice interactivo de filmografía con vista previa por fila.
+   5. Accesos a cada disciplina.
    6. Cierre monumental de rodaje.
    ========================================================================== */
 
@@ -34,69 +35,16 @@ export function renderInicio(raiz, ctx) {
   const { ESTUDIO, SERVICIOS, TRABAJOS } = datos;
   const destacados = TRABAJOS.filter(t => t.destacado).slice(0, 4);
 
+  const resto = TRABAJOS.filter(t => !destacados.includes(t));
   const cintaGrupo = () => `
     <div class="cinta-grupo" aria-hidden="true">
       ${CREDITOS_CINTA.map(c => `<span>${esc(c)}</span><span class="cinta-sep">/</span>`).join('')}
     </div>
   `;
 
-  raiz.innerHTML = `
-    <section class="hero-scroll-escena" id="heroScrollEscena" aria-label="Portada 3D interactiva">
-      <div class="hero-sticky">
-        <div class="contenedor hero-sticky-inner">
-          <div id="zonaCamara" aria-hidden="true"></div>
-          <div class="hero-fases">
-            <div class="hero-fase-1" id="heroFase1">
-              <div class="hero-slate">
-                <i class="slate-dot" aria-hidden="true"></i> Estudio audiovisual
-                <span aria-hidden="true"></span> Madrid, ES
-              </div>
-              <h1 class="hero-titulo" aria-label="Thake Studio">
-                <span><b>Thake</b></span>
-                <span><b>Studio<i aria-hidden="true"></i></b></span>
-              </h1>
-              <p class="hero-descripcion">Producción audiovisual, fotografía y motion graphics para marcas y artistas.</p>
-              <div class="hero-acciones">
-                <button type="button" class="btn btn-primario" data-abrir-reel>
-                  ${ico('play', 'play-solido')} Ver showreel
-                </button>
-                <button type="button" class="btn btn-borde" data-ir="trabajos">
-                  Ver proyectos ${ico('diagonal')}
-                </button>
-              </div>
-            </div>
-
-            <div class="hero-fase-2" id="heroFase2" inert>
-              <h2>Historias que <span class="enfasis">se sienten</span> en pantalla</h2>
-              <p>${esc(ESTUDIO.bajada)}</p>
-              <button type="button" class="btn btn-primario" data-ir="estudio">
-                Conoce el estudio ${ico('diagonal')}
-              </button>
-            </div>
-          </div>
-          <div class="hero-pie">
-            <button type="button" class="hero-scroll-guia" data-explorar>
-              <span>${ico('bajar')}</span> <span>Explorar</span>
-            </button>
-            <div class="control-orbita">
-              <button type="button" class="btn-3d" data-toggle-3d aria-pressed="true" aria-label="Alternar escena 3D">
-                ${ico('cubo3d')} 3D
-              </button>
-              <label class="orbita" title="Girar la cámara en 3D">
-                <span class="sr-only">Girar la cámara en grados</span>
-                <input type="range" min="-48" max="48" step="1" value="0" id="giroCamara">
-              </label>
-              <button type="button" class="orbita-reset" aria-label="Centrar cámara" title="Centrar cámara">${ico('orbita')}</button>
-            </div>
-            <div class="timecode mono" aria-hidden="true">
-              <i class="slate-dot"></i> REC <span id="heroTimecode">00:00:00:00</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="inicio-cuerpo">
+  // La portada ya está en el HTML inicial. Solo se montan los bloques inferiores.
+  raiz.querySelector('#heroBajada').textContent = ESTUDIO.bajada;
+  raiz.querySelector('.inicio-cuerpo').innerHTML = `
       <div class="cinta-creditos" aria-label="Clientes y proyectos seleccionados">
         <div class="cinta-pista">
           ${cintaGrupo()}
@@ -108,7 +56,7 @@ export function renderInicio(raiz, ctx) {
         <section class="bloque-sep" aria-labelledby="titSeleccion">
           <div class="bloque-cab">
             <div>
-              <span class="etiqueta">01 · Selección de trabajos</span>
+              <span class="etiqueta">Selección de trabajos</span>
               <h2 id="titSeleccion">Proyectos <span class="enfasis">destacados</span></h2>
             </div>
             <button type="button" class="btn-texto" data-ir="trabajos">Ver todos (${TRABAJOS.length}) →</button>
@@ -120,7 +68,7 @@ export function renderInicio(raiz, ctx) {
               return `
                 <button type="button" class="poster-item ${slot.span} ${slot.offset}" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${i}">
                   <div class="poster-marco ${slot.ratio}">
-                    <img src="${esc(t.imagen)}" alt="${esc(t.titulo)}" loading="lazy">
+                    ${imagen(t.imagen, t.titulo, '(max-width: 980px) 90vw, 55vw')}
                     <span class="poster-tag">${esc(t.ratio)}</span>
                   </div>
                   <div class="poster-pie">
@@ -139,31 +87,13 @@ export function renderInicio(raiz, ctx) {
         <section class="bloque-sep" aria-labelledby="titIndice">
           <div class="bloque-cab">
             <div>
-              <span class="etiqueta">02 · Filmografía</span>
+              <span class="etiqueta">Filmografía</span>
               <h2 id="titIndice">Índice de <span class="enfasis">piezas</span></h2>
             </div>
             <button type="button" class="btn-texto" data-ir="trabajos">Ver cinta de 35 mm →</button>
           </div>
 
-          <div class="indice-wrap">
-            <div class="indice-cab" aria-hidden="true">
-              <span>Nº</span><span>Proyecto</span><span>Cliente / contexto</span><span>Formato</span><span>Dur.</span><span></span>
-            </div>
-            ${TRABAJOS.map((t, i) => `
-              <button type="button" class="indice-fila"
-                data-abrir-proyecto="${esc(t.id)}"
-                data-preview-img="${esc(t.imagen)}"
-                data-preview-txt="${esc(t.titulo)} · ${esc(t.ratio)}"
-                data-foco-3d="${i}">
-                <span class="indice-num">${String(i + 1).padStart(2, '0')}</span>
-                <span class="indice-tit">${esc(t.titulo)}</span>
-                <span class="indice-cli">${esc(t.cliente)}</span>
-                <span class="indice-rat">${esc(t.ratio)}</span>
-                <span class="indice-dur">${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</span>
-                <span class="indice-flecha" aria-hidden="true">↗</span>
-              </button>
-            `).join('')}
-          </div>
+          ${pintarIndice(resto, destacados.length)}
         </section>
 
         <section class="bloque-sep" aria-labelledby="titThake">
@@ -180,28 +110,24 @@ export function renderInicio(raiz, ctx) {
         <section class="bloque-sep" aria-labelledby="titCaps">
           <div class="bloque-cab">
             <div>
-              <span class="etiqueta">03 · Qué hacemos</span>
+              <span class="etiqueta">Qué hacemos</span>
               <h2 id="titCaps">Cuatro <span class="enfasis">disciplinas</span></h2>
             </div>
             <button type="button" class="btn-texto" data-ir="servicios">Ver servicios →</button>
           </div>
 
           <div class="cap-lista">
-            ${SERVICIOS.map((s, i) => `
-              <button type="button" class="cap-fila" data-ir-servicio="${esc(s.id)}" data-foco-3d="${i}">
-                <span class="cap-num">${esc(s.numero)}</span>
+            ${SERVICIOS.map(s => `
+              <a class="cap-fila" href="#${esc(s.id)}" data-ir-servicio="${esc(s.id)}">
                 <span class="cap-titulo">${esc(s.nombre)}</span>
-                <span class="cap-desc">${esc(s.corto)}</span>
-                <div class="cap-thumb">
-                  <img src="${esc(s.imagen)}" alt="${esc(s.imagenAlt)}" loading="lazy">
-                </div>
-              </button>
+                ${ico('diagonal')}
+              </a>
             `).join('')}
           </div>
         </section>
 
         <section class="cierre-rodaje" aria-label="Contacto directo">
-          <span class="etiqueta">04 · Madrid · 40.4168° N</span>
+          <span class="etiqueta">Madrid · 40.4168° N</span>
           <h2 class="cierre-titulo">Hablemos de tu <span class="enfasis">próximo</span> rodaje</h2>
           <div class="cierre-fila">
             <div class="cierre-enlaces">
@@ -212,6 +138,5 @@ export function renderInicio(raiz, ctx) {
           </div>
         </section>
       </div>
-    </div>
   `;
 }

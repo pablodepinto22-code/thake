@@ -4,11 +4,11 @@ import { ico } from './iconos.js';
 import { $, esc, formatoDuracion } from './sec-comun.js';
 
 const secciones = [
-  ['inicio', 'Inicio', './img/camara-3d.webp'],
-  ['trabajos', 'Proyectos', './img/menu/proyectos.webp'],
-  ['servicios', 'Servicios', './img/menu/servicios.webp'],
-  ['estudio', 'Estudio', './img/menu/estudio.webp'],
-  ['contacto', 'Contacto', './img/menu/contacto.webp']
+  ['inicio', 'Inicio', './img/formatos/camara-432.webp', 432, 432],
+  ['trabajos', 'Proyectos', './img/menu/proyectos.webp', 320, 160],
+  ['servicios', 'Servicios', './img/menu/servicios.webp', 296, 197],
+  ['estudio', 'Estudio', './img/menu/estudio.webp', 296, 197],
+  ['contacto', 'Contacto', './img/menu/contacto.webp', 296, 444]
 ];
 
 export function pintarMenuMovil(esMovil) {
@@ -31,19 +31,19 @@ export function pintarMenuMovil(esMovil) {
       </div>
 
       <nav class="menu-indice" aria-label="Secciones">
-        ${secciones.map(([vista, nombre, imagen], i) => `
+        ${secciones.map(([vista, nombre, imagen, ancho, alto], i) => `
           <a class="menu-plano" href="#${esc(vista)}" data-ir="${esc(vista)}" data-nav-vista="${esc(vista)}"
             style="--orden: ${esc(i)}">
             <span class="menu-num" aria-hidden="true">0${esc(i + 1)}</span>
             <span class="menu-nombre">${esc(nombre)}</span>
-            <span class="menu-foto"><img src="${esc(imagen)}" loading="${esc(carga)}" fetchpriority="low" decoding="async" alt=""></span>
+            <span class="menu-foto"><img src="${esc(imagen)}" width="${esc(ancho)}" height="${esc(alto)}" loading="${esc(carga)}" fetchpriority="low" decoding="async" alt=""></span>
             ${ico('diagonal')}
           </a>
         `).join('')}
       </nav>
 
       <button type="button" class="menu-reel" data-abrir-reel>
-        <img src="./img/menu/showreel.webp" alt="" loading="${esc(carga)}" fetchpriority="low" decoding="async">
+        <img src="./img/menu/showreel.webp" width="840" height="473" alt="" loading="${esc(carga)}" fetchpriority="low" decoding="async">
         <span class="menu-play">${ico('play', 'play-solido')}</span>
         <span>Ver showreel</span>
         <span class="menu-duracion">${esc(formatoDuracion(SHOWREEL.duracion))}</span>

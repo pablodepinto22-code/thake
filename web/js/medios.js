@@ -1,3 +1,4 @@
+import { imagen } from './imagenes.js';
 /* El reproductor se carga solo al pulsar reproducir. Las portadas son locales. */
 import { FOTOS, SHOWREEL, TRABAJOS } from './datos.js';
 import { esc, $, formatoDuracion } from './sec-comun.js';
@@ -18,10 +19,30 @@ function reproductor(pieza) {
     </a>`;
 }
 
+// Se reserva una columna para la imagen. Nunca flota sobre otras filas.
+export function pintarIndice(lista, inicio = 0) {
+  return `<div class="indice-wrap">
+    <div class="indice-cab" aria-hidden="true">
+      <span>Nº</span><span>Proyecto</span><span>Cliente / contexto</span><span>Formato</span><span>Dur.</span>
+    </div>
+    ${lista.map((t, i) => `
+      <button type="button" class="indice-fila" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${esc(i)}">
+        <span class="indice-num">${esc(String(inicio + i + 1).padStart(2, '0'))}</span>
+        <span class="indice-tit">${esc(t.titulo)}</span>
+        <span class="indice-cli">${esc(t.cliente)}</span>
+        <span class="indice-rat">${esc(t.ratio)}</span>
+        <span class="indice-dur">${esc(t.duracion ? formatoDuracion(t.duracion) : t.anio)}</span>
+        <span class="indice-preview">${imagen(t.imagen, '', '88px')}</span>
+        <span class="indice-flecha" aria-hidden="true">↗</span>
+      </button>
+    `).join('')}
+  </div>`;
+}
+
 export function portadaVideo(t) {
   return `<div class="video-proyecto">
     <button type="button" class="video-portada" data-video="${esc(t.id)}" aria-label="Reproducir ${esc(t.titulo)} en Vimeo">
-      <img src="${esc(t.imagen)}" alt="">
+      ${imagen(t.imagen, '', 'min(94vw, 940px)', { diferida: false })}
       <span>${ico('play', 'play-solido')} Ver vídeo · ${esc(formatoDuracion(t.duracion))}</span>
     </button>
   </div>`;
@@ -32,7 +53,7 @@ export function piezasServicio(categoria) {
   if (!piezas.length) return '';
   return `<div class="serv-piezas">
     ${piezas.map(t => `<button class="serv-pieza" type="button" data-abrir-proyecto="${esc(t.id)}">
-      <img src="${esc(t.imagen)}" loading="lazy" alt="">
+      ${imagen(t.imagen, '', '(max-width: 800px) 90vw, 44vw')}
       <span>${ico('play', 'play-solido')} ${esc(t.titulo)} <small>${esc(formatoDuracion(t.duracion))}</small></span>
     </button>`).join('')}
   </div>`;
@@ -41,7 +62,7 @@ export function piezasServicio(categoria) {
 export function tiraFotos(indices) {
   return `<div class="tira-fotos">
     ${indices.map(i => `<button type="button" data-foto="${i}" aria-label="Ampliar foto · ${esc(FOTOS[i].alt)}">
-      <img loading="lazy" src="${esc(FOTOS[i].imagen)}" alt="${esc(FOTOS[i].alt)}">
+      ${imagen(FOTOS[i].imagen, FOTOS[i].alt, '(max-width: 800px) 29vw, 15vw')}
     </button>`).join('')}
   </div>
   <button type="button" class="btn-texto" data-foto="${indices[0]}">Ver las ${FOTOS.length} fotos ${ico('diagonal')}</button>`;

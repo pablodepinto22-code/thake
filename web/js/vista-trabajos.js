@@ -1,3 +1,5 @@
+import { pintarIndice } from './medios.js';
+import { imagen } from './imagenes.js';
 /* ==========================================================================
    VISTA PROYECTOS · CINTA DE CÁMARA 35MM (web/js/vista-trabajos.js)
    Modo por defecto: cinta horizontal de película 35mm con perforaciones,
@@ -92,12 +94,12 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
                   ${sprocketRow}
                   <div class="film-edge-txt mono">
                     <span>THAKE 5222</span>
+                    <span class="film-tag">${esc(metaDur)}</span>
                     <span>${num}A · ${esc(t.ratio)}</span>
                   </div>
                 </div>
                 <div class="film-frame">
-                  <img src="${esc(t.imagen)}" alt="${esc(t.titulo)}" loading="lazy" draggable="false">
-                  <span class="film-tag mono">${esc(metaDur)}</span>
+                  ${imagen(t.imagen, t.titulo, '(max-width: 700px) 82vw, 42vw')}
                   <div class="film-info">
                     <div class="film-info-top">
                       <span class="mono">${num}</span>
@@ -126,36 +128,14 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
     `;
   }
 
-  if (modo === 'indice') {
-    return `
-      <div class="indice-wrap">
-        <div class="indice-cab" aria-hidden="true">
-          <span>Nº</span><span>Proyecto</span><span>Cliente / contexto</span><span>Formato</span><span>Dur.</span><span></span>
-        </div>
-        ${lista.map((t, i) => `
-          <button type="button" class="indice-fila"
-            data-abrir-proyecto="${esc(t.id)}"
-            data-preview-img="${esc(t.imagen)}"
-            data-preview-txt="${esc(t.titulo)} · ${esc(t.ratio)}"
-            data-foco-3d="${i}">
-            <span class="indice-num">${String(i + 1).padStart(2, '0')}</span>
-            <span class="indice-tit">${esc(t.titulo)}</span>
-            <span class="indice-cli">${esc(t.cliente)}</span>
-            <span class="indice-rat">${esc(t.ratio)}</span>
-            <span class="indice-dur">${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</span>
-            <span class="indice-flecha" aria-hidden="true">↗</span>
-          </button>
-        `).join('')}
-      </div>
-    `;
-  }
+  if (modo === 'indice') return pintarIndice(lista);
 
   return `
     <div class="trabajos-grid">
       ${lista.map((t, i) => `
         <button type="button" class="poster-item" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${i}">
           <div class="poster-marco poster-ratio-cine">
-            <img src="${esc(t.imagen)}" alt="${esc(t.titulo)}" loading="lazy">
+            ${imagen(t.imagen, t.titulo, '(max-width: 700px) 90vw, 42vw')}
             <span class="poster-tag">${esc(t.ratio)}</span>
           </div>
           <div class="poster-pie">

@@ -7,10 +7,10 @@
 const BASE = new URL('../vendor/gsap/', import.meta.url);
 
 export const SELECTOR_BLOQUES = [
-  '.titulo-seccion > *', '.tabs-linea', '.archivo-ctrls', '.cinta-gate',
+  '.tabs-linea', '.archivo-ctrls', '.cinta-gate',
   '.poster-item', '.indice-fila', '.cap-fila', '.cierre-rodaje',
   '.serv-piezas', '.serv-intro-grid', '.detalle-item', '.proceso-paso',
-  '.estudio-quote', '.estudio-relato', '.estudio-foto', '.principio-card',
+  '.estudio-foto', '.principio-card',
   '.callsheet', '.canal-card', '.legal-doc'
 ].join(', ');
 
@@ -68,10 +68,9 @@ function entrada(vista, { tardia = false } = {}) {
     const arriba = tardia ? [] : bloquesArriba(sec, window.innerHeight, 12);
     if (arriba.length) {
       gsap.from(arriba, {
-        opacity: 0,
-        y: 24,
-        duration: 0.6,
-        stagger: Math.min(0.07, 0.28 / arriba.length),
+        y: 10,
+        duration: 0.34,
+        stagger: Math.min(0.04, 0.14 / arriba.length),
         clearProps: 'opacity,transform'
       });
     }
@@ -93,7 +92,7 @@ function revelarAlDesplazar(vista) {
       if (!reducido()) target.classList.add('revelado');
     }
   }, { rootMargin: '0px 0px -3% 0px' });
-  const elementos = sec.querySelectorAll('.bloque-cab, .poster-marco, .cap-fila, .cierre-titulo, .proceso-grid, .principios-grid, .newsletter-caja');
+  const elementos = sec.querySelectorAll('.poster-marco, .cap-fila, .proceso-grid, .principios-grid, .newsletter-caja');
   for (const el of elementos) {
     if (el.getBoundingClientRect().top >= window.innerHeight) observador.observe(el);
   }
@@ -127,8 +126,7 @@ export function contenido(el) {
   const arriba = bloquesArriba(el, window.innerHeight, 12);
   if (arriba.length) {
     gsap.from(arriba, {
-      opacity: 0,
-      y: 12,
+      y: 8,
       duration: 0.26,
       stagger: Math.min(0.03, 0.16 / arriba.length),
       overwrite: true,

@@ -4,7 +4,7 @@
    - Escenario hero a pantalla completa sobre el 3D en directo.
    - Cinta continua de créditos y sectores.
    - Galería asimétrica de 12 columnas.
-   - Índice interactivo de filmografía con vista previa flotante.
+   - Índice interactivo de filmografía con vista previa en cada fila.
    - Capítulos editoriales de disciplinas y cierre monumental.
    ========================================================================== */
 
@@ -71,7 +71,7 @@ html.con-intro .intro {
    posición del objetivo en Three y la opacidad de los dos titulares. */
 .hero-scroll-escena {
   position: relative;
-  height: calc(206svh - var(--h-cab));
+  height: calc(168svh - var(--h-cab));
 }
 .hero-sticky {
   position: sticky;
@@ -124,16 +124,12 @@ html.con-intro .intro {
 }
 .hero-titulo span {
   display: block;
-  overflow: clip;
   padding-block: .012em;
 }
 .hero-titulo b {
   display: block;
   font-weight: inherit;
-  animation: titular .85s cubic-bezier(.16,.85,.23,1) both;
 }
-.con-intro .hero-titulo b { animation-delay: .34s; }
-.hero-titulo span + span b { animation-duration: 1.03s; }
 .hero-titulo i {
   display: inline-block;
   margin-left: .065em;
@@ -142,11 +138,6 @@ html.con-intro .intro {
   background: var(--acento);
   border-radius: 50%;
 }
-@keyframes titular {
-  from { transform: translateY(108%); }
-  to { transform: translateY(0); }
-}
-
 .hero-descripcion, .hero-fase-2 p {
   color: var(--texto-2);
   font-size: clamp(16px,1.34vw,22px);
@@ -177,7 +168,7 @@ html.con-intro .intro {
   font-size: clamp(3rem,7.4vw,8.2rem);
   max-width: 16ch;
   letter-spacing: -.02em;
-  line-height: .96;
+  line-height: 1.075;
 }
 .hero-fase-2 p { max-width: 56ch; }
 .hero-pie {
@@ -197,7 +188,7 @@ html.con-intro .intro {
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
-  min-height: 42px;
+  min-height: 44px;
   transition: color var(--t-rapido);
 }
 .hero-pie button:hover { color: var(--texto); }
@@ -221,11 +212,11 @@ html.con-intro .intro {
 .btn-3d { gap: 7px; }
 .hero-pie .btn-3d[aria-pressed=false] { text-decoration: line-through; color: var(--mutado); }
 .control-orbita .ic { width: 20px; height: 20px; }
-.hero-pie .orbita-reset { justify-content: center; width: 43px; }
+.hero-pie .orbita-reset { justify-content: center; width: 44px; }
 .orbita { display: flex; align-items: center; position: relative; }
 .orbita input {
   width: clamp(190px,21vw,370px);
-  height: 42px;
+  height: 44px;
   margin: 0;
   appearance: none;
   background:
@@ -255,7 +246,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   background: var(--bg);
 }
 #inicio { padding-bottom: 0; }
-#inicio .cierre-rodaje { padding-bottom: clamp(54px,8vw,116px); }
+#inicio .cierre-rodaje { padding-bottom: clamp(36px,5vw,74px); }
 
 @media (max-width: 1024px) {
   .hero-sticky-inner { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
@@ -279,12 +270,12 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   .timecode { display: none; }
   .control-orbita { gap: 10px; }
   .orbita input { width: min(29vw,190px); }
-  .hero-pie .orbita-reset { width: 28px; }
+  .hero-pie .orbita-reset { width: 44px; }
   .hero-scroll-guia { gap: 8px; }
   .hero-scroll-guia span:first-child { width: 33px; height: 33px; }
 }
 @media (max-width: 380px) {
-  .hero-fase-1 .btn { font-size: 13px; padding-inline: 13px; gap: 7px; min-height: 43px; }
+  .hero-fase-1 .btn { font-size: 13px; padding-inline: 13px; gap: 7px; min-height: 44px; }
   .hero-scroll-guia span + span { display: none; }
 }
 @media (max-height: 549px) and (orientation: portrait) {
@@ -300,7 +291,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   .hero-titulo { margin-block: 12px; font-size: min(19svh,13vw); }
   .hero-descripcion, .hero-fase-2 p, .hero-slate { display: none; }
   .hero-fase-1 .hero-acciones { margin-top: 10px; }
-  .hero-fase-1 .btn { font-size: 12px; min-height: 36px; padding: 7px 12px; gap: 6px; }
+  .hero-fase-1 .btn { font-size: 12px; min-height: 44px; padding: 7px 12px; gap: 6px; }
   .hero-fase-2 h2 { font-size: 11svh; }
   .hero-scroll-guia span + span, .timecode { display: none; }
   .hero-sticky { min-height: 225px; }
@@ -406,6 +397,12 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   filter: grayscale(0) contrast(1.05);
 }
 
+/* El wordmark de Spotahome ocupa la esquina superior derecha. */
+[data-abrir-proyecto="spotahome"] .poster-marco { aspect-ratio: 16 / 9; }
+[data-abrir-proyecto="spotahome"] .poster-marco img { object-fit: contain; transform: none; }
+[data-abrir-proyecto="pereira-lg"] .poster-marco img { object-position: center 8%; transform: none; }
+[data-abrir-proyecto="flavia-casa-del-libro"] .poster-marco img { object-position: center 41%; }
+
 .poster-tag {
   position: absolute;
   top: 12px;
@@ -469,7 +466,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 
 .indice-cab {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1.6fr) minmax(0, 1fr) 110px 84px 40px;
+  grid-template-columns: 42px minmax(0, 1.6fr) minmax(0, 1fr) 90px 70px 88px 24px;
   gap: 14px;
   padding: 0 10px 10px;
   border-bottom: 1px solid var(--borde-fuerte);
@@ -483,29 +480,28 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 .indice-fila {
   width: 100%;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1.6fr) minmax(0, 1fr) 110px 84px 40px;
+  grid-template-columns: 42px minmax(0, 1.6fr) minmax(0, 1fr) 90px 70px 88px 24px;
   align-items: center;
   gap: 14px;
-  padding: 18px 10px;
+  padding: 10px;
   border: 0;
   border-bottom: 1px solid var(--borde);
   background: transparent;
   color: var(--texto);
   text-align: left;
-  transition: background var(--t-rapido), color var(--t-rapido), padding-inline var(--t-rapido);
+  transition: background var(--t-rapido), color var(--t-rapido);
 }
 
 .indice-fila:hover,
 .indice-fila:focus-visible {
   background: var(--texto);
   color: var(--bg);
-  padding-inline: 18px;
 }
 
 .indice-num {
   font-family: var(--f-mono);
   font-size: 11px;
-  opacity: 0.65;
+  opacity: .82;
 }
 
 .indice-tit {
@@ -517,7 +513,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 
 .indice-cli {
   font-size: 13.5px;
-  opacity: 0.72;
+  opacity: .86;
 }
 
 .indice-rat,
@@ -525,7 +521,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  opacity: 0.72;
+  opacity: .86;
 }
 
 .indice-flecha {
@@ -534,133 +530,62 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   font-size: 14px;
 }
 
-/* Vista previa flotante en escritorio al pasar por una fila del índice */
 .indice-preview {
-  position: fixed;
-  right: 28px;
-  bottom: 28px;
-  z-index: 260;
-  width: 280px;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--borde-fuerte);
-  background: #000000;
-  box-shadow: var(--sombra);
-  pointer-events: none;
+  width: 88px;
+  aspect-ratio: 16 / 9;
   opacity: 0;
-  transform: translateY(10px) scale(0.96);
-  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(3px);
+  transition: opacity var(--t-rapido), transform var(--t-rapido);
 }
-
-.indice-preview.visible {
+.indice-fila:is(:hover, :focus-visible) .indice-preview {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: none;
 }
-
 .indice-preview img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--fondo-cine);
 }
-
-.indice-preview span {
-  position: absolute;
-  bottom: 8px;
-  left: 10px;
-  padding: 2px 7px;
-  background: rgba(0, 0, 0, 0.85);
-  color: #ffffff;
-  font-family: var(--f-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-@media (max-width: 1024px) {
-  .indice-preview { display: none !important; }
+@media (hover: none) {
+  .indice-preview { opacity: 1; transform: none; }
 }
 
 /* ==================== CAPÍTULOS DE DISCIPLINAS ==================== */
 
 .cap-lista {
-  border-top: 1px solid var(--borde-fuerte);
-}
-
-.cap-fila {
-  width: 100%;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1.3fr) minmax(0, 0.9fr) 170px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 5vw, 72px);
+}
+.cap-fila {
+  display: flex;
   align-items: center;
-  gap: clamp(14px, 2.5vw, 32px);
-  padding: clamp(22px, 3vw, 34px) 0;
-  border: 0;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: clamp(13px, 1.6vw, 24px) 0;
   border-bottom: 1px solid var(--borde);
-  background: transparent;
-  text-align: left;
-  color: var(--texto);
-  transition: border-color var(--t-rapido);
+  transition: color var(--t-rapido), border-color var(--t-rapido);
 }
-
-.cap-fila:hover {
-  border-color: var(--texto);
-}
-
-.cap-num {
-  font-family: var(--f-mono);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--mutado);
-  letter-spacing: 0.1em;
-}
-
 .cap-titulo {
-  font-family: var(--f-cartel);
-  font-size: clamp(2rem, 4.4vw, 4.6rem);
-  font-weight: 780;
-  letter-spacing: -.012em;
+  font: 720 clamp(1.7rem, 3.2vw, 3.25rem)/1.1 var(--f-cartel);
+  letter-spacing: -.01em;
   text-transform: uppercase;
-  line-height: 1;
-  transition: transform var(--t-medio), opacity var(--t-rapido);
 }
-
-.cap-fila:hover .cap-titulo {
-  transform: translateX(8px);
-  opacity: 0.85;
-}
-
-.cap-desc {
-  font-size: 14px;
-  color: var(--texto-2);
-  line-height: 1.5;
-}
-
-.cap-thumb {
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--borde);
-  background: var(--surf);
-}
-
-.cap-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: saturate(.72) contrast(1.06);
-  transition: filter 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cap-fila:hover .cap-thumb img {
-  filter: grayscale(0) contrast(1.06);
-  transform: scale(1.06);
+.cap-fila .ic { flex: 0 0 24px; color: var(--acento); }
+.cap-fila:is(:hover, :focus-visible) { color: var(--acento); border-color: currentColor; }
+@media (max-width: 760px) {
+  .cap-lista { grid-template-columns: 1fr; }
 }
 
 /* ==================== CIERRE MONUMENTAL ==================== */
 
 .cierre-rodaje {
-  padding-top: clamp(72px, 10vw, 136px);
+  padding-top: clamp(44px, 6.4vw, 88px);
   padding-bottom: clamp(20px, 4vw, 48px);
   border-top: 1px solid var(--borde);
-  margin-top: clamp(56px, 8vw, 104px);
+  margin-top: clamp(36px, 5vw, 68px);
 }
 
 .cierre-titulo {
@@ -670,7 +595,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 }
 
 .cierre-fila {
-  margin-top: clamp(28px, 4vw, 48px);
+  margin-top: clamp(20px, 2.6vw, 32px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -686,6 +611,9 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 }
 
 .cierre-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--f-mono);
   font-size: clamp(0.95rem, 1.8vw, 1.3rem);
   color: var(--texto);
@@ -746,28 +674,18 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
     margin-top: 0;
   }
   .poster-ratio-tall {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1;
   }
   .indice-cab {
     display: none;
   }
   .indice-fila {
-    grid-template-columns: 36px minmax(0, 1fr) 28px;
+    grid-template-columns: 24px minmax(0, 1fr) auto 16px;
+    padding: 16px 0;
     gap: 8px 12px;
   }
-  .indice-cli, .indice-rat, .indice-dur {
+  .indice-cli, .indice-rat, .indice-preview {
     display: none;
-  }
-  .cap-fila {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 10px 16px;
-  }
-  .cap-desc {
-    grid-column: 2;
-  }
-  .cap-thumb {
-    grid-column: 2;
-    max-width: 260px;
   }
 }
 

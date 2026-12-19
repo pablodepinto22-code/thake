@@ -17,11 +17,11 @@ html.viajando-camara .main.fundiendo { transition-duration: .24s; }
 html.viajando-camara .pie { opacity: 0; }
 
 @keyframes revelarBloque {
-  from { opacity: 0; transform: translateY(28px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(12px); }
+  to { transform: none; }
 }
 @keyframes revelarFoto {
-  from { clip-path: inset(0 0 30%); }
+  from { clip-path: inset(0 0 12%); }
   to { clip-path: inset(0); }
 }
 .revelado { animation: revelarBloque .68s cubic-bezier(.16,.76,.25,1) both; }

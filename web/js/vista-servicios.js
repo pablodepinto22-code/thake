@@ -15,7 +15,7 @@ export function renderServicios(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">03 · Disciplinas · Madrid</span>
+          <span class="etiqueta">03 · Servicios · Madrid</span>
           <h1>De la idea al <span class="enfasis">máster</span> final</h1>
           <p>Producción, fotografía, animación 2D/3D y contenido vertical integrados bajo la misma dirección creativa.</p>
         </div>
@@ -32,6 +32,14 @@ export function renderServicios(raiz, ctx) {
       </div>
 
       <div id="servContenido">
+        <div class="serv-ctas serv-ctas-inicio">
+          <button type="button" class="btn btn-primario" data-presupuesto-serv="${esc(actual.id)}">
+            Solicita tu presupuesto ${ico('diagonal')}
+          </button>
+          <button type="button" class="btn-texto" data-ver-trabajos-cat="${esc(actual.id)}">
+            Ver piezas de esta disciplina ${ico('flecha')}
+          </button>
+        </div>
         ${actual.id === 'fotografia' ? tiraFotos([4, 1, 7, 9, 15, 13]) : piezasServicio(actual.id)}
         <div class="serv-intro-grid">
           <div>
@@ -39,14 +47,6 @@ export function renderServicios(raiz, ctx) {
             <h2>${esc(actual.titulo)}</h2>
             <p>${esc(actual.descripcion)}</p>
             ${(actual.parrafos || []).map(texto => `<p>${esc(texto)}</p>`).join('')}
-            <div class="serv-ctas">
-              <button type="button" class="btn btn-primario" data-presupuesto-serv="${esc(actual.id)}">
-                <span>Abrir hoja de producción</span>${ico('flecha')}
-              </button>
-              <button type="button" class="btn btn-borde" data-ver-trabajos-cat="${esc(actual.id)}">
-                <span>Ver piezas de esta disciplina</span>
-              </button>
-            </div>
           </div>
 
           <aside class="serv-specs" aria-label="Entregables habituales">
@@ -59,11 +59,15 @@ export function renderServicios(raiz, ctx) {
 
         <div class="serv-lista-grid">
           ${actual.subservicios.map((sub, i) => `
-            <article class="detalle-item">
-              <span class="mono">${String(i + 1).padStart(2, '0')}</span>
-              <h3>${esc(sub.titulo)}</h3>
+            <details class="detalle-item">
+              <summary>
+                <span class="mono" aria-hidden="true">${esc(String(i + 1).padStart(2, '0'))}</span>
+                <span class="detalle-titulo">${esc(sub.titulo)}</span>
+                <span class="detalle-resumen">${esc(sub.resumen)}</span>
+                ${ico('mas')}
+              </summary>
               <p>${esc(sub.texto)}</p>
-            </article>
+            </details>
           `).join('')}
         </div>
 
@@ -91,9 +95,6 @@ export function renderServicios(raiz, ctx) {
           </div>
         </section>
 
-        <div class="serv-ctas">
-          <button type="button" class="btn btn-primario" data-presupuesto-serv="${esc(actual.id)}">Solicita tu presupuesto ${ico('diagonal')}</button>
-        </div>
         <section class="bloque-sep" aria-labelledby="titFaqs">
           <div class="bloque-cab">
             <div>
@@ -113,6 +114,11 @@ export function renderServicios(raiz, ctx) {
             `).join('')}
           </div>
         </section>
+        <div class="serv-ctas">
+          <button type="button" class="btn btn-primario" data-presupuesto-serv="${esc(actual.id)}">
+            Abrir hoja de producción ${ico('flecha')}
+          </button>
+        </div>
       </div>
     </div>
   `;
