@@ -1,24 +1,20 @@
 /* ==========================================================================
    MOTOR DE CÁMARA Y CICLO DE VIDA 3D · THAKE STUDIO (web/js/fondo-3d.js)
-   Basado en la arquitectura de fondo-hud.js de Superliga Alegría:
-   - Una sola escena persistente: cada sección y el scroll mueven la cámara
-     por arco orbital más cercano (anguloCercano) con muelle amortiguado.
-   - Parallax suave con ratón en escritorio.
-   - Vigilante de rendimiento, ahorro de batería y respaldo estático seguro.
+   Cámara orbital amortiguada por vista, scroll, parallax de ratón y eventos
+   de foco (thake:foco) al explorar el índice de filmografía.
    ========================================================================== */
 import { vestirEstudio } from './escena-estudio.js';
 import { VERSION } from './version.js';
 
 const VISTAS = ['inicio', 'servicios', 'trabajos', 'estudio', 'contacto', 'legal'];
 
-/* Planos de cámara: [px, py, pz, ox, oy, oz] al empezar y al final de cada vista. */
 const PLANOS = {
-  inicio:    [[28, 22, 54, -4, 10, 0], [18, 16, 40, 2, 9, 0]],
-  servicios: [[-34, 18, 42, 4, 11, 0], [-14, 24, 48, 0, 9, 0]],
-  trabajos:  [[8, 36, 58, 0, 9, 0], [42, 16, 36, 0, 10, 0]],
-  estudio:   [[-42, 15, -24, 0, 10, 0], [-22, 22, -40, 0, 9, 0]],
-  contacto:  [[36, 14, -28, 0, 10, 0], [16, 18, -42, 0, 10, 0]],
-  legal:     [[0, 56, 30, 0, 8, 0], [0, 48, 42, 0, 8, 0]]
+  inicio:    [[14, 15, 74, 0, 5, 0], [34, 19, 60, 0, 8, 0]],
+  servicios: [[-36, 17, 50, 0, 9, 0], [-14, 24, 56, 0, 9, 0]],
+  trabajos:  [[6, 30, 66, 0, 9, 0], [44, 16, 44, 0, 10, 0]],
+  estudio:   [[-44, 16, -28, 0, 10, 0], [-20, 22, -46, 0, 9, 0]],
+  contacto:  [[38, 15, -32, 0, 10, 0], [16, 20, -46, 0, 9, 0]],
+  legal:     [[0, 60, 38, 0, 8, 0], [0, 52, 48, 0, 8, 0]]
 };
 
 const TELEMETRIA = {
@@ -26,7 +22,7 @@ const TELEMETRIA = {
   servicios: { lente: '50MM', apertura: 'T2.0', escena: 'ÓPTICA' },
   trabajos:  { lente: '24MM', apertura: 'T2.8', escena: 'ARCHIVO' },
   estudio:   { lente: '85MM', apertura: 'T1.4', escena: 'ESTUDIO' },
-  contacto:  { lente: '100MM', apertura: 'T2.8', escena: 'BRIEFING' },
+  contacto:  { lente: '100MM', apertura: 'T2.8', escena: 'CALL SHEET' },
   legal:     { lente: '18MM', apertura: 'T4.0', escena: 'BASE' }
 };
 
@@ -43,7 +39,6 @@ const esTactil = () => typeof window !== 'undefined' && window.matchMedia?.('(po
 
 let controladorActivo = null;
 
-/** Apunta un fallo gráfico. Con 2 seguidos apaga el 3D temporalmente (3 días o hasta nueva versión). */
 export function apagarFondo3D(motivo) {
   poner(CLAVE_ARRANQUE, null);
   const fallos = (Number(leer(CLAVE_FALLOS)) || 0) + 1;
@@ -65,7 +60,6 @@ function apagado() {
   return false;
 }
 
-/** Comprueba si este dispositivo puede ejecutar WebGL 2 fluido o debe usar respaldo estático. */
 export function puedeFondo3D(lienzo = document.createElement('canvas')) {
   const param = new URLSearchParams(location.search).get('3d');
   if (param === '0') poner(CLAVE_OFF, 'manual');
@@ -100,10 +94,8 @@ export function puedeFondo3D(lienzo = document.createElement('canvas')) {
   return 'animado';
 }
 
-/** Devuelve true si el usuario ha desactivado el 3D manualmente. */
 export const fondo3DApagadoManual = () => leer(CLAVE_OFF) === 'manual';
 
-/** Arranca el motor 3D (o su respaldo estático). */
 export async function iniciarFondo3D() {
   if (controladorActivo) return controladorActivo;
   if (document.getElementById('fondo3D')) return null;
@@ -138,7 +130,6 @@ export async function iniciarFondo3D() {
   }
 }
 
-/** Activa o desactiva manualmente el fondo 3D y guarda la preferencia. */
 export async function alternarFondo3D() {
   if (controladorActivo || document.getElementById('fondo3D')) {
     controladorActivo?.detener();
@@ -205,11 +196,11 @@ function montar(THREE, lienzo) {
 
   const renderer = new THREE.WebGLRenderer({ canvas: lienzo, context: lienzo.getContext('webgl2') });
   const dprMax = tactil ? Math.min(window.devicePixelRatio || 1, 2) : Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
-  let dpr = forzado() ? 0.75 : tactil ? dprMax : Math.min(dprMax, Math.max(1, window.devicePixelRatio || 1));
+  const dpr = forzado() ? 0.75 : tactil ? dprMax : Math.min(dprMax, Math.max(1, window.devicePixelRatio || 1));
   renderer.setPixelRatio(dpr);
 
   const escena = new THREE.Scene();
-  const camara = new THREE.PerspectiveCamera(42, 1, 0.5, 360);
+  const camara = new THREE.PerspectiveCamera(44, 1, 0.5, 420);
   const tiempo = { value: 0 };
   const estudio = vestirEstudio(THREE, escena, tiempo, tactil);
 
@@ -218,12 +209,11 @@ function montar(THREE, lienzo) {
     if (tema === raiz.dataset.theme) return;
     tema = raiz.dataset.theme;
     estudio.iluminar(tema === 'light');
-    const bg = getComputedStyle(raiz).getPropertyValue('--bg').trim() || '#0b0b0c';
+    const bg = getComputedStyle(raiz).getPropertyValue('--bg').trim() || '#070708';
     renderer.setClearColor(bg, 1);
     sucio = true;
   }
 
-  /* ---------- Cámara orbital amortiguada ---------- */
   const actual = { p: new THREE.Vector3(), o: new THREE.Vector3() };
   const meta = { p: new THREE.Vector3(), o: new THREE.Vector3() };
   const orbita = new THREE.Vector3();
@@ -237,10 +227,9 @@ function montar(THREE, lienzo) {
   let vista = '';
   let progreso = 0;
   let nuevaVista = true;
-  let viajeOrbita = 0.42;
-  const VIAJE = 0.36;
-
-  // Parallax suave con ratón (solo en escritorio)
+  let viajeOrbita = 0.45;
+  let focoOffset = 0;
+  const VIAJE = 0.38;
   let ptrX = 0, ptrY = 0, ptrMetaX = 0, ptrMetaY = 0;
 
   function amortiguar(cur, obj, v, tau, dt) {
@@ -253,17 +242,6 @@ function montar(THREE, lienzo) {
     cur.copy(obj).add(dA.add(dB).multiplyScalar(e));
   }
 
-  function medirEncuadre() {
-    const visor = document.getElementById('visorEstudio');
-    if (vista === 'inicio' && visor) {
-      const r = visor.getBoundingClientRect();
-      if (r.width) {
-        raiz.style.setProperty('--inicio-escena', `${Math.round(r.top)}px`);
-        raiz.style.setProperty('--limite-escena', `${Math.round(r.bottom)}px`);
-      }
-    }
-  }
-
   function calcularMeta() {
     const [a, b] = PLANOS[vista] || PLANOS.inicio;
     const k = suavizar(progreso);
@@ -271,8 +249,8 @@ function montar(THREE, lienzo) {
     meta.o.copy(vA.set(a[3], a[4], a[5])).lerp(vB.set(b[3], b[4], b[5]), k);
     const dx = meta.p.x - meta.o.x;
     const dz = meta.p.z - meta.o.z;
-    const angulo = Math.atan2(dx, dz) * 180 / Math.PI;
-    orbitaMeta.set(anguloCercano(orbita.x, angulo + ptrX * 9), meta.p.y - meta.o.y - ptrY * 4.5, Math.hypot(dx, dz));
+    const angulo = Math.atan2(dx, dz) * 180 / Math.PI + focoOffset;
+    orbitaMeta.set(anguloCercano(orbita.x, angulo + ptrX * 10), meta.p.y - meta.o.y - ptrY * 4.5, Math.hypot(dx, dz));
     if (!visible) {
       orbita.copy(orbitaMeta);
       actual.o.copy(meta.o);
@@ -280,7 +258,7 @@ function montar(THREE, lienzo) {
     if (nuevaVista) {
       vel.p.set(0, 0, 0);
       vel.o.set(0, 0, 0);
-      viajeOrbita = Math.max(VIAJE, Math.abs(orbitaMeta.x - orbita.x) / 260);
+      viajeOrbita = Math.max(VIAJE, Math.abs(orbitaMeta.x - orbita.x) / 240);
       nuevaVista = false;
     }
   }
@@ -307,9 +285,10 @@ function montar(THREE, lienzo) {
     const v = VISTAS.includes(raiz.dataset.vista) ? raiz.dataset.vista : 'inicio';
     if (v === vista) return;
     vista = v;
+    focoOffset = 0;
+    estudio.enfocar(-1);
     nuevaVista = true;
     actualizarTelemetria(tele, vista);
-    medirEncuadre();
   }
 
   let ancho = 0, alto = 0;
@@ -324,13 +303,11 @@ function montar(THREE, lienzo) {
     alto = h;
     renderer.setSize(w, h, true);
     camara.aspect = w / h;
-    camara.fov = camara.aspect < 0.9 ? 54 : 42;
+    camara.fov = camara.aspect < 0.9 ? 56 : 44;
     camara.updateProjectionMatrix();
-    medirEncuadre();
     sucio = true;
   }
 
-  /* ---------- Bucle de render ---------- */
   let sucio = true;
   let ultimoPintado = 0;
   let visible = false;
@@ -342,7 +319,7 @@ function montar(THREE, lienzo) {
 
   const pausado = () => document.hidden || !!document.querySelector('dialog[open]');
 
-  function despertar(ms = 3200) {
+  function despertar(ms = 3400) {
     activoHasta = Math.max(activoHasta, performance.now() + ms);
     sucio = true;
     if (durmiendo && !detenido && !pausado()) {
@@ -361,7 +338,7 @@ function montar(THREE, lienzo) {
     if (primeros.length < 12) return;
     const orden = [...primeros].sort((a, b) => a - b);
     const mediana = orden[Math.floor(orden.length / 2)];
-    if (mediana > (primeros.length < 24 ? 120 : 75)) {
+    if (mediana > (primeros.length < 24 ? 180 : 100)) {
       fallar(`rendimiento bajo (${Math.round(mediana)} ms/frame)`);
       return;
     }
@@ -404,12 +381,8 @@ function montar(THREE, lienzo) {
     estudio.actualizar(t, ptrX, ptrY);
     situarCamara();
 
-    try {
-      renderer.render(escena, camara);
-    } catch (err) {
-      fallar('error al renderizar: ' + err.message);
-      return;
-    }
+    try { renderer.render(escena, camara); }
+    catch (err) { fallar('error al renderizar: ' + err.message); return; }
 
     if (ultimoPintado) {
       vigilar(ahora - ultimoPintado);
@@ -430,7 +403,6 @@ function montar(THREE, lienzo) {
     raf = requestAnimationFrame(fotograma);
   }
 
-  /* ---------- Eventos ---------- */
   raiz.classList.add('escena-on');
   leerVista();
   medir(true);
@@ -442,7 +414,18 @@ function montar(THREE, lienzo) {
     if (tactil) return;
     ptrMetaX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
     ptrMetaY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-    despertar(2400);
+    despertar(2800);
+  };
+  const onFoco = e => {
+    const idx = e.detail?.indice;
+    if (typeof idx === 'number' && idx >= 0) {
+      focoOffset = (idx % 6) * 22 - 44;
+      estudio.enfocar(idx);
+    } else {
+      focoOffset = 0;
+      estudio.enfocar(-1);
+    }
+    despertar(3000);
   };
   const onVis = () => { if (!document.hidden) despertar(3500); };
   const onHide = () => poner(CLAVE_ARRANQUE, null);
@@ -451,6 +434,7 @@ function montar(THREE, lienzo) {
   window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
+  window.addEventListener('thake:foco', onFoco);
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', onHide);
   lienzo.addEventListener('webglcontextlost', onLost);
@@ -485,6 +469,7 @@ function montar(THREE, lienzo) {
     window.removeEventListener('resize', onResize);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('pointermove', onPointer);
+    window.removeEventListener('thake:foco', onFoco);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', onHide);
     lienzo.removeEventListener('webglcontextlost', onLost);
@@ -499,7 +484,6 @@ function montar(THREE, lienzo) {
   return { detener, estado: () => ({ dpr, vista, progreso, confirmado }) };
 }
 
-/** El plano angular equivalente más cercano evita dar casi toda la vuelta al cruzar ±180°. */
 export function anguloCercano(actual, destino) {
   return destino + 360 * Math.round((actual - destino) / 360);
 }

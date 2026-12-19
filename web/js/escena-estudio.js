@@ -1,14 +1,21 @@
 /* ==========================================================================
-   ESCENA 3D DEL PLATÓ · THAKE STUDIO (web/js/escena-estudio.js)
-   Maqueta óptica procedural con Three.js (subconjunto three-hud.min.js):
-   ciclorama calibrado, conjunto óptico con anillos contrarrotatorios,
-   monolitos de encuadre (16:9, 9:16, 2.39:1), haces de tungsteno y polvo
-   en suspensión. Todo responde al tema (oscuro/claro) y al tiempo.
+   ESCENA 3D DE PROYECCIÓN · THAKE STUDIO (web/js/escena-estudio.js)
+   6 pantallas flotantes con fotogramas reales enmarcados en 35mm orbitando
+   un conjunto óptico central de precisión, haces de tungsteno, ciclorama
+   calibrado y polvo en suspensión. Solo usa exports de three-hud.min.js.
    ========================================================================== */
+
+const PANTALLAS_3D = [
+  { img: './img/velada-backstage.jpg', code: '01A · 2.39:1', titulo: 'LA VELADA', w: 18, h: 10.2 },
+  { img: './img/motion-escultura.jpg', code: '02A · 16:9',   titulo: 'SPOTAHOME', w: 15.5, h: 9.2 },
+  { img: './img/redes-vertical.jpg',   code: '03A · 9:16',   titulo: 'PEREIRA × LG', w: 8.6, h: 12.6 },
+  { img: './img/spot-padel.jpg',       code: '04A · 16:9',   titulo: 'PÁDEL MADRID', w: 14.8, h: 9.2 },
+  { img: './img/fotografia-editorial.jpg', code: '05A · 4:3', titulo: 'EDITORIAL', w: 12.6, h: 9.6 },
+  { img: './img/produccion-set.jpg',   code: '06A · 16:9',   titulo: 'PLATÓ 01', w: 16.5, h: 9.6 }
+];
 
 export function vestirEstudio(T, escena, tiempo, movil) {
   const dia = { value: 0 };
-  const puntero = { value: new T.Vector3(0, 0, 0) };
 
   const textura = (ancho, alto, pintar) => {
     const lienzo = document.createElement('canvas');
@@ -29,156 +36,129 @@ export function vestirEstudio(T, escena, tiempo, movil) {
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`;
 
-  /* ---------- 1. Suelo de plató / ciclorama con marcas de cámara ---------- */
+  /* ---------- 1. Suelo de plató / ciclorama ---------- */
   const mapaSuelo = textura(movil ? 1024 : 1536, movil ? 1024 : 1536, (g, w, h) => {
-    g.fillStyle = '#0e0e10';
+    g.fillStyle = '#070708';
     g.fillRect(0, 0, w, h);
     g.save();
     g.translate(w / 2, h / 2);
-    const esc = w / 120;
-    g.scale(esc, esc);
+    g.scale(w / 140, h / 140);
 
-    // Anillos de calibración óptica
-    g.strokeStyle = 'rgba(244, 241, 234, 0.14)';
-    g.lineWidth = 0.24;
-    for (const r of [14, 26, 40, 54]) {
-      g.beginPath();
-      g.arc(0, 0, r, 0, Math.PI * 2);
-      g.stroke();
+    g.strokeStyle = 'rgba(242, 239, 233, 0.14)';
+    g.lineWidth = 0.22;
+    for (const r of [16, 30, 44, 60]) {
+      g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
     }
 
-    // Ejes de travelling / dolly
-    g.strokeStyle = 'rgba(244, 241, 234, 0.10)';
-    g.lineWidth = 0.18;
+    g.strokeStyle = 'rgba(242, 239, 233, 0.08)';
+    g.lineWidth = 0.16;
     g.beginPath();
-    g.moveTo(-58, 0); g.lineTo(58, 0);
-    g.moveTo(0, -58); g.lineTo(0, 58);
+    g.moveTo(-66, 0); g.lineTo(66, 0);
+    g.moveTo(0, -66); g.lineTo(0, 66);
     g.stroke();
 
-    // Marcas de gaffer tape en T (en bermellón cine)
-    g.strokeStyle = 'rgba(224, 90, 43, 0.65)';
+    // Marcas T de gaffer tape en bermellón
+    g.strokeStyle = 'rgba(255, 77, 36, 0.72)';
     g.lineWidth = 0.42;
-    const marcaT = (x, z, ang = 0) => {
-      g.save();
-      g.translate(x, z);
-      g.rotate(ang);
-      g.beginPath();
-      g.moveTo(-2.2, 0); g.lineTo(2.2, 0);
-      g.moveTo(0, 0); g.lineTo(0, 2.8);
-      g.stroke();
+    const tMark = (x, z, a) => {
+      g.save(); g.translate(x, z); g.rotate(a);
+      g.beginPath(); g.moveTo(-2.4, 0); g.lineTo(2.4, 0); g.moveTo(0, 0); g.lineTo(0, 3); g.stroke();
       g.restore();
     };
-    marcaT(0, 26, 0);
-    marcaT(18, 18, -Math.PI / 4);
-    marcaT(-18, 18, Math.PI / 4);
-    marcaT(0, -26, Math.PI);
+    tMark(0, 30, 0); tMark(21, 21, -Math.PI / 4); tMark(-21, 21, Math.PI / 4); tMark(0, -30, Math.PI);
 
-    // Graduación angular sutil en el anillo exterior
-    g.strokeStyle = 'rgba(244, 241, 234, 0.20)';
-    g.lineWidth = 0.18;
+    g.strokeStyle = 'rgba(242, 239, 233, 0.18)';
+    g.lineWidth = 0.16;
     for (let i = 0; i < 72; i++) {
       const a = (i / 72) * Math.PI * 2;
-      const r0 = i % 6 === 0 ? 37.5 : 39.1;
+      const r0 = i % 6 === 0 ? 41.2 : 43.0;
       g.beginPath();
       g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
-      g.lineTo(Math.cos(a) * 40.2, Math.sin(a) * 40.2);
+      g.lineTo(Math.cos(a) * 44.3, Math.sin(a) * 44.3);
       g.stroke();
     }
     g.restore();
   });
 
-  const geoSuelo = new T.PlaneGeometry(150, 150).rotateX(-Math.PI / 2);
   const matSuelo = new T.ShaderMaterial({
-    uniforms: { mapa: { value: mapaSuelo }, dia, tiempo },
+    uniforms: { mapa: { value: mapaSuelo }, dia },
     vertexShader: verticePlano,
     fragmentShader: `
       varying vec2 vUv;
       varying vec3 vPos;
       uniform sampler2D mapa;
       uniform float dia;
-      uniform float tiempo;
       void main() {
         vec3 tex = texture2D(mapa, vUv).rgb;
-        float dist = length(vPos.xz) / 68.0;
-        float foco = exp(-dist * dist * 2.4);
-        vec3 fondoOsc = vec3(0.043, 0.043, 0.047);
-        vec3 fondoCla = vec3(0.957, 0.945, 0.918);
-        vec3 trazo = max(vec3(0.0), tex - vec3(0.055));
+        float dist = length(vPos.xz) / 76.0;
+        float foco = exp(-dist * dist * 2.1);
+        vec3 trazo = max(vec3(0.0), tex - vec3(0.04));
         float esRojo = smoothstep(0.08, 0.35, trazo.r - trazo.b);
-        vec3 osc = fondoOsc + trazo * (0.85 + 0.55 * foco) + vec3(0.24, 0.10, 0.04) * exp(-dist * dist * 6.0) * 0.25;
-        vec3 tintaCla = mix(vec3(0.18, 0.17, 0.15), vec3(0.79, 0.26, 0.09), esRojo);
-        float intensidad = clamp(length(trazo) * 2.6, 0.0, 1.0);
-        vec3 cla = mix(fondoCla, tintaCla, intensidad * 0.72 * (0.35 + 0.65 * foco));
-        vec3 col = mix(osc, cla, dia);
-        float alfa = 1.0 - smoothstep(0.68, 1.0, dist);
-        gl_FragColor = vec4(col, alfa);
+        vec3 osc = vec3(0.027, 0.027, 0.031) + trazo * (0.9 + 0.5 * foco) + vec3(0.28, 0.09, 0.03) * exp(-dist * dist * 5.0) * 0.22;
+        vec3 tintaCla = mix(vec3(0.14, 0.13, 0.12), vec3(0.83, 0.22, 0.08), esRojo);
+        float intens = clamp(length(trazo) * 2.8, 0.0, 1.0);
+        vec3 cla = mix(vec3(0.937, 0.925, 0.898), tintaCla, intens * 0.72 * (0.35 + 0.65 * foco));
+        float alfa = 1.0 - smoothstep(0.64, 1.0, dist);
+        gl_FragColor = vec4(mix(osc, cla, dia), alfa);
       }`,
     transparent: true,
     depthWrite: false
   });
-  const suelo = new T.Mesh(geoSuelo, matSuelo);
-  suelo.position.y = -0.2;
+  const suelo = new T.Mesh(new T.PlaneGeometry(168, 168).rotateX(-Math.PI / 2), matSuelo);
+  suelo.position.y = -0.5;
   escena.add(suelo);
 
-  /* ---------- 2. Conjunto óptico central (cuerpo, diafragma y anillos) ---------- */
+  /* ---------- 2. Conjunto óptico central ---------- */
   const texAnillo = textura(512, 512, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     g.save();
     g.translate(w / 2, h / 2);
-    g.strokeStyle = 'rgba(244, 241, 234, 0.72)';
+    g.strokeStyle = 'rgba(242, 239, 233, 0.78)';
     g.lineWidth = 2;
     for (let i = 0; i < 64; i++) {
       const a = (i / 64) * Math.PI * 2;
-      const r0 = i % 8 === 0 ? 185 : i % 2 === 0 ? 198 : 208;
+      const r0 = i % 8 === 0 ? 182 : i % 2 === 0 ? 198 : 210;
       g.beginPath();
       g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
       g.lineTo(Math.cos(a) * 224, Math.sin(a) * 224);
       g.stroke();
     }
-    g.strokeStyle = 'rgba(224, 90, 43, 0.95)';
+    g.strokeStyle = 'rgba(255, 77, 36, 0.95)';
     g.lineWidth = 4;
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2;
-      g.beginPath();
-      g.arc(0, 0, 236, a - 0.14, a + 0.14);
-      g.stroke();
+      g.beginPath(); g.arc(0, 0, 236, a - 0.14, a + 0.14); g.stroke();
     }
     g.restore();
   });
 
   const anillos = [];
-  const specsAnillos = [
-    { r0: 11.2, r1: 12.6, y: 8.5, rotX: Math.PI / 2, vel: 0.12 },
-    { r0: 8.4, r1: 9.7, y: 11.2, rotX: Math.PI / 2 - 0.35, vel: -0.18 },
-    { r0: 5.5, r1: 6.4, y: 13.0, rotX: Math.PI / 2 + 0.25, vel: 0.26 },
-    { r0: 15.2, r1: 15.7, y: 5.8, rotX: Math.PI / 2, vel: -0.06 }
+  const specs = [
+    { r0: 10.6, r1: 11.4, y: 11.5, rotX: Math.PI / 2, vel: 0.08 },
+    { r0: 7.4,  r1: 8.3,  y: 13.0, rotX: Math.PI / 2 - 0.34, vel: -0.14 },
+    { r0: 4.5,  r1: 5.1,  y: 14.0, rotX: Math.PI / 2 + 0.28, vel: 0.20 }
   ];
-
-  for (const s of specsAnillos) {
-    const geo = new T.RingGeometry(s.r0, s.r1, 72, 1);
+  for (const s of specs) {
     const mat = new T.ShaderMaterial({
-      uniforms: { mapa: { value: texAnillo }, dia, tiempo },
+      uniforms: { mapa: { value: texAnillo }, dia },
       vertexShader: verticePlano,
       fragmentShader: `
         varying vec2 vUv;
         uniform sampler2D mapa;
         uniform float dia;
-        uniform float tiempo;
         void main() {
-          vec2 p = vUv - 0.5;
-          float r = length(p) * 2.0;
-          float canto = smoothstep(0.66, 0.99, r);
           vec4 m = texture2D(mapa, vUv);
-          vec3 osc = mix(vec3(0.14, 0.14, 0.16), vec3(0.92, 0.90, 0.86), m.a * 0.65);
-          osc += vec3(0.88, 0.35, 0.17) * canto * 0.42;
-          vec3 cla = mix(vec3(0.15, 0.15, 0.17), vec3(0.79, 0.26, 0.09), canto * 0.72 + m.a * 0.25);
-          float alfa = clamp(0.45 + m.a * 0.5 + canto * 0.25, 0.0, 0.95);
-          gl_FragColor = vec4(mix(osc, cla, dia), alfa);
+          float r = length(vUv - 0.5) * 2.0;
+          float canto = smoothstep(0.68, 0.99, r);
+          vec3 osc = mix(vec3(0.10, 0.10, 0.12), vec3(0.95, 0.93, 0.90), m.a * 0.72) + vec3(1.0, 0.30, 0.14) * canto * 0.5;
+          vec3 cla = mix(vec3(0.12, 0.12, 0.14), vec3(0.83, 0.22, 0.08), canto * 0.75 + m.a * 0.25);
+          float a = clamp(0.32 + m.a * 0.56 + canto * 0.24, 0.0, 0.92);
+          gl_FragColor = vec4(mix(osc, cla, dia), a);
         }`,
       side: T.DoubleSide,
       transparent: true
     });
-    const mesh = new T.Mesh(geo, mat);
+    const mesh = new T.Mesh(new T.RingGeometry(s.r0, s.r1, 72, 1), mat);
     mesh.position.y = s.y;
     mesh.rotation.x = s.rotX;
     mesh.userData = { vel: s.vel, baseY: s.y, baseRotX: s.rotX };
@@ -186,38 +166,7 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     anillos.push(mesh);
   }
 
-  // Núcleo de cámara / lente flotante central (bloque minimalista anodizado)
-  const geoNucleo = new T.BoxGeometry(5.2, 5.2, 5.2);
-  const matNucleo = new T.ShaderMaterial({
-    uniforms: { dia, tiempo },
-    vertexShader: `
-      varying vec3 vNormal;
-      varying vec3 vPos;
-      void main() {
-        vNormal = normalize(normalMatrix * normal);
-        vPos = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: `
-      varying vec3 vNormal;
-      varying vec3 vPos;
-      uniform float dia;
-      uniform float tiempo;
-      void main() {
-        vec3 luz = normalize(vec3(0.6, 0.8, 0.5));
-        float dif = max(0.0, dot(vNormal, luz));
-        float rim = pow(1.0 - max(0.0, abs(vNormal.z)), 2.5);
-        vec3 osc = vec3(0.08, 0.08, 0.09) + vec3(0.16, 0.15, 0.14) * dif + vec3(0.88, 0.35, 0.17) * rim * 0.7;
-        vec3 cla = vec3(0.14, 0.14, 0.15) + vec3(0.24, 0.22, 0.20) * dif + vec3(0.79, 0.26, 0.09) * rim * 0.5;
-        gl_FragColor = vec4(mix(osc, cla, dia), 1.0);
-      }`
-  });
-  const nucleo = new T.Mesh(geoNucleo, matNucleo);
-  nucleo.position.y = 10.6;
-  escena.add(nucleo);
-
-  // Punto luminoso REC en el núcleo óptico
-  const geoRec = new T.CircleGeometry(0.95, 28);
+  // Núcleo REC central minimalista
   const matRec = new T.ShaderMaterial({
     uniforms: { tiempo },
     vertexShader: verticePlano,
@@ -226,35 +175,18 @@ export function vestirEstudio(T, escena, tiempo, movil) {
       uniform float tiempo;
       void main() {
         float d = length(vUv - 0.5) * 2.0;
-        float pulso = 0.72 + 0.28 * sin(tiempo * 2.6);
-        float centro = 1.0 - smoothstep(0.0, 0.55, d);
-        float halo = (1.0 - smoothstep(0.2, 1.0, d)) * 0.55;
-        gl_FragColor = vec4(vec3(0.96, 0.38, 0.18), (centro + halo) * pulso);
+        float pulso = 0.78 + 0.22 * sin(tiempo * 2.4);
+        float c = 1.0 - smoothstep(0.0, 0.42, d);
+        float halo = (1.0 - smoothstep(0.12, 1.0, d)) * 0.55;
+        gl_FragColor = vec4(vec3(1.0, 0.30, 0.14), (c + halo) * pulso);
       }`,
     transparent: true,
     side: T.DoubleSide,
     depthWrite: false
   });
-  const rec = new T.Mesh(geoRec, matRec);
-  rec.position.set(0, 10.6, 2.75);
+  const rec = new T.Mesh(new T.CircleGeometry(2.2, 32), matRec);
+  rec.position.y = 12.6;
   escena.add(rec);
-
-  // Aristas metálicas del visor alrededor del núcleo
-  const crearMarcoWire = (w, h, color) => {
-    const hw = w / 2, hh = h / 2;
-    const pts = [
-      -hw, -hh, 0, hw, -hh, 0,
-      hw, -hh, 0, hw, hh, 0,
-      hw, hh, 0, -hw, hh, 0,
-      -hw, hh, 0, -hw, -hh, 0
-    ];
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
-    return new T.LineSegments(g, new T.LineBasicMaterial({ color, transparent: true, opacity: 0.48 }));
-  };
-  const visorCentral = crearMarcoWire(22, 13, 0xe05a2b);
-  visorCentral.position.set(0, 10.6, 0);
-  escena.add(visorCentral);
 
   /* ---------- 3. Haces volumétricos de tungsteno ---------- */
   const matHaz = new T.ShaderMaterial({
@@ -265,94 +197,147 @@ export function vestirEstudio(T, escena, tiempo, movil) {
       uniform float dia;
       void main() {
         float x = abs(vUv.x - 0.5) * 2.0;
-        float ancho = mix(0.18, 0.92, 1.0 - vUv.y);
+        float ancho = mix(0.16, 0.96, 1.0 - vUv.y);
         float ray = 1.0 - smoothstep(0.0, ancho, x);
-        float caida = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.45, 1.0, vUv.y));
-        float a = ray * ray * caida * mix(0.17, 0.05, dia);
-        gl_FragColor = vec4(vec3(0.95, 0.54, 0.28), a);
+        float caida = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.45, 1.0, vUv.y));
+        float a = ray * ray * caida * mix(0.16, 0.04, dia);
+        gl_FragColor = vec4(vec3(1.0, 0.48, 0.24), a);
       }`,
     transparent: true,
     side: T.DoubleSide,
     blending: T.AdditiveBlending,
     depthWrite: false
   });
-  const hazA = new T.Mesh(new T.PlaneGeometry(34, 48), matHaz);
-  hazA.position.set(-8, 19, -4);
-  hazA.rotation.z = -0.32;
-  hazA.rotation.y = 0.28;
+  const hazA = new T.Mesh(new T.PlaneGeometry(38, 52), matHaz);
+  hazA.position.set(-10, 21, -8);
+  hazA.rotation.z = -0.34;
+  hazA.rotation.y = 0.25;
   escena.add(hazA);
 
-  const hazB = new T.Mesh(new T.PlaneGeometry(34, 48), matHaz);
-  hazB.position.set(-8, 19, -4);
-  hazB.rotation.z = -0.32;
-  hazB.rotation.y = 1.85;
-  escena.add(hazB);
+  /* ---------- 4. 6 pantallas 3D con fotogramas reales ---------- */
+  const crearMarcoWire = (w, h, color) => {
+    const hw = w / 2, hh = h / 2;
+    const pts = [
+      -hw, -hh, 0, hw, -hh, 0,
+      hw, -hh, 0, hw, hh, 0,
+      hw, hh, 0, -hw, hh, 0,
+      -hw, hh, 0, -hw, -hh, 0
+    ];
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    return new T.LineSegments(g, new T.LineBasicMaterial({ color, transparent: true, opacity: 0.45 }));
+  };
 
-  /* ---------- 4. Monolitos de encuadre audiovisual flotantes ---------- */
-  const etiquetas = [
-    ['16:9', '4K MÁSTER', 13, 7.6],
-    ['9:16', 'REELS', 6.4, 11.2],
-    ['2.39:1', 'SCOPE', 14.5, 6.2],
-    ['24 FPS', 'CINE', 10.6, 6.6],
-    ['1:1', 'FEED', 7.8, 7.8],
-    ['4K RAW', 'COLOR', 11.4, 6.8],
-    ['9:16', 'TIKTOK', 6.0, 10.4],
-    ['STEREO', 'SONIDO', 10.4, 6.4]
-  ];
+  function pintarPlaca(g, cw, ch, info, img = null) {
+    g.fillStyle = '#0c0c0e';
+    g.fillRect(0, 0, cw, ch);
 
-  const monolitos = [];
-  etiquetas.forEach(([ratio, sub, w, h], i) => {
-    const texPanel = textura(384, 240, (g, cw, ch) => {
+    const padX = 20;
+    const padTop = 18;
+    const padBot = 46;
+    const iw = cw - padX * 2;
+    const ih = ch - padTop - padBot;
+
+    if (img) {
+      // Recorte tipo object-fit: cover
+      const ir = img.width / Math.max(1, img.height);
+      const tr = iw / Math.max(1, ih);
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (ir > tr) {
+        sw = img.height * tr;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / tr;
+        sy = (img.height - sh) / 2;
+      }
+      g.drawImage(img, sx, sy, sw, sh, padX, padTop, iw, ih);
+      // Viñeta sutil
+      const grad = g.createLinearGradient(0, padTop, 0, padTop + ih);
+      grad.addColorStop(0, 'rgba(7,7,8,0.12)');
+      grad.addColorStop(1, 'rgba(7,7,8,0.42)');
+      g.fillStyle = grad;
+      g.fillRect(padX, padTop, iw, ih);
+    } else {
       g.fillStyle = '#141416';
-      g.fillRect(0, 0, cw, ch);
-      g.strokeStyle = 'rgba(244, 241, 234, 0.24)';
-      g.lineWidth = 4;
-      g.strokeRect(10, 10, cw - 20, ch - 20);
-      // Esquineras de encuadre
-      g.strokeStyle = '#e05a2b';
-      g.lineWidth = 5;
-      const m = 28;
-      g.beginPath();
-      g.moveTo(22, 22 + m); g.lineTo(22, 22); g.lineTo(22 + m, 22);
-      g.moveTo(cw - 22 - m, 22); g.lineTo(cw - 22, 22); g.lineTo(cw - 22, 22 + m);
-      g.moveTo(22, ch - 22 - m); g.lineTo(22, ch - 22); g.lineTo(22 + m, ch - 22);
-      g.moveTo(cw - 22 - m, ch - 22); g.lineTo(cw - 22, ch - 22); g.lineTo(cw - 22, ch - 22 - m);
-      g.stroke();
+      g.fillRect(padX, padTop, iw, ih);
+    }
 
-      g.fillStyle = '#f4f1ea';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.font = '700 44px "JetBrains Mono", monospace';
-      g.fillText(ratio, cw / 2, ch / 2 - 14);
-      g.fillStyle = 'rgba(244, 241, 234, 0.56)';
-      g.font = '600 22px "JetBrains Mono", monospace';
-      g.fillText(sub, cw / 2, ch / 2 + 32);
-    });
+    // Marcas de encuadre finas
+    g.strokeStyle = 'rgba(242, 239, 233, 0.25)';
+    g.lineWidth = 2;
+    g.strokeRect(padX, padTop, iw, ih);
 
-    const ang = (i / etiquetas.length) * Math.PI * 2 + 0.35;
-    const rad = 28 + (i % 2) * 8.5;
-    const baseY = 7.5 + (i % 3) * 5.2;
+    // Esquineras bermellón
+    g.strokeStyle = '#ff4d24';
+    g.lineWidth = 3.5;
+    const t = 18;
+    g.beginPath();
+    g.moveTo(padX, padTop + t); g.lineTo(padX, padTop); g.lineTo(padX + t, padTop);
+    g.moveTo(padX + iw - t, padTop); g.lineTo(padX + iw, padTop); g.lineTo(padX + iw, padTop + t);
+    g.moveTo(padX, padTop + ih - t); g.lineTo(padX, padTop + ih); g.lineTo(padX + t, padTop + ih);
+    g.moveTo(padX + iw - t, padTop + ih); g.lineTo(padX + iw, padTop + ih); g.lineTo(padX + iw, padTop + ih - t);
+    g.stroke();
 
-    const geoM = new T.BoxGeometry(w, h, 0.55);
-    const matM = new T.MeshBasicMaterial({ map: texPanel, transparent: true, opacity: 0.78 });
-    const slab = new T.Mesh(geoM, matM);
-    slab.position.set(Math.cos(ang) * rad, baseY, Math.sin(ang) * rad);
-    slab.lookAt(0, baseY * 0.85, 0);
-    slab.userData = { ang, rad, baseY, fase: i * 0.85, mat: matM };
-    escena.add(slab);
+    // Tira inferior tipo hoja de contacto 35mm
+    g.fillStyle = '#f2efe9';
+    g.font = '700 20px "JetBrains Mono", monospace';
+    g.textBaseline = 'middle';
+    g.textAlign = 'left';
+    g.fillText(info.titulo, padX, ch - padBot / 2);
 
-    const guia = crearMarcoWire(w + 1.1, h + 1.1, 0xf08c4b);
-    guia.position.z = 0.32;
-    slab.add(guia);
+    g.fillStyle = '#ff7a45';
+    g.font = '600 16px "JetBrains Mono", monospace';
+    g.textAlign = 'right';
+    g.fillText(info.code, cw - padX, ch - padBot / 2);
+  }
 
-    monolitos.push(slab);
+  const pantallas = [];
+  let indiceFoco = -1;
+
+  PANTALLAS_3D.forEach((info, i) => {
+    const cw = 512;
+    const ch = Math.round(cw * (info.h / info.w));
+    const canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    const g = canvas.getContext('2d');
+    pintarPlaca(g, cw, ch, info, null);
+
+    const tex = new T.CanvasTexture(canvas);
+    tex.anisotropy = 4;
+
+    // Cargar fotograma real sin bloquear el primer render
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      pintarPlaca(g, cw, ch, info, img);
+      tex.needsUpdate = true;
+    };
+    img.src = info.img;
+
+    const ang = (i / PANTALLAS_3D.length) * Math.PI * 2 + 0.2;
+    const rad = i % 2 === 0 ? 29 : 34;
+    const baseY = 10.5 + (i % 3) * 4.8;
+
+    const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.90, side: T.DoubleSide });
+    const mesh = new T.Mesh(new T.BoxGeometry(info.w, info.h, 0.36), mat);
+    mesh.position.set(Math.cos(ang) * rad, baseY, Math.sin(ang) * rad);
+    mesh.lookAt(0, baseY * 0.85, 0);
+
+    const wire = crearMarcoWire(info.w + 0.9, info.h + 0.9, 0xff4d24);
+    wire.position.z = 0.22;
+    mesh.add(wire);
+
+    mesh.userData = { ang, rad, baseY, fase: i * 1.1, mat };
+    escena.add(mesh);
+    pantallas.push(mesh);
   });
 
-  /* ---------- 5. Partículas de polvo en suspensión ---------- */
-  const nPart = movil ? 80 : 180;
+  /* ---------- 5. Polvo atmosférico ---------- */
+  const nPart = movil ? 70 : 160;
   const pArr = new Float32Array(nPart * 3);
   for (let i = 0; i < nPart; i++) {
-    const r = 10 + Math.random() * 52;
+    const r = 10 + Math.random() * 54;
     const a = Math.random() * Math.PI * 2;
     pArr[i * 3] = Math.cos(a) * r;
     pArr[i * 3 + 1] = Math.random() * 34 + 1;
@@ -364,25 +349,24 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     uniforms: { tiempo, dia },
     vertexShader: `
       uniform float tiempo;
-      varying float vBrillo;
+      varying float vB;
       void main() {
-        vec3 pos = position;
-        pos.y += sin(tiempo * 0.35 + pos.x * 0.14) * 1.3;
-        pos.x += cos(tiempo * 0.22 + pos.z * 0.11) * 0.8;
-        vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-        gl_PointSize = clamp(95.0 / max(1.0, -mv.z), 1.4, 5.2);
-        vBrillo = 0.35 + 0.65 * sin(tiempo * 0.9 + position.x * 0.5 + position.z * 0.3);
+        vec3 p = position;
+        p.y += sin(tiempo * 0.32 + p.x * 0.12) * 1.4;
+        p.x += cos(tiempo * 0.2 + p.z * 0.1) * 0.9;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = clamp(90.0 / max(1.0, -mv.z), 1.4, 4.8);
+        vB = 0.3 + 0.7 * sin(tiempo * 0.85 + position.x * 0.4 + position.z * 0.3);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
       uniform float dia;
-      varying float vBrillo;
+      varying float vB;
       void main() {
         float d = length(gl_PointCoord - 0.5) * 2.0;
         if (d > 1.0) discard;
-        float a = (1.0 - d * d) * vBrillo * mix(0.55, 0.28, dia);
-        vec3 col = mix(vec3(0.95, 0.62, 0.40), vec3(0.72, 0.25, 0.10), dia);
-        gl_FragColor = vec4(col, a);
+        float a = (1.0 - d * d) * vB * mix(0.50, 0.22, dia);
+        gl_FragColor = vec4(mix(vec3(1.0, 0.52, 0.30), vec3(0.75, 0.22, 0.08), dia), a);
       }`,
     transparent: true,
     depthWrite: false,
@@ -390,52 +374,43 @@ export function vestirEstudio(T, escena, tiempo, movil) {
   });
   escena.add(new T.Points(geoPolvo, matPolvo));
 
-  /* ---------- API de actualización ---------- */
+  /* ---------- API ---------- */
   function iluminar(esClaro) {
     dia.value = esClaro ? 1 : 0;
-    monolitos.forEach(m => {
-      m.userData.mat.opacity = esClaro ? 0.52 : 0.78;
-    });
-    matHaz.uniforms.dia.value = dia.value;
     matSuelo.uniforms.dia.value = dia.value;
-    matNucleo.uniforms.dia.value = dia.value;
+    matHaz.uniforms.dia.value = dia.value;
     matPolvo.uniforms.dia.value = dia.value;
+    for (const p of pantallas) {
+      p.userData.mat.opacity = esClaro ? 0.68 : 0.92;
+    }
+  }
+
+  function enfocar(idx) {
+    indiceFoco = Number.isInteger(idx) ? idx % pantallas.length : -1;
   }
 
   function actualizar(t, px = 0, py = 0) {
-    puntero.value.set(px, py, 0);
-    // Anillos ópticos contrarrotatorios
     for (const a of anillos) {
-      a.rotation.z = t * a.userData.vel + px * 0.35;
-      a.rotation.x = a.userData.baseRotX + py * 0.14;
-      a.position.y = a.userData.baseY + Math.sin(t * 0.7 + a.userData.vel * 10) * 0.35;
+      a.rotation.z = t * a.userData.vel + px * 0.32;
+      a.rotation.x = a.userData.baseRotX + py * 0.12;
+      a.position.y = a.userData.baseY + Math.sin(t * 0.65 + a.userData.vel * 10) * 0.35;
     }
-    // Núcleo central con leve giro continuo + inclinación al puntero
-    nucleo.rotation.y = t * 0.28 + px * 0.45;
-    nucleo.rotation.x = Math.sin(t * 0.42) * 0.16 - py * 0.25;
-    rec.position.set(
-      Math.sin(nucleo.rotation.y) * 2.8,
-      10.6,
-      Math.cos(nucleo.rotation.y) * 2.8
-    );
-    rec.lookAt(
-      Math.sin(nucleo.rotation.y) * 12,
-      10.6,
-      Math.cos(nucleo.rotation.y) * 12
-    );
-    visorCentral.rotation.y = px * 0.22;
-    visorCentral.rotation.x = -py * 0.12;
+    rec.rotation.y = px * 0.5;
 
-    // Monolitos con respiración sutil
-    for (const m of monolitos) {
+    for (let i = 0; i < pantallas.length; i++) {
+      const m = pantallas[i];
       const { baseY, fase, ang, rad } = m.userData;
-      const a = ang + t * 0.018;
-      m.position.x = Math.cos(a) * rad;
-      m.position.z = Math.sin(a) * rad;
-      m.position.y = baseY + Math.sin(t * 0.65 + fase) * 0.85;
+      const a = ang + t * 0.022;
+      const destacado = indiceFoco === i ? 1 : 0;
+      const rObj = rad - destacado * 4.5;
+      m.position.x = Math.cos(a) * rObj;
+      m.position.z = Math.sin(a) * rObj;
+      m.position.y = baseY + Math.sin(t * 0.55 + fase) * 0.9 + destacado * 1.4;
       m.lookAt(0, m.position.y * 0.85, 0);
+      const escala = 1 + destacado * 0.08;
+      m.scale.set(escala, escala, 1);
     }
   }
 
-  return { iluminar, actualizar };
+  return { iluminar, actualizar, enfocar };
 }

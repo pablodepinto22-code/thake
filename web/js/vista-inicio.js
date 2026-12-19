@@ -1,128 +1,181 @@
 /* ==========================================================================
-   VISTA INICIO (web/js/vista-inicio.js)
-   Portada editorial con hueco de encuadre 3D, cifras clave, las 4
-   disciplinas del estudio, selección de trabajos y cierre de contacto.
+   VISTA INICIO · FILM HOUSE (web/js/vista-inicio.js)
+   1. Escenario Hero full-bleed sobre el plató 3D + Showreel modal.
+   2. Cinta horizontal continua de créditos y sectores.
+   3. Galería asimétrica de 12 columnas (4 piezas clave).
+   4. Índice interactivo de filmografía (10 piezas) con preview flotante.
+   5. Capítulos editoriales de disciplinas (01–04).
+   6. Cierre monumental de rodaje.
    ========================================================================== */
+
+const CREDITOS_CINTA = [
+  'LA VELADA DEL AÑO',
+  'SPOTAHOME',
+  'PEREIRA × LG',
+  'CASA DEL LIBRO',
+  'FLAIROSOL BATLLE',
+  'MASTER HORIZON',
+  'PÁDEL & RESTAURACIÓN',
+  'MADRID · 24 FPS'
+];
+
+const POSTER_SLOTS = [
+  { span: 'poster-span-8', ratio: 'poster-ratio-scope', offset: '' },
+  { span: 'poster-span-4', ratio: 'poster-ratio-tall', offset: 'poster-offset' },
+  { span: 'poster-span-5', ratio: 'poster-ratio-tall', offset: '' },
+  { span: 'poster-span-7', ratio: 'poster-ratio-cine', offset: 'poster-offset' }
+];
 
 export function renderInicio(raiz, ctx) {
   const { datos, esc, ico, formatoDuracion } = ctx;
   const { ESTUDIO, SERVICIOS, TRABAJOS } = datos;
-  const destacados = TRABAJOS.filter(t => t.destacado).slice(0, 3);
+  const destacados = TRABAJOS.filter(t => t.destacado).slice(0, 4);
+
+  const cintaGrupo = () => `
+    <div class="cinta-grupo" aria-hidden="true">
+      ${CREDITOS_CINTA.map(c => `<span>${esc(c)}</span><span class="cinta-sep">/</span>`).join('')}
+    </div>
+  `;
 
   raiz.innerHTML = `
     <div class="contenedor">
-      <div class="hero-plato">
-        <div class="hero-texto">
-          <div class="hero-kicker">
-            <span class="hero-kicker-barra" aria-hidden="true"></span>
-            <span>${esc(ESTUDIO.subtitulo)}</span>
-          </div>
-          <h1>${esc(ESTUDIO.claim)}</h1>
-          <p class="hero-bajada">${esc(ESTUDIO.bajada)}</p>
-          <div class="hero-ctas">
-            <button type="button" class="btn btn-primario" data-ir="contacto">
-              ${ico('flecha')}<span>Cuéntanos tu proyecto</span>
-            </button>
-            <button type="button" class="btn btn-borde" data-ir="trabajos">
-              ${ico('play')}<span>Ver trabajos</span>
-            </button>
-          </div>
-          <div class="hero-meta">
-            <span><strong>Base:</strong> Madrid</span>
-            <span><strong>Formatos:</strong> 16:9 · 9:16 · 1:1</span>
-            <span><strong>Equipo:</strong> Dirección directa</span>
-          </div>
+      <section class="hero-cine" aria-label="Portada">
+        <div class="hero-slate">
+          <span class="slate-rec"><i class="slate-dot" aria-hidden="true"></i><span>Plató Madrid · Dos hermanos</span></span>
+          <span>Producción · Fotografía · Motion · Redes</span>
+          <span class="mono" id="heroTimecode">TC 00:00:00:00 · 24FPS</span>
         </div>
 
-        <div id="visorEstudio" aria-hidden="true">
-          <figure class="visor-respaldo">
-            <img src="./img/produccion-set.jpg" alt="Rodaje de Thake Studio en plató" width="1280" height="720" fetchpriority="high">
+        <div class="hero-aire" aria-hidden="true">
+          <figure class="visor-respaldo-cine">
+            <img src="./img/velada-backstage.jpg" alt="" width="1280" height="720" fetchpriority="high">
           </figure>
         </div>
-      </div>
 
-      <div class="cifras-franja" aria-label="Datos del estudio">
-        ${ESTUDIO.cifras.map(c => `
-          <div class="cifra-item">
-            <strong>${esc(c.valor)}</strong>
-            <span>${esc(c.etiqueta)}</span>
+        <div class="hero-pie">
+          <h1 class="hero-titulo">
+            Historias<br>
+            que <span class="serif-it">se sienten</span><br>
+            en pantalla
+          </h1>
+
+          <div class="hero-lado">
+            <p>${esc(ESTUDIO.bajada)}</p>
+            <div class="hero-acciones">
+              <button type="button" class="btn btn-acento" data-abrir-reel>
+                ${ico('play')}<span>Play Showreel</span>
+              </button>
+              <button type="button" class="btn btn-borde" data-ir="trabajos">
+                <span>Archivo</span>
+              </button>
+            </div>
+            <a class="hero-mail" href="mailto:${esc(ESTUDIO.email)}">${esc(ESTUDIO.email)} ↗</a>
           </div>
-        `).join('')}
-      </div>
+        </div>
+      </section>
+    </div>
 
-      <section class="bloque-sep" aria-labelledby="titDisciplinas">
+    <div class="cinta-creditos" aria-label="Clientes y proyectos seleccionados">
+      <div class="cinta-pista">
+        ${cintaGrupo()}
+        ${cintaGrupo()}
+      </div>
+    </div>
+
+    <div class="contenedor">
+      <section class="bloque-sep" aria-labelledby="titSeleccion">
         <div class="bloque-cab">
           <div>
-            <span class="etiqueta">Qué hacemos</span>
-            <h2 id="titDisciplinas">Cuatro disciplinas bajo una misma mirada</h2>
+            <span class="etiqueta">01 · Selección curada</span>
+            <h2 id="titSeleccion">Frames <span class="serif-it">destacados</span></h2>
           </div>
-          <button type="button" class="btn-texto ic-txt" data-ir="servicios">
-            <span>Explorar servicios</span>${ico('flecha')}
-          </button>
+          <button type="button" class="btn-texto" data-ir="trabajos">Ver archivo completo (${TRABAJOS.length}) →</button>
         </div>
-        <div class="disciplinas-grid">
-          ${SERVICIOS.map(s => `
-            <button type="button" class="disc-card tarjeta-3d" data-ir-servicio="${esc(s.id)}">
-              <div class="disc-media">
+
+        <div class="galeria-asimetrica">
+          ${destacados.map((t, i) => {
+            const slot = POSTER_SLOTS[i] || POSTER_SLOTS[0];
+            return `
+              <button type="button" class="poster-item ${slot.span} ${slot.offset}" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${i}">
+                <div class="poster-marco ${slot.ratio}">
+                  <img src="${esc(t.imagen)}" alt="${esc(t.titulo)}" loading="lazy">
+                  <span class="poster-tag">${esc(t.ratio)}</span>
+                </div>
+                <div class="poster-pie">
+                  <div class="poster-titulo">
+                    <span class="mono">${String(i + 1).padStart(2, '0')}</span>
+                    <h3>${esc(t.titulo)}</h3>
+                  </div>
+                  <span class="poster-meta">${esc(t.cliente)} · ${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="bloque-sep" aria-labelledby="titIndice">
+        <div class="bloque-cab">
+          <div>
+            <span class="etiqueta">02 · Filmografía</span>
+            <h2 id="titIndice">Índice de <span class="serif-it">piezas</span></h2>
+          </div>
+          <span class="meta-txt">Pasa el ratón para enfocar en 3D</span>
+        </div>
+
+        <div class="indice-wrap">
+          <div class="indice-cab" aria-hidden="true">
+            <span>Nº</span><span>Proyecto</span><span>Cliente / contexto</span><span>Formato</span><span>Dur.</span><span></span>
+          </div>
+          ${TRABAJOS.map((t, i) => `
+            <button type="button" class="indice-fila"
+              data-abrir-proyecto="${esc(t.id)}"
+              data-preview-img="${esc(t.imagen)}"
+              data-preview-txt="${esc(t.titulo)} · ${esc(t.ratio)}"
+              data-foco-3d="${i}">
+              <span class="indice-num">${String(i + 1).padStart(2, '0')}</span>
+              <span class="indice-tit">${esc(t.titulo)}</span>
+              <span class="indice-cli">${esc(t.cliente)}</span>
+              <span class="indice-rat">${esc(t.ratio)}</span>
+              <span class="indice-dur">${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</span>
+              <span class="indice-flecha" aria-hidden="true">↗</span>
+            </button>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="bloque-sep" aria-labelledby="titCaps">
+        <div class="bloque-cab">
+          <div>
+            <span class="etiqueta">03 · Qué hacemos</span>
+            <h2 id="titCaps">Cuatro <span class="serif-it">disciplinas</span></h2>
+          </div>
+          <button type="button" class="btn-texto" data-ir="servicios">Detalle y FAQs →</button>
+        </div>
+
+        <div class="cap-lista">
+          ${SERVICIOS.map((s, i) => `
+            <button type="button" class="cap-fila" data-ir-servicio="${esc(s.id)}" data-foco-3d="${i}">
+              <span class="cap-num">${esc(s.numero)}</span>
+              <span class="cap-titulo">${esc(s.nombre)}</span>
+              <span class="cap-desc">${esc(s.corto)}</span>
+              <div class="cap-thumb">
                 <img src="${esc(s.imagen)}" alt="${esc(s.imagenAlt)}" loading="lazy">
               </div>
-              <div class="disc-cuerpo">
-                <div>
-                  <span class="disc-num">${esc(s.numero)} · ${esc(s.id.toUpperCase())}</span>
-                  <h3>${esc(s.nombre)}</h3>
-                  <p>${esc(s.corto)}</p>
-                </div>
-                <div class="disc-pie">
-                  <span>Ver detalle y FAQs</span>
-                  ${ico('flecha')}
-                </div>
-              </div>
             </button>
           `).join('')}
         </div>
       </section>
 
-      <section class="bloque-sep" aria-labelledby="titDestacados">
-        <div class="bloque-cab">
-          <div>
-            <span class="etiqueta">Selección</span>
-            <h2 id="titDestacados">Proyectos que nos definen</h2>
+      <section class="cierre-rodaje" aria-label="Contacto directo">
+        <span class="etiqueta">04 · Madrid · 40.4168° N</span>
+        <h2 class="cierre-titulo">Hablemos de tu <span class="serif-it">próximo</span> rodaje</h2>
+        <div class="cierre-fila">
+          <div class="cierre-enlaces">
+            <a class="cierre-link" href="mailto:${esc(ESTUDIO.email)}">${esc(ESTUDIO.email)}</a>
+            <a class="cierre-link" href="tel:+${esc(ESTUDIO.telefonoRaw)}">${esc(ESTUDIO.telefono)}</a>
           </div>
-          <button type="button" class="btn-texto ic-txt" data-ir="trabajos">
-            <span>Ver los ${TRABAJOS.length} trabajos</span>${ico('flecha')}
-          </button>
-        </div>
-        <div class="destacados-grid">
-          ${destacados.map(t => `
-            <button type="button" class="obra-card tarjeta-3d" data-abrir-proyecto="${esc(t.id)}">
-              <div class="obra-foto">
-                <img src="${esc(t.imagen)}" alt="${esc(t.titulo)}" loading="lazy">
-                <span class="obra-ratio">${esc(t.ratio)}</span>
-              </div>
-              <div class="obra-cuerpo">
-                <div class="obra-meta">
-                  <span>${esc(t.cliente)}</span>
-                  <span>${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</span>
-                </div>
-                <h3>${esc(t.titulo)}</h3>
-                <p>${esc(t.resumen)}</p>
-              </div>
-            </button>
-          `).join('')}
-        </div>
-      </section>
-
-      <section class="bloque-sep" aria-label="Llamada a la acción">
-        <div class="banda-cta">
-          <div>
-            <span class="etiqueta">¿Hablamos?</span>
-            <h2>Menos ego, más historias que funcionan.</h2>
-            <p>Prepara en un minuto un briefing rápido con las disciplinas y formatos que necesitas, o escríbenos directamente por correo o WhatsApp.</p>
-          </div>
-          <div class="banda-cta-acc">
-            <button type="button" class="btn btn-primario" data-ir="contacto">Solicitar presupuesto</button>
-            <a class="btn btn-borde" href="mailto:${esc(ESTUDIO.email)}">${ico('correo')}<span>${esc(ESTUDIO.email)}</span></a>
-          </div>
+          <button type="button" class="btn btn-primario" data-ir="contacto">Abrir hoja de producción →</button>
         </div>
       </section>
     </div>

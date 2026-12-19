@@ -1,7 +1,7 @@
 /* ==========================================================================
-   ESCENA 3D Y VISOR ÓPTICO · THAKE STUDIO (web/css/escena-3d.css)
-   El lienzo WebGL queda fijo detrás del contenido; las mascarillas (.escena-velo)
-   garantizan contraste y lectura en los dos temas (oscuro y claro).
+   ESCENA 3D DE PROYECCIÓN · THAKE STUDIO (web/css/escena-3d.css)
+   Lienzo WebGL a pantalla completa con velos ligeros para dejar brillar
+   los fotogramas flotantes en 3D y mantener contraste perfecto en lectura.
    ========================================================================== */
 
 .escena-lienzo {
@@ -12,190 +12,104 @@
   pointer-events: none;
   display: block;
   opacity: 0;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.6s ease;
 }
 
 html.escena-lista .escena-lienzo {
   opacity: 1;
 }
 
+/* Velo cinematográfico: centro despejado, viñeta suave para proteger tipografía */
 .escena-velo {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--bg) 72%, transparent) 0%,
-      transparent 28%,
-      color-mix(in srgb, var(--bg) 76%, transparent) 74%,
-      var(--bg) 100%),
-    linear-gradient(90deg,
-      color-mix(in srgb, var(--bg) 88%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 42%, transparent) 52%,
-      transparent 100%);
+    radial-gradient(ellipse 75% 65% at 54% 42%, color-mix(in srgb, var(--bg) 52%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 72%, color-mix(in srgb, var(--bg) 96%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 80%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 30%, color-mix(in srgb, var(--bg) 82%, transparent) 76%, var(--bg) 100%);
+}
+
+html[data-vista="inicio"] .escena-velo {
+  background:
+    radial-gradient(ellipse 72% 62% at 52% 38%, transparent 0%, color-mix(in srgb, var(--bg) 42%, transparent) 68%, color-mix(in srgb, var(--bg) 90%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 46%, transparent) 0%, transparent 24%, color-mix(in srgb, var(--bg) 78%, transparent) 72%, var(--bg) 100%);
 }
 
 html[data-theme="light"] .escena-velo {
   background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--bg) 78%, transparent) 0%,
-      transparent 30%,
-      color-mix(in srgb, var(--bg) 80%, transparent) 74%,
-      var(--bg) 100%),
-    linear-gradient(90deg,
-      color-mix(in srgb, var(--bg) 92%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 54%, transparent) 52%,
-      transparent 100%);
+    radial-gradient(ellipse 75% 65% at 54% 42%, color-mix(in srgb, var(--bg) 32%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 70%, var(--bg) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 56%, transparent) 24%, color-mix(in srgb, var(--bg) 78%, transparent) 74%, var(--bg) 100%);
 }
 
-/* En portada con 3D activo el visor queda despejado a la derecha en escritorio */
-@media (min-width: 981px) {
-  html.escena-on[data-vista="inicio"] .escena-velo {
-    background:
-      linear-gradient(90deg,
-        var(--bg) 0%,
-        color-mix(in srgb, var(--bg) 88%, transparent) 42%,
-        color-mix(in srgb, var(--bg) 22%, transparent) 66%,
-        color-mix(in srgb, var(--bg) 10%, transparent) 100%),
-      linear-gradient(180deg,
-        color-mix(in srgb, var(--bg) 60%, transparent) 0%,
-        transparent calc(var(--inicio-escena, 14vh) + 40px),
-        transparent calc(var(--limite-escena, 72vh) - 60px),
-        var(--bg) calc(var(--limite-escena, 72vh) + 120px));
-  }
-}
-
-/* Hueco de encuadre 3D en portada */
-#visorEstudio {
-  position: relative;
-  min-height: clamp(260px, 38vw, 480px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  pointer-events: none;
-}
-
-/* Cuando el 3D está desactivado (?3d=0) o en respaldo estático, se muestra una foto editorial */
-.visor-respaldo {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  border: 1px solid var(--borde-fuerte);
-  box-shadow: var(--sombra);
-  background: var(--surf);
-}
-
-.visor-respaldo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-html.escena-interactiva .visor-respaldo {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.45s ease;
-}
-
-/* Esquineras y telemetría de visor en pantallas anchas */
+/* Marcas de visor de cámara discretas en pantallas anchas */
 .visor-hud {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   display: none;
 }
 
 @media (min-width: 1180px) {
-  html.escena-on .visor-hud {
-    display: block;
-  }
+  html.escena-on .visor-hud { display: block; }
 }
 
 .visor-esq {
   position: absolute;
-  width: 18px;
-  height: 18px;
-  border-color: color-mix(in srgb, var(--texto) 26%, transparent);
+  width: 16px;
+  height: 16px;
+  border-color: color-mix(in srgb, var(--texto) 28%, transparent);
   border-style: solid;
   border-width: 0;
 }
 
-.visor-esq-1 { top: calc(var(--h-cab) + 14px); left: 16px; border-top-width: 1.5px; border-left-width: 1.5px; }
-.visor-esq-2 { top: calc(var(--h-cab) + 14px); right: 16px; border-top-width: 1.5px; border-right-width: 1.5px; }
-.visor-esq-3 { bottom: 16px; left: 16px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-.visor-esq-4 { bottom: 16px; right: 16px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.visor-esq-1 { top: calc(var(--h-cab) + 14px); left: 16px; border-top-width: 1px; border-left-width: 1px; }
+.visor-esq-2 { top: calc(var(--h-cab) + 14px); right: 16px; border-top-width: 1px; border-right-width: 1px; }
+.visor-esq-3 { bottom: 16px; left: 16px; border-bottom-width: 1px; border-left-width: 1px; }
+.visor-esq-4 { bottom: 16px; right: 16px; border-bottom-width: 1px; border-right-width: 1px; }
 
 .visor-tele {
   position: fixed;
   right: 22px;
-  bottom: 24px;
-  z-index: 2;
+  bottom: 20px;
+  z-index: 3;
   pointer-events: none;
   display: none;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--mutado);
 }
 
 @media (min-width: 1180px) {
-  html.escena-on .visor-tele {
-    display: inline-flex;
-  }
+  html.escena-on .visor-tele { display: inline-flex; }
 }
 
-.visor-tele strong {
-  color: var(--texto-2);
-}
+.visor-tele strong { color: var(--texto-2); }
+.visor-tele .punto-rec { width: 5px; height: 5px; border-radius: 50%; background: var(--acento); }
 
-.visor-tele .punto-rec {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--acento);
-}
-
-/* Respaldo de imagen fija para dispositivos sin WebGL 2 o ahorro de batería */
+/* Respaldo estático para ahorro de batería o sin WebGL 2 */
 .escena-imagen {
   right: 0;
   bottom: 0;
   width: 100vw;
   height: 100vh;
-  background:
-    radial-gradient(ellipse 65% 55% at 72% 38%, rgba(224, 90, 43, 0.14), transparent 68%),
-    url("../img/motion-escultura.jpg") center / cover no-repeat;
-  opacity: 0.28;
+  background: url("../img/velada-backstage.jpg") center / cover no-repeat;
+  opacity: 0.20;
 }
 
-html[data-theme="light"] .escena-imagen {
-  opacity: 0.14;
-}
+html[data-theme="light"] .escena-imagen { opacity: 0.12; }
 
-/* Mantener la cabecera y paneles legibles por encima del canvas */
-.escena-on .cabecera,
-.escena-on .main,
-.escena-on .pie {
-  position: relative;
-}
-
-.escena-on .vista :is(h1, h2, h3, .hero-bajada) {
-  text-shadow: 0 2px 18px color-mix(in srgb, var(--bg) 65%, transparent);
-}
-
-@media (max-width: 980px) {
-  #visorEstudio {
-    min-height: 220px;
-  }
+/* Halo sutil tras titulares para contraste impecable sobre pantallas 3D */
+html.escena-on .hero-titulo,
+html.escena-on .vista h1 {
+  text-shadow: 0 2px 28px color-mix(in srgb, var(--bg) 70%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .escena-lienzo {
-    transition: none;
-  }
+  .escena-lienzo { transition: none; }
 }

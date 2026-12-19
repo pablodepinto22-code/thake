@@ -1,7 +1,7 @@
 /* ==========================================================================
-   VISTA CONTACTO (web/js/vista-contacto.js)
-   Orientador interactivo de briefing + formulario de contacto + canales
-   directos (teléfono, email, WhatsApp).
+   VISTA CONTACTO · HOJA DE PRODUCCIÓN (web/js/vista-contacto.js)
+   Estética de Call Sheet cinematográfico con orientador de alcance,
+   formulario limpio y canales directos.
    ========================================================================== */
 import {
   calcularOrientacionProyecto,
@@ -33,16 +33,20 @@ export function renderContacto(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">Contacto · Madrid</span>
-          <h1>Hablemos de tu próximo proyecto</h1>
-          <p>Configura una orientación rápida para definir disciplina y plazos, o escríbenos directamente por email o WhatsApp.</p>
+          <span class="etiqueta">05 · Call Sheet · Madrid</span>
+          <h1>Hablemos de tu <span class="serif-it">próximo</span> proyecto</h1>
+          <p>Prepara en un minuto el alcance orientativo y pásalo al formulario, WhatsApp o correo directo.</p>
         </div>
       </div>
 
       <div class="contacto-grid">
-        <section class="panel-form" aria-labelledby="titBrief">
+        <section class="callsheet" aria-labelledby="titBrief">
+          <div class="callsheet-cab">
+            <span>Hoja de producción · 01</span>
+            <span>MAD · 40.4°N</span>
+          </div>
           <h2 id="titBrief">Briefing orientativo</h2>
-          <p>Marca lo que necesitas y preparamos el mensaje listo para enviarnos.</p>
+          <p>Selecciona disciplinas y formatos para estimar ritmo y entregables.</p>
 
           <div class="opciones-grupo">
             <span class="titulo-opc">Disciplinas</span>
@@ -57,7 +61,7 @@ export function renderContacto(raiz, ctx) {
           </div>
 
           <div class="opciones-grupo">
-            <span class="titulo-opc">Formatos de entrega</span>
+            <span class="titulo-opc">Formatos</span>
             <div class="opciones-pills">
               ${OPC_FORMATOS.map(f => `
                 <button type="button" class="opc-pill${ui.brief.formatos.includes(f) ? ' activo' : ''}"
@@ -96,25 +100,29 @@ export function renderContacto(raiz, ctx) {
             ${pintarResumenOrientacion(ori, { esc })}
           </div>
 
-          <div class="serv-ctas" style="margin-top:16px">
-            <button type="button" class="btn btn-borde btn-sm" id="btnVolcarBrief">
+          <div class="serv-ctas" style="margin-top:18px">
+            <button type="button" class="btn btn-primario btn-sm" id="btnVolcarBrief">
               ${ico('flecha')}<span>Pasar al formulario</span>
             </button>
             <a class="btn btn-borde btn-sm" id="linkWaBrief" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">
-              ${ico('whatsapp')}<span>Enviar por WhatsApp</span>
+              ${ico('whatsapp')}<span>WhatsApp</span>
             </a>
           </div>
         </section>
 
         <div>
-          <section class="panel-form" aria-labelledby="titFormContacto">
-            <h2 id="titFormContacto">Escríbenos</h2>
-            <p>Te responderemos lo antes posible con preguntas concretas o una propuesta de calendario.</p>
+          <section class="callsheet" aria-labelledby="titFormContacto">
+            <div class="callsheet-cab">
+              <span>Envío directo · 02</span>
+              <span>Respuesta &lt; 24H</span>
+            </div>
+            <h2 id="titFormContacto">Cuéntanos la idea</h2>
+            <p>Te respondemos directamente los dos hermanos con preguntas concretas o calendario.</p>
 
             <form class="form-stack" id="formContacto" novalidate>
               <div class="campo">
                 <label for="cNombre">Nombre</label>
-                <input id="cNombre" name="nombre" type="text" class="input" placeholder="Tu nombre o empresa"
+                <input id="cNombre" name="nombre" type="text" class="input" placeholder="Tu nombre o marca"
                   value="${esc(ui.contacto.nombre)}" autocomplete="name">
               </div>
               <div class="campo">
@@ -125,7 +133,7 @@ export function renderContacto(raiz, ctx) {
               <div class="campo">
                 <label for="cMensaje">Mensaje</label>
                 <textarea id="cMensaje" name="mensaje" class="textarea"
-                  placeholder="Cuéntanos objetivo, fechas estimadas y canales donde irá la pieza...">${esc(ui.contacto.mensaje)}</textarea>
+                  placeholder="Objetivo, fechas estimadas, localizaciones y formatos...">${esc(ui.contacto.mensaje)}</textarea>
               </div>
               <label class="check-linea">
                 <input type="checkbox" id="cPrivacidad" name="privacidad"${ui.contacto.privacidad ? ' checked' : ''}>
@@ -137,13 +145,13 @@ export function renderContacto(raiz, ctx) {
                 <div class="form-ok" role="status">
                   <p>${esc(ui.contactoOk)}</p>
                   <div class="serv-ctas" style="margin-top:12px">
-                    <a class="btn btn-primario btn-sm" href="${esc(mailHref)}">${ico('correo')}<span>Abrir en tu correo</span></a>
+                    <a class="btn btn-primario btn-sm" href="${esc(mailHref)}">${ico('correo')}<span>Abrir en correo</span></a>
                     <a class="btn btn-borde btn-sm" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">${ico('whatsapp')}<span>Abrir WhatsApp</span></a>
                   </div>
                 </div>
               ` : ''}
 
-              <button type="submit" class="btn btn-primario">
+              <button type="submit" class="btn btn-acento">
                 ${ico('correo')}<span>Preparar envío</span>
               </button>
             </form>
@@ -151,7 +159,7 @@ export function renderContacto(raiz, ctx) {
 
           <div class="canales-directos">
             <div class="canal-card">
-              <span class="mono">Llámanos</span>
+              <span class="meta-txt">Teléfono</span>
               <strong>${esc(ESTUDIO.telefono)}</strong>
               <div class="canal-acc">
                 <a class="btn btn-borde btn-sm" href="tel:+${esc(ESTUDIO.telefonoRaw)}">${ico('telefono')}<span>Llamar</span></a>
@@ -159,7 +167,7 @@ export function renderContacto(raiz, ctx) {
               </div>
             </div>
             <div class="canal-card">
-              <span class="mono">Correo directo</span>
+              <span class="meta-txt">Correo</span>
               <strong>${esc(ESTUDIO.email)}</strong>
               <div class="canal-acc">
                 <a class="btn btn-borde btn-sm" href="mailto:${esc(ESTUDIO.email)}">${ico('correo')}<span>Escribir</span></a>
@@ -176,7 +184,7 @@ export function renderContacto(raiz, ctx) {
 export function pintarResumenOrientacion(ori, { esc }) {
   const rango = ori.semanasMin === ori.semanasMax
     ? `${ori.semanasMin} semana${ori.semanasMin === 1 ? '' : 's'}`
-    : `${ori.semanasMin}-${ori.semanasMax} semanas`;
+    : `${ori.semanasMin}–${ori.semanasMax} semanas`;
   return `
     <div class="orientacion-fila">
       <span class="etiqueta">${esc(ori.nivelComplejidad)}</span>

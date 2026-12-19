@@ -1,10 +1,9 @@
 /* ==========================================================================
    CONTROLADOR SPA · THAKE STUDIO (web/js/app.js)
-   Replica la arquitectura de Superliga Alegría:
-   - Navegación con hash, alias y fundidos suaves sin recargar.
-   - Tema oscuro/claro persistido.
-   - Motor 3D opcional e intercambiable (fondo-3d.js).
-   - Paleta de búsqueda rápida (⌘K / Ctrl+K), dock móvil y modal de obra.
+   - Navegación SPA con hash y alias.
+   - Showreel interactivo modal (#modalReel) con capítulos y timecode 24 FPS.
+   - Vista previa flotante en el índice de filmografía + enfoque 3D (thake:foco).
+   - Tema oscuro/claro, conmutador 3D, buscador ⌘K y Call Sheet.
    ========================================================================== */
 import * as datos from './datos.js';
 import { ico, icoTxt } from './iconos.js';
@@ -49,11 +48,21 @@ const RENDERERS = {
   legal: renderLegal
 };
 
+const REEL_IDS = [
+  'velada-del-ano',
+  'pereira-lg',
+  'spotahome',
+  'master-horizon',
+  'flavia-casa-del-libro',
+  'padel-restauracion-eventos'
+];
+
 const ui = {
   vista: VISTAS.includes(document.documentElement.dataset.vista) ? document.documentElement.dataset.vista : 'inicio',
   servTab: 'produccion',
   trabCat: 'todas',
   trabBusca: '',
+  trabModo: 'galeria',
   legalTab: 'aviso-legal',
   brief: {
     servicios: ['produccion'],
@@ -100,20 +109,138 @@ async function copiarTexto(texto, mensajeOk = 'Copiado al portapapeles.') {
 }
 
 const ctx = { ui, datos, esc, ico, icoTxt, formatoDuracion, mostrarToast, copiarTexto };
-
-/* ==================== NAVEGACIÓN SPA ==================== */
-
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tFundido = 0;
+
+/* ==================== TIMECODE EN PORTADA ==================== */
+let tcTimer = 0;
+let tcFrame = 0;
+function formatearTC(frame) {
+  const fps = 24;
+  const f = frame % fps;
+  const sTot = Math.floor(frame / fps);
+  const s = sTot % 60;
+  const m = Math.floor(sTot / 60) % 60;
+  const h = Math.floor(sTot / 3600) % 24;
+  const z = n => String(n).padStart(2, '0');
+  return `TC ${z(h)}:${z(m)}:${z(s)}:${z(f)} · 24FPS`;
+}
+
+function arrancarTimecode() {
+  clearInterval(tcTimer);
+  if (sinMovimiento()) return;
+  tcTimer = setInterval(() => {
+    if (document.hidden || ui.vista !== 'inicio') return;
+    const el = $('#heroTimecode');
+    if (!el) return;
+    tcFrame += 3;
+    el.textContent = formatearTC(tcFrame);
+  }, 125);
+}
+
+/* ==================== SHOWREEL MODAL ==================== */
+let reelIdx = 0;
+let reelPlaying = true;
+let reelTimer = 0;
+let reelProg = 0;
+const REEL_DUR_MS = 4500;
+
+function obtenerCapitulosReel() {
+  return REEL_IDS.map(id => datos.TRABAJOS.find(t => t.id === id)).filter(Boolean);
+}
+
+const REEL_LABELS = {
+  'velada-del-ano': 'La Velada',
+  'pereira-lg': 'Pereira × LG',
+  spotahome: 'Spotahome',
+  'master-horizon': 'Horizon',
+  'flavia-casa-del-libro': 'Casa del Libro',
+  'padel-restauracion-eventos': 'Pádel Madrid'
+};
+
+function pintarReel() {
+  const caps = obtenerCapitulosReel();
+  const actual = caps[reelIdx] || caps[0];
+  const cont = $('#modalReelCuerpo');
+  if (!cont || !actual) return;
+  cont.innerHTML = `
+    <div class="reel-escena">
+      <img src="${esc(actual.imagen)}" alt="${esc(actual.titulo)}">
+      <div class="reel-oscuro"></div>
+      <div class="reel-hud-top">
+        <span class="slate-rec"><i class="slate-dot" aria-hidden="true"></i><span>THAKE SHOWREEL · ${String(reelIdx + 1).padStart(2, '0')}/${String(caps.length).padStart(2, '0')}</span></span>
+        <span class="mono">${esc(actual.ratio)} · ${actual.duracion ? esc(formatoDuracion(actual.duracion)) : esc(actual.anio)}</span>
+      </div>
+      <div class="reel-hud-bot">
+        <div>
+          <span class="etiqueta">${esc(actual.cliente)}</span>
+          <h3>${esc(actual.titulo)}</h3>
+        </div>
+        <div class="hero-acciones">
+          <button type="button" class="btn btn-borde btn-sm" style="color:#f2efe9;border-color:rgba(242,239,233,0.4)" data-reel-ficha="${esc(actual.id)}">Ver ficha →</button>
+        </div>
+      </div>
+    </div>
+    <div class="reel-barra-prog"><i id="reelProgBar" style="width:${reelProg}%"></i></div>
+    <div class="reel-controles">
+      <div class="reel-caps" role="tablist" aria-label="Capítulos del showreel">
+        ${caps.map((c, i) => `
+          <button type="button" class="reel-cap-btn${i === reelIdx ? ' activo' : ''}" data-reel-cap="${i}">
+            ${String(i + 1).padStart(2, '0')} ${esc(REEL_LABELS[c.id] || c.titulo)}
+          </button>
+        `).join('')}
+      </div>
+      <button type="button" class="btn btn-borde btn-sm" style="color:#f2efe9;border-color:rgba(242,239,233,0.35)" id="btnReelPlay">
+        ${reelPlaying ? 'Pausar' : 'Reanudar'}
+      </button>
+    </div>
+  `;
+}
+
+function detenerReelLoop() {
+  clearInterval(reelTimer);
+  reelTimer = 0;
+}
+
+function iniciarReelLoop() {
+  detenerReelLoop();
+  if (!reelPlaying || sinMovimiento()) return;
+  const paso = 100;
+  reelTimer = setInterval(() => {
+    const dlg = $('#modalReel');
+    if (!dlg?.open) { detenerReelLoop(); return; }
+    reelProg += (paso / REEL_DUR_MS) * 100;
+    if (reelProg >= 100) {
+      reelProg = 0;
+      const caps = obtenerCapitulosReel();
+      reelIdx = (reelIdx + 1) % caps.length;
+      pintarReel();
+      return;
+    }
+    const bar = $('#reelProgBar');
+    if (bar) bar.style.width = `${Math.min(100, reelProg)}%`;
+  }, paso);
+}
+
+function abrirReel() {
+  const dlg = $('#modalReel');
+  if (!dlg) return;
+  reelIdx = 0;
+  reelProg = 0;
+  reelPlaying = true;
+  pintarReel();
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  else dlg.setAttribute('open', '');
+  iniciarReelLoop();
+}
+
+/* ==================== NAVEGACIÓN SPA ==================== */
 
 function aplicarHashInicial() {
   const h = (location.hash || '').replace(/^#/, '').toLowerCase();
   if (!h) return;
-  if (ALIAS_HASH[h]) {
-    Object.assign(ui, ALIAS_HASH[h]);
-  } else if (VISTAS.includes(h)) {
-    ui.vista = h;
-  }
+  if (ALIAS_HASH[h]) Object.assign(ui, ALIAS_HASH[h]);
+  else if (VISTAS.includes(h)) ui.vista = h;
 }
 
 function pintarVistaActual() {
@@ -132,8 +259,14 @@ function actualizarNavActiva() {
   }
 }
 
+function ocultarPreview() {
+  $('#indicePreview')?.classList.remove('visible');
+  window.dispatchEvent(new CustomEvent('thake:foco', { detail: { indice: -1 } }));
+}
+
 function navegar(destino, { empujarHash = true, extra = null } = {}) {
   cerrarMenuDock();
+  ocultarPreview();
   let vista = destino;
   if (ALIAS_HASH[destino]) {
     vista = ALIAS_HASH[destino].vista;
@@ -170,7 +303,7 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
   tFundido = setTimeout(() => {
     ejecutar();
     requestAnimationFrame(() => main.classList.remove('fundiendo'));
-  }, 115);
+  }, 110);
 }
 
 /* ==================== TEMA Y 3D ==================== */
@@ -184,7 +317,7 @@ function actualizarBotonTema() {
     b.title = claro ? 'Modo oscuro' : 'Modo claro';
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = claro ? '#f4f1ea' : '#0b0b0c';
+  if (meta) meta.content = claro ? '#efece5' : '#070708';
 }
 
 function alternarTema() {
@@ -225,6 +358,7 @@ function cerrarMenuDock() {
 /* ==================== MODAL DE PROYECTO ==================== */
 
 function abrirProyecto(id) {
+  ocultarPreview();
   const t = datos.TRABAJOS.find(x => x.id === id);
   const dlg = $('#modalProyecto');
   const cuerpo = $('#modalProyectoCuerpo');
@@ -241,11 +375,11 @@ function abrirProyecto(id) {
       <div><dt>Duración / año</dt><dd>${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</dd></div>
     </dl>
     <p class="modal-obra-txt">${esc(t.detalle)}</p>
-    <div class="chips" aria-label="Entregables">
-      ${t.entregables.map(e => `<span class="chip">${esc(e)}</span>`).join('')}
+    <div class="tags-plano" aria-label="Entregables">
+      ${t.entregables.map(e => `<span class="tag-plano">${esc(e)}</span>`).join('')}
     </div>
     <div class="modal-obra-pie">
-      <button type="button" class="btn btn-primario" data-proyecto-presupuesto="${esc(t.id)}">
+      <button type="button" class="btn btn-acento" data-proyecto-presupuesto="${esc(t.id)}">
         ${ico('flecha')}<span>Quiero algo similar</span>
       </button>
       <button type="button" class="btn btn-borde" data-cerrar-modal="modalProyecto">Cerrar</button>
@@ -259,11 +393,12 @@ function abrirProyecto(id) {
 
 function entradasPaleta() {
   return [
-    { tipo: 'Vista', titulo: 'Inicio', sub: 'Portada y visor 3D', acc: () => navegar('inicio') },
-    { tipo: 'Vista', titulo: 'Servicios', sub: 'Qué hacemos y FAQs', acc: () => navegar('servicios') },
-    { tipo: 'Vista', titulo: 'Trabajos', sub: 'Portfolio filtrable', acc: () => navegar('trabajos') },
+    { tipo: 'Acción', titulo: 'Reproducir Showreel', sub: 'Selección visual de Thake Studio', acc: () => abrirReel() },
+    { tipo: 'Vista', titulo: 'Inicio', sub: 'Escenario 3D y selección', acc: () => navegar('inicio') },
+    { tipo: 'Vista', titulo: 'Trabajos', sub: 'Archivo en galería o índice', acc: () => navegar('trabajos') },
+    { tipo: 'Vista', titulo: 'Servicios', sub: 'Disciplinas y FAQs', acc: () => navegar('servicios') },
     { tipo: 'Vista', titulo: 'Estudio', sub: 'Dos hermanos en Madrid', acc: () => navegar('estudio') },
-    { tipo: 'Vista', titulo: 'Contacto', sub: 'Briefing y presupuesto', acc: () => navegar('contacto') },
+    { tipo: 'Vista', titulo: 'Contacto', sub: 'Hoja de producción (Call Sheet)', acc: () => navegar('contacto') },
     ...datos.SERVICIOS.map(s => ({
       tipo: 'Servicio',
       titulo: s.nombre,
@@ -312,8 +447,6 @@ function abrirPaleta() {
   setTimeout(() => inp.focus(), 40);
 }
 
-/* ==================== ACTUALIZACIÓN PARCIAL DE BRIEF ==================== */
-
 function refrescarBrief() {
   const ori = calcularOrientacionProyecto(ui.brief);
   const res = $('#orientacionRes');
@@ -328,19 +461,39 @@ function enlazarEventos() {
   document.addEventListener('click', async e => {
     const t = e.target;
 
-    const btnIr = t.closest('[data-ir]');
-    if (btnIr) {
-      e.preventDefault();
-      navegar(btnIr.dataset.ir);
+    if (t.closest('[data-abrir-reel]')) { abrirReel(); return; }
+
+    const btnReelCap = t.closest('[data-reel-cap]');
+    if (btnReelCap) {
+      reelIdx = Number(btnReelCap.dataset.reelCap);
+      reelProg = 0;
+      pintarReel();
+      iniciarReelLoop();
       return;
     }
 
-    const btnServ = t.closest('[data-ir-servicio]');
-    if (btnServ) {
-      e.preventDefault();
-      navegar('servicios', { extra: { servTab: btnServ.dataset.irServicio } });
+    if (t.closest('#btnReelPlay')) {
+      reelPlaying = !reelPlaying;
+      if (reelPlaying) iniciarReelLoop();
+      else detenerReelLoop();
+      const b = $('#btnReelPlay');
+      if (b) b.textContent = reelPlaying ? 'Pausar' : 'Reanudar';
       return;
     }
+
+    const btnReelFicha = t.closest('[data-reel-ficha]');
+    if (btnReelFicha) {
+      detenerReelLoop();
+      $('#modalReel')?.close();
+      abrirProyecto(btnReelFicha.dataset.reelFicha);
+      return;
+    }
+
+    const btnIr = t.closest('[data-ir]');
+    if (btnIr) { e.preventDefault(); navegar(btnIr.dataset.ir); return; }
+
+    const btnServ = t.closest('[data-ir-servicio]');
+    if (btnServ) { e.preventDefault(); navegar('servicios', { extra: { servTab: btnServ.dataset.irServicio } }); return; }
 
     const btnServTab = t.closest('[data-serv-tab]');
     if (btnServTab) {
@@ -372,6 +525,14 @@ function enlazarEventos() {
       return;
     }
 
+    const btnTrabModo = t.closest('[data-trab-modo]');
+    if (btnTrabModo) {
+      ui.trabModo = btnTrabModo.dataset.trabModo;
+      pintarVistaActual();
+      animaciones.contenido($('#gridTrabajos'));
+      return;
+    }
+
     if (t.closest('[data-limpiar-filtros]')) {
       ui.trabCat = 'todas';
       ui.trabBusca = '';
@@ -380,10 +541,7 @@ function enlazarEventos() {
     }
 
     const btnAbrirObra = t.closest('[data-abrir-proyecto]');
-    if (btnAbrirObra) {
-      abrirProyecto(btnAbrirObra.dataset.abrirProyecto);
-      return;
-    }
+    if (btnAbrirObra) { abrirProyecto(btnAbrirObra.dataset.abrirProyecto); return; }
 
     const btnProyPres = t.closest('[data-proyecto-presupuesto]');
     if (btnProyPres) {
@@ -406,20 +564,16 @@ function enlazarEventos() {
     }
 
     const btnIrLegal = t.closest('[data-ir-legal]');
-    if (btnIrLegal) {
-      navegar('legal', { extra: { legalTab: btnIrLegal.dataset.irLegal } });
-      return;
-    }
+    if (btnIrLegal) { navegar('legal', { extra: { legalTab: btnIrLegal.dataset.irLegal } }); return; }
 
     const btnCopiar = t.closest('[data-copiar]');
-    if (btnCopiar) {
-      copiarTexto(btnCopiar.dataset.copiar, btnCopiar.dataset.copiarMsg || 'Copiado.');
-      return;
-    }
+    if (btnCopiar) { copiarTexto(btnCopiar.dataset.copiar, btnCopiar.dataset.copiarMsg || 'Copiado.'); return; }
 
     const btnCerrarModal = t.closest('[data-cerrar-modal]');
     if (btnCerrarModal) {
-      document.getElementById(btnCerrarModal.dataset.cerrarModal)?.close();
+      const id = btnCerrarModal.dataset.cerrarModal;
+      if (id === 'modalReel') detenerReelLoop();
+      document.getElementById(id)?.close();
       return;
     }
 
@@ -479,18 +633,12 @@ function enlazarEventos() {
       const ori = calcularOrientacionProyecto(ui.brief);
       ui.contacto.mensaje = ori.resumenTexto;
       const ta = $('#cMensaje');
-      if (ta) {
-        ta.value = ori.resumenTexto;
-        ta.focus();
-      }
+      if (ta) { ta.value = ori.resumenTexto; ta.focus(); }
       mostrarToast('Briefing volcado al formulario.');
       return;
     }
 
-    if (t.closest('#btnTema')) {
-      alternarTema();
-      return;
-    }
+    if (t.closest('#btnTema')) { alternarTema(); return; }
 
     if (t.closest('[data-toggle-3d]')) {
       const activo = await alternarFondo3D();
@@ -499,10 +647,7 @@ function enlazarEventos() {
       return;
     }
 
-    if (t.closest('[data-abrir-paleta]')) {
-      abrirPaleta();
-      return;
-    }
+    if (t.closest('[data-abrir-paleta]')) { abrirPaleta(); return; }
 
     const palItem = t.closest('[data-paleta-idx]');
     if (palItem) {
@@ -519,14 +664,37 @@ function enlazarEventos() {
       return;
     }
 
-    if (t.closest('#cerrarDock')) {
-      cerrarMenuDock();
-      return;
-    }
+    if (t.closest('#cerrarDock')) { cerrarMenuDock(); return; }
 
-    // Cerrar diálogo al pulsar en el fondo
     if (t.tagName === 'DIALOG') {
+      if (t.id === 'modalReel') detenerReelLoop();
       t.close();
+    }
+  });
+
+  // Hover en filas del índice y tarjetas: preview flotante + pivote 3D
+  document.addEventListener('pointerover', e => {
+    const focoEl = e.target.closest('[data-foco-3d]');
+    if (focoEl) {
+      window.dispatchEvent(new CustomEvent('thake:foco', { detail: { indice: Number(focoEl.dataset.foco3d) } }));
+    }
+    const prevEl = e.target.closest('[data-preview-img]');
+    const caja = $('#indicePreview');
+    if (prevEl && caja && window.innerWidth > 1024) {
+      const img = $('#indicePreviewImg');
+      const txt = $('#indicePreviewTxt');
+      if (img) img.src = prevEl.dataset.previewImg;
+      if (txt) txt.textContent = prevEl.dataset.previewTxt || '';
+      caja.classList.add('visible');
+    }
+  });
+
+  document.addEventListener('pointerout', e => {
+    if (e.target.closest('[data-preview-img]') && !e.relatedTarget?.closest?.('[data-preview-img]')) {
+      $('#indicePreview')?.classList.remove('visible');
+    }
+    if (e.target.closest('[data-foco-3d]') && !e.relatedTarget?.closest?.('[data-foco-3d]')) {
+      window.dispatchEvent(new CustomEvent('thake:foco', { detail: { indice: -1 } }));
     }
   });
 
@@ -536,15 +704,11 @@ function enlazarEventos() {
       const grid = $('#gridTrabajos');
       if (grid) {
         const lista = filtrarTrabajos(datos.TRABAJOS, { categoria: ui.trabCat, busqueda: ui.trabBusca });
-        grid.innerHTML = pintarGrid(lista, { esc, formatoDuracion });
-        animaciones.enlazarTarjetas3D(grid);
+        grid.innerHTML = pintarGrid(lista, { esc, formatoDuracion, modo: ui.trabModo });
       }
       return;
     }
-    if (e.target.id === 'paletaInput') {
-      pintarPaleta(e.target.value);
-      return;
-    }
+    if (e.target.id === 'paletaInput') { pintarPaleta(e.target.value); return; }
     if (e.target.id === 'cNombre') ui.contacto.nombre = e.target.value;
     if (e.target.id === 'cEmail') ui.contacto.email = e.target.value;
     if (e.target.id === 'cMensaje') ui.contacto.mensaje = e.target.value;
@@ -566,8 +730,8 @@ function enlazarEventos() {
         ui.contactoOk = '';
       } else {
         ui.contactoError = '';
-        ui.contactoOk = `Listo, ${ui.contacto.nombre.trim()}. Tu mensaje está preparado: elige si prefieres enviarlo por correo o WhatsApp.`;
-        mostrarToast('Mensaje preparado.');
+        ui.contactoOk = `Listo, ${ui.contacto.nombre.trim()}. Tu mensaje está preparado: elige abrirlo en correo o WhatsApp.`;
+        mostrarToast('Hoja de producción lista.');
       }
       pintarVistaActual();
       return;
@@ -583,7 +747,7 @@ function enlazarEventos() {
         ui.newsOk = '';
       } else {
         ui.newsError = '';
-        ui.newsOk = `Gracias, ${nombre.trim()}. Para confirmar el alta real en este entorno estático, escríbenos a ${datos.ESTUDIO.email}.`;
+        ui.newsOk = `Gracias, ${nombre.trim()}. Escríbenos a ${datos.ESTUDIO.email} para confirmar el alta.`;
         mostrarToast('Solicitud registrada.');
       }
       pintarVistaActual();
@@ -591,11 +755,8 @@ function enlazarEventos() {
   });
 
   window.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      abrirPaleta();
-    }
-    if (e.key === 'Escape') cerrarMenuDock();
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirPaleta(); }
+    if (e.key === 'Escape') { cerrarMenuDock(); detenerReelLoop(); }
   });
 
   window.addEventListener('hashchange', () => {
@@ -604,8 +765,6 @@ function enlazarEventos() {
   });
 }
 
-/* ==================== ARRANQUE ==================== */
-
 function iniciar() {
   aplicarHashInicial();
   document.documentElement.dataset.vista = ui.vista;
@@ -613,8 +772,8 @@ function iniciar() {
   actualizarNavActiva();
   enlazarEventos();
   pintarVistaActual();
+  arrancarTimecode();
 
-  // El motor 3D arranca después del primer pintado para no bloquear la carga inicial.
   requestAnimationFrame(() => {
     iniciarFondo3D().finally(actualizarBoton3D);
   });
