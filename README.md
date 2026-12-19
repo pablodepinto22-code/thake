@@ -10,7 +10,7 @@ Pensada para rediseños ágiles y evolución continua del apartado 3D sin romper
 - `scripts/grafo-modulos.mjs`: calcula los módulos de inicio para `<link rel="modulepreload">`.
 - `scripts/versionar-web.mjs`: añade `?v=` a módulos/estilos y renombra la caché del service worker al publicar.
 - `tests/`: tests unitarios con `node:test` (lógica pura, cámara 3D, precarga y versionado).
-- `.github/workflows/deploy-pages.yml`: CI con lint, tests y despliegue automático a Cloudflare Pages si están configurados `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
+- `.github/workflows/deploy-pages.yml`: CI con lint, tests, despliegue automático en **GitHub Pages** (`https://pablodepinto22-code.github.io/thake/`) y despliegue opcional en Cloudflare Pages si están configurados `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Comprobar en local
 

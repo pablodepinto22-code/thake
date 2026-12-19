@@ -1,7 +1,7 @@
 # Thake Studio:
 #   1) En cada push a main o pull request comprueba la sintaxis y pasa los tests.
-#   2) En cada push a main (o a mano) publica web/ en Cloudflare Pages (proyecto «thake»)
-#      si existen los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID.
+#   2) En cada push a main (o a mano) publica web/ en GitHub Pages (vista previa)
+#      y, si existen los secretos de Cloudflare, también en Cloudflare Pages (proyecto «thake»).
 name: Lint, tests y publicación
 
 on:
@@ -34,6 +34,50 @@ jobs:
 
       - name: Tests
         run: npm test
+
+  deploy-github-pages:
+    name: Publicar en GitHub Pages
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Versión de la web
+        run: |
+          V="${GITHUB_SHA::12}-${GITHUB_RUN_ID}"
+          sed -i "s/^export const VERSION = 'dev';/export const VERSION = '$V';/" web/js/version.js
+          grep -q "VERSION = '$V'" web/js/version.js
+          printf '{"v":"%s"}\n' "$V" > web/version.json
+          node scripts/versionar-web.mjs web "$V"
+          grep -q "thake-$V" web/sw.js
+          echo "Versión $V"
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir artefacto de web/
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   deploy-cloudflare:
     name: Publicar en Cloudflare Pages

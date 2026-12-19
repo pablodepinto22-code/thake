@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  const esImagen = req.destination === 'image' || url.pathname.startsWith('/img/');
+  const esImagen = req.destination === 'image' || url.pathname.includes('/img/');
   e.respondWith((async () => {
     if (esImagen) {
       const guardada = await caches.match(req);
