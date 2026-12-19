@@ -1,0 +1,423 @@
+/* ==========================================================================
+   PORTADA Y ENTRADA · THAKE STUDIO (web/css/relato.css)
+   Cortinilla de obturador (< 0,9 s), hero editorial y escaparates de inicio.
+   ========================================================================== */
+
+/* Cortinilla de entrada (solo una vez por sesión y sin prefers-reduced-motion) */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+html.con-intro .intro {
+  display: flex;
+  animation: introTelon 0.85s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+.intro-ico {
+  width: 68px;
+  height: 68px;
+  animation: introPulso 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-nombre {
+  font-family: var(--f-display);
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  display: flex;
+  gap: 0.28em;
+}
+
+.intro-linea {
+  width: min(220px, 50vw);
+  height: 2px;
+  background: var(--acento);
+  transform-origin: left;
+  animation: introLinea 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes introPulso {
+  from { opacity: 0; transform: scale(0.84); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes introLinea {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes introTelon {
+  0%, 62% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-28px); visibility: hidden; }
+}
+
+/* ==================== HERO EDITORIAL ==================== */
+
+.hero-plato {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  min-height: clamp(540px, 78svh, 760px);
+  padding-top: clamp(24px, 4vw, 44px);
+  padding-bottom: clamp(28px, 4vw, 48px);
+}
+
+.hero-texto {
+  position: relative;
+  z-index: 2;
+  max-width: 650px;
+}
+
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+  margin-bottom: 18px;
+}
+
+.hero-kicker-barra {
+  width: 28px;
+  height: 2px;
+  background: var(--acento);
+  flex: none;
+}
+
+.hero-texto h1 {
+  font-size: clamp(2.05rem, 5.6vw, 4.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  overflow-wrap: break-word;
+}
+
+.hero-bajada {
+  margin-top: 22px;
+  color: var(--texto-2);
+  font-size: clamp(1.02rem, 1.45vw, 1.2rem);
+  line-height: 1.6;
+  max-width: 52ch;
+}
+
+.hero-ctas {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-meta {
+  margin-top: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--borde);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mutado);
+}
+
+.hero-meta strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+/* ==================== FRANJA DE CIFRAS ==================== */
+
+.cifras-franja {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--borde);
+  border-bottom: 1px solid var(--borde);
+}
+
+.cifra-item {
+  padding: clamp(20px, 3vw, 30px) clamp(12px, 2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cifra-item + .cifra-item {
+  border-left: 1px solid var(--borde);
+}
+
+.cifra-item strong {
+  font-family: var(--f-display);
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.cifra-item span {
+  font-size: 13px;
+  color: var(--texto-2);
+}
+
+/* ==================== DISCIPLINAS EN PORTADA ==================== */
+
+.disciplinas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.disc-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: stretch;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-md);
+  background: var(--surf);
+  overflow: hidden;
+  text-align: left;
+  padding: 0;
+  transition: border-color var(--t-rapido), background var(--t-rapido), box-shadow var(--t-medio);
+}
+
+.disc-card:hover {
+  border-color: var(--borde-fuerte);
+  background: var(--surf-2);
+  box-shadow: var(--sombra-sm);
+}
+
+.disc-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--surf-2);
+}
+
+.disc-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.disc-card:hover .disc-media img {
+  transform: scale(1.06);
+}
+
+.disc-cuerpo {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.disc-num {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--acento-2);
+  letter-spacing: 0.14em;
+}
+
+html[data-theme="light"] .disc-num {
+  color: var(--acento);
+}
+
+.disc-cuerpo h3 {
+  font-size: 1.3rem;
+  margin-top: 4px;
+}
+
+.disc-cuerpo p {
+  font-size: 14px;
+  color: var(--texto-2);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.disc-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.disc-pie .ic {
+  transition: transform var(--t-rapido);
+}
+
+.disc-card:hover .disc-pie .ic {
+  transform: translateX(4px);
+}
+
+/* ==================== SELECCIÓN DE TRABAJOS EN INICIO ==================== */
+
+.destacados-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.obra-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-md);
+  background: var(--surf);
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  transition: border-color var(--t-rapido), box-shadow var(--t-medio);
+}
+
+.obra-card:hover {
+  border-color: var(--borde-fuerte);
+  box-shadow: var(--sombra-sm);
+}
+
+.obra-foto {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surf-2);
+}
+
+.obra-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.obra-card:hover .obra-foto img {
+  transform: scale(1.05);
+}
+
+.obra-ratio {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(11, 11, 12, 0.78);
+  color: #f4f1ea;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.obra-cuerpo {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.obra-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mutado);
+}
+
+.obra-cuerpo h3 {
+  font-size: 1.25rem;
+}
+
+.obra-cuerpo p {
+  font-size: 14px;
+  color: var(--texto-2);
+  line-height: 1.5;
+}
+
+/* ==================== BANDA CTA ==================== */
+
+.banda-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) auto;
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  padding: clamp(28px, 5vw, 52px);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--borde-fuerte);
+  background: var(--surf);
+}
+
+.banda-cta h2 {
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  margin-top: 8px;
+}
+
+.banda-cta p {
+  margin-top: 12px;
+  color: var(--texto-2);
+  max-width: 54ch;
+}
+
+.banda-cta-acc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 980px) {
+  .hero-plato {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    gap: 16px;
+  }
+  .cifras-franja {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cifra-item:nth-child(3) {
+    border-left: 0;
+  }
+  .cifra-item:nth-child(n + 3) {
+    border-top: 1px solid var(--borde);
+  }
+  .disciplinas-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .destacados-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .banda-cta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .disc-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .disc-media {
+    aspect-ratio: 16 / 9;
+  }
+  .destacados-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

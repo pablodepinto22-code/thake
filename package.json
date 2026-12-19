@@ -1,0 +1,11 @@
+{
+  "name": "thake-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo 'Sin build: Cloudflare Pages publica la carpeta web/'",
+    "lint": "for f in web/js/*.js web/sw.js scripts/*.mjs; do node --check \"$f\" || exit 1; done",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

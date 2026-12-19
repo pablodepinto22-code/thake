@@ -1,0 +1,18 @@
+{
+  "name": "Thake Studio · Estudio audiovisual en Madrid",
+  "short_name": "Thake Studio",
+  "description": "Producción audiovisual, fotografía, motion graphics y piezas para redes en Madrid.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./img/icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

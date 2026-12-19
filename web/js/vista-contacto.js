@@ -1,0 +1,187 @@
+/* ==========================================================================
+   VISTA CONTACTO (web/js/vista-contacto.js)
+   Orientador interactivo de briefing + formulario de contacto + canales
+   directos (teléfono, email, WhatsApp).
+   ========================================================================== */
+import {
+  calcularOrientacionProyecto,
+  construirEnlaceWhatsApp,
+  construirEnlaceMailto
+} from './motor-estudio.js';
+
+const OPC_FORMATOS = ['16:9', '9:16', '1:1'];
+const OPC_PLAZO = [
+  { id: 'normal', nombre: 'Estándar' },
+  { id: 'urgente', nombre: 'Urgente' },
+  { id: 'flexible', nombre: 'Flexible' }
+];
+const OPC_EXTRAS = [
+  { id: 'guion', nombre: 'Guion y storyboard' },
+  { id: 'subtitulos', nombre: 'Subtitulado y versiones' },
+  { id: 'prores', nombre: 'Entrega ProRes' },
+  { id: 'locucion', nombre: 'Locución y música' }
+];
+
+export function renderContacto(raiz, ctx) {
+  const { ui, datos, esc, ico } = ctx;
+  const { ESTUDIO, SERVICIOS } = datos;
+  const ori = calcularOrientacionProyecto(ui.brief);
+  const waHref = construirEnlaceWhatsApp(ESTUDIO.telefonoRaw, ori.resumenTexto);
+  const mailHref = construirEnlaceMailto(ESTUDIO.email, 'Nuevo proyecto · Thake Studio', ui.contacto.mensaje || ori.resumenTexto);
+
+  raiz.innerHTML = `
+    <div class="contenedor">
+      <div class="pagina-cab">
+        <div class="titulo-seccion">
+          <span class="etiqueta">Contacto · Madrid</span>
+          <h1>Hablemos de tu próximo proyecto</h1>
+          <p>Configura una orientación rápida para definir disciplina y plazos, o escríbenos directamente por email o WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="contacto-grid">
+        <section class="panel-form" aria-labelledby="titBrief">
+          <h2 id="titBrief">Briefing orientativo</h2>
+          <p>Marca lo que necesitas y preparamos el mensaje listo para enviarnos.</p>
+
+          <div class="opciones-grupo">
+            <span class="titulo-opc">Disciplinas</span>
+            <div class="opciones-pills">
+              ${SERVICIOS.map(s => `
+                <button type="button" class="opc-pill${ui.brief.servicios.includes(s.id) ? ' activo' : ''}"
+                  data-brief-serv="${esc(s.id)}" aria-pressed="${ui.brief.servicios.includes(s.id)}">
+                  ${esc(s.nombre)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="opciones-grupo">
+            <span class="titulo-opc">Formatos de entrega</span>
+            <div class="opciones-pills">
+              ${OPC_FORMATOS.map(f => `
+                <button type="button" class="opc-pill${ui.brief.formatos.includes(f) ? ' activo' : ''}"
+                  data-brief-fmt="${esc(f)}" aria-pressed="${ui.brief.formatos.includes(f)}">
+                  ${esc(f)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="opciones-grupo">
+            <span class="titulo-opc">Ritmo</span>
+            <div class="opciones-pills">
+              ${OPC_PLAZO.map(p => `
+                <button type="button" class="opc-pill${ui.brief.plazo === p.id ? ' activo' : ''}"
+                  data-brief-plazo="${esc(p.id)}" aria-pressed="${ui.brief.plazo === p.id}">
+                  ${esc(p.nombre)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="opciones-grupo">
+            <span class="titulo-opc">Extras</span>
+            <div class="opciones-pills">
+              ${OPC_EXTRAS.map(e => `
+                <button type="button" class="opc-pill${ui.brief.extras.includes(e.id) ? ' activo' : ''}"
+                  data-brief-extra="${esc(e.id)}" aria-pressed="${ui.brief.extras.includes(e.id)}">
+                  ${esc(e.nombre)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="orientacion-res" id="orientacionRes" aria-live="polite">
+            ${pintarResumenOrientacion(ori, { esc })}
+          </div>
+
+          <div class="serv-ctas" style="margin-top:16px">
+            <button type="button" class="btn btn-borde btn-sm" id="btnVolcarBrief">
+              ${ico('flecha')}<span>Pasar al formulario</span>
+            </button>
+            <a class="btn btn-borde btn-sm" id="linkWaBrief" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">
+              ${ico('whatsapp')}<span>Enviar por WhatsApp</span>
+            </a>
+          </div>
+        </section>
+
+        <div>
+          <section class="panel-form" aria-labelledby="titFormContacto">
+            <h2 id="titFormContacto">Escríbenos</h2>
+            <p>Te responderemos lo antes posible con preguntas concretas o una propuesta de calendario.</p>
+
+            <form class="form-stack" id="formContacto" novalidate>
+              <div class="campo">
+                <label for="cNombre">Nombre</label>
+                <input id="cNombre" name="nombre" type="text" class="input" placeholder="Tu nombre o empresa"
+                  value="${esc(ui.contacto.nombre)}" autocomplete="name">
+              </div>
+              <div class="campo">
+                <label for="cEmail">Correo electrónico</label>
+                <input id="cEmail" name="email" type="email" class="input" placeholder="nombre@empresa.es"
+                  value="${esc(ui.contacto.email)}" autocomplete="email">
+              </div>
+              <div class="campo">
+                <label for="cMensaje">Mensaje</label>
+                <textarea id="cMensaje" name="mensaje" class="textarea"
+                  placeholder="Cuéntanos objetivo, fechas estimadas y canales donde irá la pieza...">${esc(ui.contacto.mensaje)}</textarea>
+              </div>
+              <label class="check-linea">
+                <input type="checkbox" id="cPrivacidad" name="privacidad"${ui.contacto.privacidad ? ' checked' : ''}>
+                <span>He leído y acepto la <button type="button" class="link-inline" data-ir-legal="privacidad">política de privacidad</button>.</span>
+              </label>
+
+              ${ui.contactoError ? `<p class="form-error" role="alert">${esc(ui.contactoError)}</p>` : ''}
+              ${ui.contactoOk ? `
+                <div class="form-ok" role="status">
+                  <p>${esc(ui.contactoOk)}</p>
+                  <div class="serv-ctas" style="margin-top:12px">
+                    <a class="btn btn-primario btn-sm" href="${esc(mailHref)}">${ico('correo')}<span>Abrir en tu correo</span></a>
+                    <a class="btn btn-borde btn-sm" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">${ico('whatsapp')}<span>Abrir WhatsApp</span></a>
+                  </div>
+                </div>
+              ` : ''}
+
+              <button type="submit" class="btn btn-primario">
+                ${ico('correo')}<span>Preparar envío</span>
+              </button>
+            </form>
+          </section>
+
+          <div class="canales-directos">
+            <div class="canal-card">
+              <span class="mono">Llámanos</span>
+              <strong>${esc(ESTUDIO.telefono)}</strong>
+              <div class="canal-acc">
+                <a class="btn btn-borde btn-sm" href="tel:+${esc(ESTUDIO.telefonoRaw)}">${ico('telefono')}<span>Llamar</span></a>
+                <button type="button" class="btn btn-borde btn-sm" data-copiar="${esc(ESTUDIO.telefono)}" data-copiar-msg="Teléfono copiado.">${ico('copiar')}<span>Copiar</span></button>
+              </div>
+            </div>
+            <div class="canal-card">
+              <span class="mono">Correo directo</span>
+              <strong>${esc(ESTUDIO.email)}</strong>
+              <div class="canal-acc">
+                <a class="btn btn-borde btn-sm" href="mailto:${esc(ESTUDIO.email)}">${ico('correo')}<span>Escribir</span></a>
+                <button type="button" class="btn btn-borde btn-sm" data-copiar="${esc(ESTUDIO.email)}" data-copiar-msg="Correo copiado.">${ico('copiar')}<span>Copiar</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+export function pintarResumenOrientacion(ori, { esc }) {
+  const rango = ori.semanasMin === ori.semanasMax
+    ? `${ori.semanasMin} semana${ori.semanasMin === 1 ? '' : 's'}`
+    : `${ori.semanasMin}-${ori.semanasMax} semanas`;
+  return `
+    <div class="orientacion-fila">
+      <span class="etiqueta">${esc(ori.nivelComplejidad)}</span>
+      <strong>${esc(rango)}</strong>
+    </div>
+    <p>${esc(ori.entregablesResumen.join(' · '))}</p>
+  `;
+}

@@ -1,0 +1,76 @@
+# Thake Studio:
+#   1) En cada push a main o pull request comprueba la sintaxis y pasa los tests.
+#   2) En cada push a main (o a mano) publica web/ en Cloudflare Pages (proyecto «thake»)
+#      si existen los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID.
+name: Lint, tests y publicación
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Lint y tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Comprobar sintaxis
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+  deploy-cloudflare:
+    name: Publicar en Cloudflare Pages
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cloudflare-pages
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Versión de la web
+        run: |
+          V="${GITHUB_SHA::12}-${GITHUB_RUN_ID}"
+          sed -i "s/^export const VERSION = 'dev';/export const VERSION = '$V';/" web/js/version.js
+          grep -q "VERSION = '$V'" web/js/version.js
+          printf '{"v":"%s"}\n' "$V" > web/version.json
+          node scripts/versionar-web.mjs web "$V"
+          grep -q "thake-$V" web/sw.js
+          echo "Versión $V"
+
+      - name: Desplegar con Wrangler
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID: no se publica en Cloudflare."
+            exit 0
+          fi
+          RAMA=main
+          if [ "$GITHUB_REF_NAME" != "main" ]; then RAMA=vista-previa; echo "::notice::Vista previa: no se toca producción."; fi
+          npx --yes wrangler@4 pages deploy web \
+            --project-name=thake --branch="$RAMA" \
+            --commit-hash="$GITHUB_SHA" --commit-dirty=true

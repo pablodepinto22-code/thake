@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-vista="inicio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Thake Studio · Estudio audiovisual en Madrid</title>
+  <meta name="description" content="Thake Studio: producción audiovisual, fotografía editorial, motion graphics (2D/3D) y piezas para redes en Madrid. Dos hermanos al mando, comunicación directa y estética cinematográfica.">
+  <meta name="theme-color" content="#0b0b0c">
+  <link rel="icon" type="image/svg+xml" href="./img/icono.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="canonical" href="https://thakestudio.es/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Thake Studio">
+  <meta property="og:title" content="Thake Studio · Estudio audiovisual en Madrid">
+  <meta property="og:description" content="Producción audiovisual, fotografía, motion graphics y piezas para redes desde Madrid.">
+  <meta property="og:url" content="https://thakestudio.es/">
+  <meta property="og:image" content="./img/produccion-set.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/relato.css">
+  <link rel="stylesheet" href="./css/secciones.css">
+  <link rel="stylesheet" href="./css/escena-3d.css">
+  <link rel="stylesheet" href="./css/pulido.css">
+
+  <!-- Módulos de inicio en paralelo (lista de scripts/grafo-modulos.mjs; un test la vigila) -->
+  <link rel="modulepreload" href="./js/app.js">
+  <link rel="modulepreload" href="./js/datos.js">
+  <link rel="modulepreload" href="./js/iconos.js">
+  <link rel="modulepreload" href="./js/sec-comun.js">
+  <link rel="modulepreload" href="./js/motor-estudio.js">
+  <link rel="modulepreload" href="./js/animaciones.js">
+  <link rel="modulepreload" href="./js/fondo-3d.js">
+  <link rel="modulepreload" href="./js/escena-estudio.js">
+  <link rel="modulepreload" href="./js/version.js">
+  <link rel="modulepreload" href="./js/vista-inicio.js">
+  <link rel="modulepreload" href="./js/vista-servicios.js">
+  <link rel="modulepreload" href="./js/vista-trabajos.js">
+  <link rel="modulepreload" href="./js/vista-estudio.js">
+  <link rel="modulepreload" href="./js/vista-contacto.js">
+  <link rel="modulepreload" href="./js/vista-legal.js">
+  <link rel="modulepreload" href="./js/relato.js">
+  <link rel="modulepreload" href="./js/instalar.js">
+
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var t = localStorage.getItem('thake-tema');
+        if (t === 'light' || t === 'dark') d.dataset.theme = t;
+        if (!sessionStorage.getItem('thake-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('con-intro');
+        }
+      } catch (e) {}
+      d.classList.add('js');
+      var h = (location.hash || '').replace(/^#/, '').toLowerCase();
+      var map = {
+        produccion: 'servicios', fotografia: 'servicios', motion: 'servicios', redes: 'servicios',
+        portfolio: 'trabajos', 'quienes-somos': 'estudio',
+        'aviso-legal': 'legal', privacidad: 'legal', cookies: 'legal', accesibilidad: 'legal'
+      };
+      h = map[h] || h;
+      if (/^(inicio|servicios|trabajos|estudio|contacto|legal)$/.test(h)) {
+        d.dataset.vista = h;
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- Cortinilla de apertura (< 0,9 s, una vez por sesión) -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <img class="intro-ico" src="./img/icono.svg" alt="" width="68" height="68">
+    <p class="intro-nombre"><span>Thake</span> <span>Studio</span></p>
+    <span class="intro-linea"></span>
+  </div>
+
+  <!-- Cabecera fija -->
+  <header class="cabecera" id="cabecera">
+    <div class="cab-inner">
+      <a class="marca" href="#inicio" data-ir="inicio" aria-label="Thake Studio · Inicio">
+        <img class="marca-ico" src="./img/icono.svg" alt="" width="34" height="34">
+        <span class="marca-txt">
+          <strong>THAKE STUDIO</strong>
+          <small>Madrid · Audiovisual</small>
+        </span>
+      </a>
+
+      <nav class="nav-principal" aria-label="Navegación principal">
+        <a class="nav-link activo" href="#inicio" data-ir="inicio" data-nav-vista="inicio">Inicio</a>
+        <a class="nav-link" href="#servicios" data-ir="servicios" data-nav-vista="servicios">Servicios</a>
+        <a class="nav-link" href="#trabajos" data-ir="trabajos" data-nav-vista="trabajos">Trabajos</a>
+        <a class="nav-link" href="#estudio" data-ir="estudio" data-nav-vista="estudio">Estudio</a>
+        <a class="nav-link" href="#contacto" data-ir="contacto" data-nav-vista="contacto">Contacto</a>
+      </nav>
+
+      <div class="cab-acciones">
+        <button type="button" class="btn-buscar" data-abrir-paleta aria-label="Buscar en la web">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <span>Buscar</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button type="button" class="btn-ico" data-toggle-3d aria-pressed="true" aria-label="Alternar escena 3D" title="Escena 3D">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+        </button>
+        <button type="button" class="btn-ico" id="btnTema" aria-label="Cambiar a modo claro" title="Modo claro">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M2.5 12H5M19 12h2.5M4.5 19.5l1.8-1.8M17.7 6.3l1.8-1.8"/></svg>
+        </button>
+        <button type="button" class="btn btn-primario btn-cab-cta" data-ir="contacto">Hablemos</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal SPA -->
+  <main class="main" id="contenido" tabindex="-1">
+    <section class="vista" data-vista="inicio" id="inicio" aria-label="Inicio"></section>
+    <section class="vista" data-vista="servicios" id="servicios" aria-label="Servicios"></section>
+    <section class="vista" data-vista="trabajos" id="trabajos" aria-label="Trabajos"></section>
+    <section class="vista" data-vista="estudio" id="estudio" aria-label="Estudio"></section>
+    <section class="vista" data-vista="contacto" id="contacto" aria-label="Contacto"></section>
+    <section class="vista" data-vista="legal" id="legal" aria-label="Información legal"></section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="pie">
+    <div class="contenedor">
+      <div class="pie-grid">
+        <div class="pie-marca">
+          <a class="marca" href="#inicio" data-ir="inicio">
+            <img class="marca-ico" src="./img/icono.svg" alt="" width="34" height="34">
+            <span class="marca-txt">
+              <strong>THAKE STUDIO</strong>
+              <small>Madrid · Audiovisual</small>
+            </span>
+          </a>
+          <p>Dos hermanos apasionados por contar historias con imagen. Producción audiovisual, fotografía, motion graphics y piezas para redes.</p>
+        </div>
+
+        <div class="pie-col">
+          <h3>Qué hacemos</h3>
+          <ul>
+            <li><button type="button" data-ir-servicio="produccion">Producción audiovisual</button></li>
+            <li><button type="button" data-ir-servicio="fotografia">Fotografía</button></li>
+            <li><button type="button" data-ir-servicio="motion">Motion Graphics</button></li>
+            <li><button type="button" data-ir-servicio="redes">Piezas para redes</button></li>
+          </ul>
+        </div>
+
+        <div class="pie-col">
+          <h3>Navegación</h3>
+          <ul>
+            <li><a href="#inicio" data-ir="inicio">Inicio</a></li>
+            <li><a href="#trabajos" data-ir="trabajos">Trabajos</a></li>
+            <li><a href="#estudio" data-ir="estudio">Quiénes somos</a></li>
+            <li><a href="#contacto" data-ir="contacto">Contacto</a></li>
+          </ul>
+        </div>
+
+        <div class="pie-col">
+          <h3>Directo</h3>
+          <ul>
+            <li><a href="tel:+34648439745">+34 648 439 745</a></li>
+            <li><a href="mailto:info@thakestudio.es">info@thakestudio.es</a></li>
+            <li><span>Madrid, España</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pie-base">
+        <span>© Thake Studio · Madrid</span>
+        <div class="pie-legal">
+          <button type="button" data-ir-legal="aviso-legal">Aviso legal</button>
+          <button type="button" data-ir-legal="privacidad">Privacidad</button>
+          <button type="button" data-ir-legal="cookies">Cookies</button>
+          <button type="button" data-ir-legal="accesibilidad">Accesibilidad</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dock inferior móvil -->
+  <nav class="dock-movil" id="dockMovil" aria-label="Navegación móvil">
+    <button type="button" class="dock-btn activo" data-ir="inicio" data-nav-vista="inicio">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1z"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button type="button" class="dock-btn" data-ir="servicios" data-nav-vista="servicios">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>
+      <span>Servicios</span>
+    </button>
+    <button type="button" class="dock-btn" data-ir="trabajos" data-nav-vista="trabajos">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+      <span>Trabajos</span>
+    </button>
+    <button type="button" class="dock-btn" data-ir="contacto" data-nav-vista="contacto">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <span>Contacto</span>
+    </button>
+    <button type="button" class="dock-btn" id="btnDockMas" aria-expanded="false" aria-controls="dockMenu">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span>Más</span>
+    </button>
+
+    <div class="dock-menu" id="dockMenu" hidden>
+      <div class="dock-menu-cab">
+        <strong>Thake Studio</strong>
+        <button type="button" class="btn-cerrar" id="cerrarDock" aria-label="Cerrar menú">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="dock-menu-lista">
+        <a href="#estudio" data-ir="estudio" data-nav-vista="estudio">Quiénes somos</a>
+        <button type="button" data-abrir-paleta>Buscar en la web</button>
+        <button type="button" data-toggle-3d aria-pressed="true">Activar / desactivar escena 3D</button>
+        <a href="#legal" data-ir="legal" data-nav-vista="legal">Información legal</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Modal de detalle de proyecto -->
+  <dialog class="modal" id="modalProyecto" aria-labelledby="modalProyectoTitulo">
+    <div class="modal-cab">
+      <h2 id="modalProyectoTitulo">Proyecto</h2>
+      <button type="button" class="btn-cerrar" data-cerrar-modal="modalProyecto" aria-label="Cerrar">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-cuerpo" id="modalProyectoCuerpo"></div>
+  </dialog>
+
+  <!-- Paleta de búsqueda rápida (⌘K) -->
+  <dialog class="modal" id="modalPaleta" aria-label="Búsqueda rápida">
+    <div class="paleta-caja">
+      <div class="paleta-barra">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="paletaInput" type="search" placeholder="Ir a un servicio, trabajo o sección..." autocomplete="off">
+        <button type="button" class="btn-cerrar" data-cerrar-modal="modalPaleta" aria-label="Cerrar búsqueda">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="paleta-lista" id="paletaLista"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/relato.js"></script>
+  <script type="module" src="./js/instalar.js"></script>
+</body>
+</html>

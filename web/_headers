@@ -1,0 +1,12 @@
+# Cloudflare Pages: el código y los estilos se revalidan siempre con el servidor
+# (respuesta 304 si no han cambiado), así cada mejora se ve al recargar.
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-store
