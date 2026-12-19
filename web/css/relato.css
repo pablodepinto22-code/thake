@@ -401,7 +401,8 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 [data-abrir-proyecto="spotahome"] .poster-marco { aspect-ratio: 16 / 9; }
 [data-abrir-proyecto="spotahome"] .poster-marco img { object-fit: contain; transform: none; }
 [data-abrir-proyecto="pereira-lg"] .poster-marco img { object-position: center 8%; transform: none; }
-[data-abrir-proyecto="flavia-casa-del-libro"] .poster-marco img { object-position: center 41%; }
+/* Flavia queda centrada entre la estantería y los libros de la mesa, sin el techo oscuro. */
+[data-abrir-proyecto="flavia-casa-del-libro"] .poster-marco img { object-position: center 72%; }
 
 .poster-tag {
   position: absolute;
