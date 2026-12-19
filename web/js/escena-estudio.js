@@ -1,17 +1,17 @@
 /* ==========================================================================
-   ESCENA 3D DE PROYECCIÓN · THAKE STUDIO (web/js/escena-estudio.js)
-   6 pantallas flotantes con fotogramas reales enmarcados en 35mm orbitando
-   un conjunto óptico central de precisión, haces de tungsteno, ciclorama
+   ESCENA 3D MONOCROMA · THAKE STUDIO (web/js/escena-estudio.js)
+   6 pantallas flotantes con fotogramas reales en blanco y negro (plata
+   gelatina 35mm) orbitando anillos ópticos, haz de luz plateado, ciclorama
    calibrado y polvo en suspensión. Solo usa exports de three-hud.min.js.
    ========================================================================== */
 
 const PANTALLAS_3D = [
-  { img: './img/velada-backstage.jpg', code: '01A · 2.39:1', titulo: 'LA VELADA', w: 18, h: 10.2 },
-  { img: './img/motion-escultura.jpg', code: '02A · 16:9',   titulo: 'SPOTAHOME', w: 15.5, h: 9.2 },
-  { img: './img/redes-vertical.jpg',   code: '03A · 9:16',   titulo: 'PEREIRA × LG', w: 8.6, h: 12.6 },
-  { img: './img/spot-padel.jpg',       code: '04A · 16:9',   titulo: 'PÁDEL MADRID', w: 14.8, h: 9.2 },
-  { img: './img/fotografia-editorial.jpg', code: '05A · 4:3', titulo: 'EDITORIAL', w: 12.6, h: 9.6 },
-  { img: './img/produccion-set.jpg',   code: '06A · 16:9',   titulo: 'PLATÓ 01', w: 16.5, h: 9.6 }
+  { img: './img/velada-backstage.jpg',     code: '01A · 2.39:1', titulo: 'LA VELADA',    w: 18,   h: 10.2 },
+  { img: './img/motion-escultura.jpg',     code: '02A · 16:9',   titulo: 'SPOTAHOME',    w: 15.5, h: 9.2  },
+  { img: './img/redes-vertical.jpg',       code: '03A · 9:16',   titulo: 'PEREIRA × LG', w: 8.6,  h: 12.6 },
+  { img: './img/spot-padel.jpg',           code: '04A · 16:9',   titulo: 'PÁDEL MADRID', w: 14.8, h: 9.2  },
+  { img: './img/fotografia-editorial.jpg', code: '05A · 4:3',    titulo: 'EDITORIAL',    w: 12.6, h: 9.6  },
+  { img: './img/produccion-set.jpg',       code: '06A · 16:9',   titulo: 'PLATÓ 01',     w: 16.5, h: 9.6  }
 ];
 
 export function vestirEstudio(T, escena, tiempo, movil) {
@@ -38,27 +38,27 @@ export function vestirEstudio(T, escena, tiempo, movil) {
 
   /* ---------- 1. Suelo de plató / ciclorama ---------- */
   const mapaSuelo = textura(movil ? 1024 : 1536, movil ? 1024 : 1536, (g, w, h) => {
-    g.fillStyle = '#070708';
+    g.fillStyle = '#000000';
     g.fillRect(0, 0, w, h);
     g.save();
     g.translate(w / 2, h / 2);
     g.scale(w / 140, h / 140);
 
-    g.strokeStyle = 'rgba(242, 239, 233, 0.14)';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.16)';
     g.lineWidth = 0.22;
     for (const r of [16, 30, 44, 60]) {
       g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
     }
 
-    g.strokeStyle = 'rgba(242, 239, 233, 0.08)';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.09)';
     g.lineWidth = 0.16;
     g.beginPath();
     g.moveTo(-66, 0); g.lineTo(66, 0);
     g.moveTo(0, -66); g.lineTo(0, 66);
     g.stroke();
 
-    // Marcas T de gaffer tape en bermellón
-    g.strokeStyle = 'rgba(255, 77, 36, 0.72)';
+    // Marcas T de gaffer tape en blanco puro
+    g.strokeStyle = 'rgba(255, 255, 255, 0.68)';
     g.lineWidth = 0.42;
     const tMark = (x, z, a) => {
       g.save(); g.translate(x, z); g.rotate(a);
@@ -67,7 +67,7 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     };
     tMark(0, 30, 0); tMark(21, 21, -Math.PI / 4); tMark(-21, 21, Math.PI / 4); tMark(0, -30, Math.PI);
 
-    g.strokeStyle = 'rgba(242, 239, 233, 0.18)';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
     g.lineWidth = 0.16;
     for (let i = 0; i < 72; i++) {
       const a = (i / 72) * Math.PI * 2;
@@ -89,15 +89,11 @@ export function vestirEstudio(T, escena, tiempo, movil) {
       uniform sampler2D mapa;
       uniform float dia;
       void main() {
-        vec3 tex = texture2D(mapa, vUv).rgb;
+        float t = texture2D(mapa, vUv).r;
         float dist = length(vPos.xz) / 76.0;
         float foco = exp(-dist * dist * 2.1);
-        vec3 trazo = max(vec3(0.0), tex - vec3(0.04));
-        float esRojo = smoothstep(0.08, 0.35, trazo.r - trazo.b);
-        vec3 osc = vec3(0.027, 0.027, 0.031) + trazo * (0.9 + 0.5 * foco) + vec3(0.28, 0.09, 0.03) * exp(-dist * dist * 5.0) * 0.22;
-        vec3 tintaCla = mix(vec3(0.14, 0.13, 0.12), vec3(0.83, 0.22, 0.08), esRojo);
-        float intens = clamp(length(trazo) * 2.8, 0.0, 1.0);
-        vec3 cla = mix(vec3(0.937, 0.925, 0.898), tintaCla, intens * 0.72 * (0.35 + 0.65 * foco));
+        vec3 osc = vec3(t * (0.65 + 0.55 * foco));
+        vec3 cla = mix(vec3(1.0), vec3(0.08), clamp(t * 1.4, 0.0, 1.0) * (0.35 + 0.65 * foco));
         float alfa = 1.0 - smoothstep(0.64, 1.0, dist);
         gl_FragColor = vec4(mix(osc, cla, dia), alfa);
       }`,
@@ -113,7 +109,7 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     g.clearRect(0, 0, w, h);
     g.save();
     g.translate(w / 2, h / 2);
-    g.strokeStyle = 'rgba(242, 239, 233, 0.78)';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.78)';
     g.lineWidth = 2;
     for (let i = 0; i < 64; i++) {
       const a = (i / 64) * Math.PI * 2;
@@ -123,7 +119,7 @@ export function vestirEstudio(T, escena, tiempo, movil) {
       g.lineTo(Math.cos(a) * 224, Math.sin(a) * 224);
       g.stroke();
     }
-    g.strokeStyle = 'rgba(255, 77, 36, 0.95)';
+    g.strokeStyle = '#ffffff';
     g.lineWidth = 4;
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2;
@@ -150,9 +146,9 @@ export function vestirEstudio(T, escena, tiempo, movil) {
           vec4 m = texture2D(mapa, vUv);
           float r = length(vUv - 0.5) * 2.0;
           float canto = smoothstep(0.68, 0.99, r);
-          vec3 osc = mix(vec3(0.10, 0.10, 0.12), vec3(0.95, 0.93, 0.90), m.a * 0.72) + vec3(1.0, 0.30, 0.14) * canto * 0.5;
-          vec3 cla = mix(vec3(0.12, 0.12, 0.14), vec3(0.83, 0.22, 0.08), canto * 0.75 + m.a * 0.25);
-          float a = clamp(0.32 + m.a * 0.56 + canto * 0.24, 0.0, 0.92);
+          vec3 osc = vec3(mix(0.14, 1.0, clamp(m.a * 0.78 + canto * 0.42, 0.0, 1.0)));
+          vec3 cla = vec3(mix(0.82, 0.06, clamp(m.a * 0.8 + canto * 0.45, 0.0, 1.0)));
+          float a = clamp(0.30 + m.a * 0.56 + canto * 0.24, 0.0, 0.92);
           gl_FragColor = vec4(mix(osc, cla, dia), a);
         }`,
       side: T.DoubleSide,
@@ -166,29 +162,31 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     anillos.push(mesh);
   }
 
-  // Núcleo REC central minimalista
+  // Núcleo óptico central monocromo
   const matRec = new T.ShaderMaterial({
-    uniforms: { tiempo },
+    uniforms: { tiempo, dia },
     vertexShader: verticePlano,
     fragmentShader: `
       varying vec2 vUv;
       uniform float tiempo;
+      uniform float dia;
       void main() {
         float d = length(vUv - 0.5) * 2.0;
-        float pulso = 0.78 + 0.22 * sin(tiempo * 2.4);
+        float pulso = 0.76 + 0.24 * sin(tiempo * 2.4);
         float c = 1.0 - smoothstep(0.0, 0.42, d);
-        float halo = (1.0 - smoothstep(0.12, 1.0, d)) * 0.55;
-        gl_FragColor = vec4(vec3(1.0, 0.30, 0.14), (c + halo) * pulso);
+        float halo = (1.0 - smoothstep(0.12, 1.0, d)) * 0.50;
+        vec3 col = mix(vec3(1.0), vec3(0.05), dia);
+        gl_FragColor = vec4(col, (c + halo) * pulso);
       }`,
     transparent: true,
     side: T.DoubleSide,
     depthWrite: false
   });
-  const rec = new T.Mesh(new T.CircleGeometry(2.2, 32), matRec);
+  const rec = new T.Mesh(new T.CircleGeometry(2.1, 32), matRec);
   rec.position.y = 12.6;
   escena.add(rec);
 
-  /* ---------- 3. Haces volumétricos de tungsteno ---------- */
+  /* ---------- 3. Haz volumétrico plateado ---------- */
   const matHaz = new T.ShaderMaterial({
     uniforms: { dia },
     vertexShader: verticePlano,
@@ -200,8 +198,8 @@ export function vestirEstudio(T, escena, tiempo, movil) {
         float ancho = mix(0.16, 0.96, 1.0 - vUv.y);
         float ray = 1.0 - smoothstep(0.0, ancho, x);
         float caida = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.45, 1.0, vUv.y));
-        float a = ray * ray * caida * mix(0.16, 0.04, dia);
-        gl_FragColor = vec4(vec3(1.0, 0.48, 0.24), a);
+        float a = ray * ray * caida * mix(0.12, 0.0, dia);
+        gl_FragColor = vec4(vec3(1.0, 1.0, 1.0), a);
       }`,
     transparent: true,
     side: T.DoubleSide,
@@ -214,7 +212,7 @@ export function vestirEstudio(T, escena, tiempo, movil) {
   hazA.rotation.y = 0.25;
   escena.add(hazA);
 
-  /* ---------- 4. 6 pantallas 3D con fotogramas reales ---------- */
+  /* ---------- 4. 6 pantallas 3D con fotogramas en blanco y negro ---------- */
   const crearMarcoWire = (w, h, color) => {
     const hw = w / 2, hh = h / 2;
     const pts = [
@@ -225,11 +223,11 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     ];
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
-    return new T.LineSegments(g, new T.LineBasicMaterial({ color, transparent: true, opacity: 0.45 }));
+    return new T.LineSegments(g, new T.LineBasicMaterial({ color, transparent: true, opacity: 0.42 }));
   };
 
   function pintarPlaca(g, cw, ch, info, img = null) {
-    g.fillStyle = '#0c0c0e';
+    g.fillStyle = '#000000';
     g.fillRect(0, 0, cw, ch);
 
     const padX = 20;
@@ -239,7 +237,6 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     const ih = ch - padTop - padBot;
 
     if (img) {
-      // Recorte tipo object-fit: cover
       const ir = img.width / Math.max(1, img.height);
       const tr = iw / Math.max(1, ih);
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
@@ -250,26 +247,27 @@ export function vestirEstudio(T, escena, tiempo, movil) {
         sh = img.width / tr;
         sy = (img.height - sh) / 2;
       }
+      g.filter = 'grayscale(100%) contrast(1.08)';
       g.drawImage(img, sx, sy, sw, sh, padX, padTop, iw, ih);
-      // Viñeta sutil
+      g.filter = 'none';
+
       const grad = g.createLinearGradient(0, padTop, 0, padTop + ih);
-      grad.addColorStop(0, 'rgba(7,7,8,0.12)');
-      grad.addColorStop(1, 'rgba(7,7,8,0.42)');
+      grad.addColorStop(0, 'rgba(0,0,0,0.12)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.44)');
       g.fillStyle = grad;
       g.fillRect(padX, padTop, iw, ih);
     } else {
-      g.fillStyle = '#141416';
+      g.fillStyle = '#111111';
       g.fillRect(padX, padTop, iw, ih);
     }
 
-    // Marcas de encuadre finas
-    g.strokeStyle = 'rgba(242, 239, 233, 0.25)';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.28)';
     g.lineWidth = 2;
     g.strokeRect(padX, padTop, iw, ih);
 
-    // Esquineras bermellón
-    g.strokeStyle = '#ff4d24';
-    g.lineWidth = 3.5;
+    // Esquineras blancas
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 3;
     const t = 18;
     g.beginPath();
     g.moveTo(padX, padTop + t); g.lineTo(padX, padTop); g.lineTo(padX + t, padTop);
@@ -279,14 +277,14 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     g.stroke();
 
     // Tira inferior tipo hoja de contacto 35mm
-    g.fillStyle = '#f2efe9';
-    g.font = '700 20px "JetBrains Mono", monospace';
+    g.fillStyle = '#ffffff';
+    g.font = '500 20px "Geist Mono", monospace';
     g.textBaseline = 'middle';
     g.textAlign = 'left';
     g.fillText(info.titulo, padX, ch - padBot / 2);
 
-    g.fillStyle = '#ff7a45';
-    g.font = '600 16px "JetBrains Mono", monospace';
+    g.fillStyle = '#a3a3a3';
+    g.font = '400 16px "Geist Mono", monospace';
     g.textAlign = 'right';
     g.fillText(info.code, cw - padX, ch - padBot / 2);
   }
@@ -306,7 +304,6 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     const tex = new T.CanvasTexture(canvas);
     tex.anisotropy = 4;
 
-    // Cargar fotograma real sin bloquear el primer render
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
@@ -324,11 +321,11 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     mesh.position.set(Math.cos(ang) * rad, baseY, Math.sin(ang) * rad);
     mesh.lookAt(0, baseY * 0.85, 0);
 
-    const wire = crearMarcoWire(info.w + 0.9, info.h + 0.9, 0xff4d24);
+    const wire = crearMarcoWire(info.w + 0.9, info.h + 0.9, 0xffffff);
     wire.position.z = 0.22;
     mesh.add(wire);
 
-    mesh.userData = { ang, rad, baseY, fase: i * 1.1, mat };
+    mesh.userData = { ang, rad, baseY, fase: i * 1.1, mat, wireMat: wire.material };
     escena.add(mesh);
     pantallas.push(mesh);
   });
@@ -365,8 +362,8 @@ export function vestirEstudio(T, escena, tiempo, movil) {
       void main() {
         float d = length(gl_PointCoord - 0.5) * 2.0;
         if (d > 1.0) discard;
-        float a = (1.0 - d * d) * vB * mix(0.50, 0.22, dia);
-        gl_FragColor = vec4(mix(vec3(1.0, 0.52, 0.30), vec3(0.75, 0.22, 0.08), dia), a);
+        float a = (1.0 - d * d) * vB * mix(0.46, 0.20, dia);
+        gl_FragColor = vec4(vec3(mix(1.0, 0.1, dia)), a);
       }`,
     transparent: true,
     depthWrite: false,
@@ -380,8 +377,10 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     matSuelo.uniforms.dia.value = dia.value;
     matHaz.uniforms.dia.value = dia.value;
     matPolvo.uniforms.dia.value = dia.value;
+    matRec.uniforms.dia.value = dia.value;
     for (const p of pantallas) {
-      p.userData.mat.opacity = esClaro ? 0.68 : 0.92;
+      p.userData.mat.opacity = esClaro ? 0.72 : 0.92;
+      p.userData.wireMat.color.setHex(esClaro ? 0x111111 : 0xffffff);
     }
   }
 

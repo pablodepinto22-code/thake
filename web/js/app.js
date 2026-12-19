@@ -177,7 +177,7 @@ function pintarReel() {
           <h3>${esc(actual.titulo)}</h3>
         </div>
         <div class="hero-acciones">
-          <button type="button" class="btn btn-borde btn-sm" style="color:#f2efe9;border-color:rgba(242,239,233,0.4)" data-reel-ficha="${esc(actual.id)}">Ver ficha →</button>
+          <button type="button" class="btn btn-borde btn-sm" style="color:#ffffff;border-color:rgba(255,255,255,0.42)" data-reel-ficha="${esc(actual.id)}">Ver ficha →</button>
         </div>
       </div>
     </div>
@@ -190,7 +190,7 @@ function pintarReel() {
           </button>
         `).join('')}
       </div>
-      <button type="button" class="btn btn-borde btn-sm" style="color:#f2efe9;border-color:rgba(242,239,233,0.35)" id="btnReelPlay">
+      <button type="button" class="btn btn-borde btn-sm" style="color:#ffffff;border-color:rgba(255,255,255,0.38)" id="btnReelPlay">
         ${reelPlaying ? 'Pausar' : 'Reanudar'}
       </button>
     </div>
@@ -317,7 +317,7 @@ function actualizarBotonTema() {
     b.title = claro ? 'Modo oscuro' : 'Modo claro';
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = claro ? '#efece5' : '#070708';
+  if (meta) meta.content = claro ? '#ffffff' : '#000000';
 }
 
 function alternarTema() {

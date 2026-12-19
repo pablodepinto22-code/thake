@@ -73,7 +73,7 @@ html[data-theme="light"] .escena-velo {
   position: fixed;
   right: 22px;
   bottom: 20px;
-  z-index: 3;
+  z-index: 1;
   pointer-events: none;
   display: none;
   align-items: center;
@@ -99,7 +99,8 @@ html[data-theme="light"] .escena-velo {
   width: 100vw;
   height: 100vh;
   background: url("../img/velada-backstage.jpg") center / cover no-repeat;
-  opacity: 0.20;
+  filter: grayscale(1) contrast(1.1);
+  opacity: 0.22;
 }
 
 html[data-theme="light"] .escena-imagen { opacity: 0.12; }

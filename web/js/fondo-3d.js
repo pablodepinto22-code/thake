@@ -209,7 +209,7 @@ function montar(THREE, lienzo) {
     if (tema === raiz.dataset.theme) return;
     tema = raiz.dataset.theme;
     estudio.iluminar(tema === 'light');
-    const bg = getComputedStyle(raiz).getPropertyValue('--bg').trim() || '#070708';
+    const bg = getComputedStyle(raiz).getPropertyValue('--bg').trim() || '#000000';
     renderer.setClearColor(bg, 1);
     sucio = true;
   }
