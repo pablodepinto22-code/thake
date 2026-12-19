@@ -16,7 +16,7 @@ export function renderLegal(raiz, ctx) {
       <div class="pagina-cab">
         <div class="titulo-seccion">
           <span class="etiqueta">Información legal</span>
-          <h1>Transparencia y <span class="serif-it">accesibilidad</span></h1>
+          <h1>Transparencia y <span class="enfasis">accesibilidad</span></h1>
           <p>Condiciones de uso, privacidad, almacenamiento técnico y compromiso de accesibilidad de Thake Studio.</p>
         </div>
       </div>

@@ -67,7 +67,7 @@ export function renderInicio(raiz, ctx) {
             </div>
 
             <div class="hero-fase-2" id="heroFase2" inert>
-              <h2>Historias que <span class="serif-it">se sienten</span> en pantalla</h2>
+              <h2>Historias que <span class="enfasis">se sienten</span> en pantalla</h2>
               <p>${esc(ESTUDIO.bajada)}</p>
               <button type="button" class="btn btn-primario" data-ir="estudio">
                 Conoce el estudio ${ico('diagonal')}
@@ -109,7 +109,7 @@ export function renderInicio(raiz, ctx) {
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">01 · Selección de trabajos</span>
-              <h2 id="titSeleccion">Proyectos <span class="serif-it">destacados</span></h2>
+              <h2 id="titSeleccion">Proyectos <span class="enfasis">destacados</span></h2>
             </div>
             <button type="button" class="btn-texto" data-ir="trabajos">Ver todos (${TRABAJOS.length}) →</button>
           </div>
@@ -140,7 +140,7 @@ export function renderInicio(raiz, ctx) {
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">02 · Filmografía</span>
-              <h2 id="titIndice">Índice de <span class="serif-it">piezas</span></h2>
+              <h2 id="titIndice">Índice de <span class="enfasis">piezas</span></h2>
             </div>
             <button type="button" class="btn-texto" data-ir="trabajos">Ver cinta de 35 mm →</button>
           </div>
@@ -168,7 +168,7 @@ export function renderInicio(raiz, ctx) {
 
         <section class="bloque-sep" aria-labelledby="titThake">
           <div class="bloque-cab">
-            <h2 id="titThake">Somos <span class="serif-it">Thake Studio</span></h2>
+            <h2 id="titThake">Somos <span class="enfasis">Thake Studio</span></h2>
             <button type="button" class="btn-texto" data-ir="estudio">Conócenos ${ico('diagonal')}</button>
           </div>
           <div class="presentacion-estudio">
@@ -181,7 +181,7 @@ export function renderInicio(raiz, ctx) {
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">03 · Qué hacemos</span>
-              <h2 id="titCaps">Cuatro <span class="serif-it">disciplinas</span></h2>
+              <h2 id="titCaps">Cuatro <span class="enfasis">disciplinas</span></h2>
             </div>
             <button type="button" class="btn-texto" data-ir="servicios">Ver servicios →</button>
           </div>
@@ -202,7 +202,7 @@ export function renderInicio(raiz, ctx) {
 
         <section class="cierre-rodaje" aria-label="Contacto directo">
           <span class="etiqueta">04 · Madrid · 40.4168° N</span>
-          <h2 class="cierre-titulo">Hablemos de tu <span class="serif-it">próximo</span> rodaje</h2>
+          <h2 class="cierre-titulo">Hablemos de tu <span class="enfasis">próximo</span> rodaje</h2>
           <div class="cierre-fila">
             <div class="cierre-enlaces">
               <a class="cierre-link" href="mailto:${esc(ESTUDIO.email)}">${esc(ESTUDIO.email)}</a>

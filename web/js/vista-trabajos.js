@@ -17,7 +17,7 @@ export function renderTrabajos(raiz, ctx) {
       <div class="pagina-cab">
         <div class="titulo-seccion">
           <span class="etiqueta">02 · Proyectos · ${TRABAJOS.length} piezas</span>
-          <h1>Cinta de <span class="serif-it">proyectos</span></h1>
+          <h1>Cinta de <span class="enfasis">proyectos</span></h1>
           <p>Campañas, fotografía, motion graphics y eventos. Explora las piezas en cinta, cuadrícula o índice.</p>
         </div>
       </div>

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { BIOGRAFIA, FOTOS, LEGAL_SECCIONES, PRESENTACION, SERVICIOS, SHOWREEL, TRABAJOS } from '../web/js/datos.js';
 import { DOCUMENTOS } from '../web/js/documentos.js';
+import { pintarMenuMovil } from '../web/js/menu-movil.js';
 import { piezasServicio, tiraFotos } from '../web/js/medios.js';
 
 test('el reel y cada proyecto de vídeo tienen identificadores distintos y una portada local', () => {
@@ -47,4 +48,19 @@ test('los cuatro documentos tienen contenido estructurado y la tabla de accesibi
     assert.ok(doc.every(([tipo]) => ['h2', 'h3', 'h4', 'p', 'enlace', 'tabla'].includes(tipo)));
   }
   assert.ok(DOCUMENTOS['politica-de-accesibilidad'].some(([tipo]) => tipo === 'tabla'));
+});
+
+test('el índice móvil cubre las seis vistas con fotos locales y las acciones del estudio', () => {
+  const menu = pintarMenuMovil(true);
+  const destinos = [...menu.matchAll(/data-nav-vista="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(destinos, ['inicio', 'trabajos', 'servicios', 'estudio', 'contacto', 'legal']);
+  const fotos = [...menu.matchAll(/<img src="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(fotos).size, 6);
+  for (const ruta of fotos) {
+    assert.ok(statSync(new URL('../web/' + ruta, import.meta.url)).size > 0);
+  }
+  assert.match(menu, /data-abrir-reel/);
+  assert.match(menu, /data-abrir-paleta/);
+  assert.match(menu, /data-toggle-3d/);
+  assert.match(pintarMenuMovil(false), /loading="lazy"/);
 });

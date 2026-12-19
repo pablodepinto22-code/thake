@@ -1,27 +1,20 @@
 /* Tipografías latinas locales. Los tres archivos de uso inicial se precargan. */
 @font-face {
-  font-family: "Inter Tight";
-  src: url("../fonts/inter-tight.woff2") format("woff2");
+  font-family: "Big Shoulders Display";
+  src: url("../fonts/big-shoulders-display.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Manrope;
-  src: url("../fonts/manrope.woff2") format("woff2");
-  font-weight: 200 800;
+  font-family: "Space Grotesk";
+  src: url("../fonts/space-grotesk.woff2") format("woff2");
+  font-weight: 300 700;
   font-display: swap;
 }
 @font-face {
-  font-family: "IBM Plex Mono";
-  src: url("../fonts/ibm-plex-mono.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../fonts/instrument-serif.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
   font-display: swap;
 }
 
@@ -41,12 +34,10 @@
   --borde-fuerte: rgb(255 255 255 / 36%);
   --sombra: 0 30px 70px rgb(0 0 0 / 60%);
   --sombra-sm: 0 14px 36px rgb(0 0 0 / 30%);
-  --f-display: "Inter Tight", Arial, sans-serif;
-  --f-serif: "Instrument Serif", Georgia, serif;
-  --f-body: Manrope, system-ui, sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --f-cartel: "Big Shoulders Display", Impact, sans-serif;
+  --f-body: "Space Grotesk", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
   --h-cab: clamp(80px, 11svh, 110px);
-  --h-dock: 62px;
   --ancho-max: 1680px;
   --pad-x: clamp(21px, 5vw, 88px);
   --r-sm: 6px;
@@ -133,22 +124,20 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 
 h1, h2, h3, h4 {
-  font-family: var(--f-display);
+  font-family: var(--f-body);
   margin: 0;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  font-weight: 625;
+  line-height: 1.08;
+  letter-spacing: -.04em;
+  font-weight: 650;
 }
-
-.serif-it {
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  padding-inline: 0.025em;
-  font-size: 1.08em;
+h1, .bloque-cab h2, .cierre-titulo, .hero-fase-2 h2 {
+  font-family: var(--f-cartel);
+  font-weight: 850;
+  line-height: .96;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
 }
+.enfasis { font-weight: 510; }
 
 p { margin: 0; }
 
@@ -251,10 +240,11 @@ html.desplazado .cabecera {
 .marca-simbolo { width: 35px; transition: transform .8s cubic-bezier(.22,1,.36,1); }
 .marca:hover .marca-simbolo { transform: rotate(120deg); }
 .marca strong {
-  font-family: var(--f-display);
-  font-weight: 815;
-  font-size: 26px;
-  letter-spacing: -.035em;
+  font-family: var(--f-cartel);
+  font-weight: 900;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: -.012em;
 }
 .marca-sup { margin-left: .13em; font-weight: 560; font-size: .41em; vertical-align: top; line-height: 2.4; }
 .nav-principal {
@@ -419,9 +409,9 @@ html[data-vista="legal"] .vista[data-vista="legal"] {
   background: var(--acento);
 }
 .titulo-seccion h1 {
-  font-size: clamp(2.6rem, 6.4vw, 6.75rem);
+  font-size: clamp(3rem, 7.3vw, 8.6rem);
   line-height: .96;
-  letter-spacing: -.047em;
+  letter-spacing: -.02em;
   text-wrap: balance;
   overflow-wrap: break-word;
   margin-left: -.035em;
@@ -451,8 +441,7 @@ html[data-vista="legal"] .vista[data-vista="legal"] {
 }
 
 .bloque-cab h2 {
-  font-size: clamp(2.25rem, 4.7vw, 4.9rem);
-  letter-spacing: -.05em;
+  font-size: clamp(2.55rem, 5.3vw, 5.8rem);
   margin-top: 8px;
 }
 
@@ -760,22 +749,17 @@ html[data-theme="light"] .pie-logo img { filter: invert(1); }
   .nav-principal { display: none; }
   :root { --h-cab: 72px; }
   .pie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body { padding-bottom: calc(var(--h-dock) + env(safe-area-inset-bottom)); }
-  .toast { bottom: calc(var(--h-dock) + 14px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: env(safe-area-inset-bottom); }
 }
 
 @media (max-width: 560px) {
   .cab-inner { gap: 8px; }
   .marca { gap: 5px; }
-  .marca strong { font-size: 20px; }
-  .marca-simbolo { width: 27px; }
+  .marca strong { font-size: 26px; }
+  .marca-simbolo { width: 29px; }
   .btn-ctrl { width: 36px; }
-  .cab-acciones { gap: 0; }
-  .cab-acciones .cab-contacto { min-height: 36px; margin-left: 6px; padding: 8px 13px; font-size: 12px; gap: 8px; }
   .cab-contacto .ic { width: 14px; }
   .btn { padding-inline: 17px; min-height: 46px; font-size: 14px; }
   .pie-grid { grid-template-columns: minmax(0, 1fr); }
-  .titulo-seccion h1 { font-size: clamp(2.3rem, 11vw, 3.6rem); }
+  .titulo-seccion h1 { font-size: clamp(2.65rem, 12.8vw, 4.5rem); }
 }
-
-@media (max-width: 365px) { .btn-buscar-top { display: none; } }

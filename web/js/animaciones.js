@@ -142,11 +142,4 @@ export function desplazarA(el, { block = 'start' } = {}) {
   el.scrollIntoView({ behavior: reducido() ? 'auto' : 'smooth', block });
 }
 
-export function abrirPanel(panel) {
-  if (!panel || !gsap || reducido()) return;
-  gsap.fromTo(panel, { y: 20, opacity: 0.5 }, {
-    y: 0, opacity: 1, duration: 0.24, overwrite: true, clearProps: 'transform,opacity'
-  });
-}
-
 export const activo = () => Boolean(gsap);

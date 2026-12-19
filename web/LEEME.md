@@ -11,12 +11,16 @@ SPA estática sin build preparada para desplegar directamente en Cloudflare Page
 5. **Contacto (`#contacto`)**: configurador orientativo de proyecto (plazo y entregables) integrado con el formulario de contacto, teléfono, email y enlace directo a WhatsApp.
 6. **Legal (`#legal`)**: Aviso legal, Política de privacidad, Política de cookies y Política de accesibilidad.
 
+## Navegación móvil
+
+Hasta 1024 px, el botón **Menú** de la cabecera abre un índice a pantalla completa con cinco secciones, el showreel, el buscador y accesos al modo 3D y al contenido legal. Al girar el móvil, el contenido se distribuye en dos columnas. El diálogo nativo se cierra con **Cerrar**, con Escape o al elegir un destino. Se genera en `js/menu-movil.js` y usa versiones ligeras de las fotos de Thake en `img/menu/`.
+
 ## Cámara, movimiento y tipografías
 
 - En Inicio, arrastra la cámara en horizontal o usa las flechas del teclado con el control de giro seleccionado. Pulsa el icono de giro para volver al encuadre inicial. El desplazamiento vertical alinea el objetivo y abre el diafragma.
 - El botón 3D alterna entre WebGL y la imagen del modelo en `img/camara-3d.webp`. El modo estático se activa también con movimiento reducido, ahorro de datos, falta de WebGL 2 o rendimiento insuficiente.
 - `js/escena-estudio.js` construye la geometría, los materiales y las luces. En `js/fondo-3d.js`, `ESTACIONES_CAMARA` define las posiciones de cada vista y `calcularTrayectoriaCamara` interpola los viajes. El encuadre inicial sigue las medidas de `.encuadre-camara` en `css/escena-3d.css`.
-- Las fuentes WOFF2 y sus licencias están en `fonts/`. En `css/base.css` se asignan Inter Tight a los títulos, Manrope al cuerpo, Instrument Serif a las cursivas e IBM Plex Mono a los indicadores.
+- Las fuentes WOFF2 y sus licencias están en `fonts/`. En `css/base.css` se asignan Big Shoulders Display a los titulares, Space Grotesk al texto y los controles, y JetBrains Mono a la numeración y los indicadores de cámara.
 
 ## Contenido de thakestudio.es
 

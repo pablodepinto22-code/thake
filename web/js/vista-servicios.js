@@ -16,7 +16,7 @@ export function renderServicios(raiz, ctx) {
       <div class="pagina-cab">
         <div class="titulo-seccion">
           <span class="etiqueta">03 · Disciplinas · Madrid</span>
-          <h1>De la idea al <span class="serif-it">máster</span> final</h1>
+          <h1>De la idea al <span class="enfasis">máster</span> final</h1>
           <p>Producción, fotografía, animación 2D/3D y contenido vertical integrados bajo la misma dirección creativa.</p>
         </div>
       </div>
@@ -98,7 +98,7 @@ export function renderServicios(raiz, ctx) {
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">Preguntas frecuentes</span>
-              <h2 id="titFaqs">Dudas <span class="serif-it">habituales</span></h2>
+              <h2 id="titFaqs">Dudas <span class="enfasis">habituales</span></h2>
             </div>
           </div>
           <div class="faq-lista">

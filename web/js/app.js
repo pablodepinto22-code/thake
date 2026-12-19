@@ -5,6 +5,7 @@
    - Vista previa flotante en el índice de filmografía + enfoque 3D (thake:foco).
    - Tema oscuro/claro, conmutador 3D, buscador ⌘K y Call Sheet.
    ========================================================================== */
+import { iniciarMenuMovil, cerrarMenuMovil } from './menu-movil.js';
 import { abrirReel, enlazarMedios, portadaVideo, tiraFotos } from './medios.js';
 import * as datos from './datos.js';
 import { ico, icoTxt } from './iconos.js';
@@ -302,7 +303,7 @@ function ocultarPreview() {
 }
 
 function navegar(destino, { empujarHash = true, extra = null } = {}) {
-  cerrarMenuDock();
+  cerrarMenuMovil();
   ocultarPreview();
   const vistaAnterior = ui.vista;
   let vista = destino;
@@ -364,9 +365,8 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
 /* ==================== TEMA Y 3D ==================== */
 
 function actualizarBotonTema() {
-  const b = $('#btnTema');
   const claro = document.documentElement.dataset.theme === 'light';
-  if (b) {
+  for (const b of $$('[data-tema]')) {
     b.innerHTML = ico(claro ? 'luna' : 'sol');
     b.setAttribute('aria-label', claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
     b.title = claro ? 'Modo oscuro' : 'Modo claro';
@@ -389,25 +389,6 @@ function actualizarBoton3D() {
     b.setAttribute('aria-pressed', String(encendido));
     b.title = encendido ? 'Desactivar escena 3D' : 'Activar escena 3D';
   }
-}
-
-/* ==================== DOCK MÓVIL ==================== */
-
-function abrirMenuDock() {
-  const menu = $('#dockMenu');
-  const btn = $('#btnDockMas');
-  if (!menu || !btn) return;
-  menu.hidden = false;
-  btn.setAttribute('aria-expanded', 'true');
-  animaciones.abrirPanel(menu);
-}
-
-function cerrarMenuDock() {
-  const menu = $('#dockMenu');
-  const btn = $('#btnDockMas');
-  if (!menu || !btn) return;
-  menu.hidden = true;
-  btn.setAttribute('aria-expanded', 'false');
 }
 
 /* ==================== MODAL DE PROYECTO ==================== */
@@ -500,7 +481,7 @@ function abrirPaleta() {
   const dlg = $('#modalPaleta');
   const inp = $('#paletaInput');
   if (!dlg || !inp) return;
-  cerrarMenuDock();
+  cerrarMenuMovil();
   inp.value = '';
   pintarPaleta('');
   if (typeof dlg.showModal === 'function') dlg.showModal();
@@ -533,7 +514,7 @@ function enlazarEventos() {
       return;
     }
 
-    if (t.closest('[data-abrir-reel]')) { cerrarMenuDock(); abrirReel(); return; }
+    if (t.closest('[data-abrir-reel]')) { cerrarMenuMovil(); abrirReel(); return; }
 
     const btnReelFicha = t.closest('[data-reel-ficha]');
     if (btnReelFicha) {
@@ -713,13 +694,12 @@ function enlazarEventos() {
       return;
     }
 
-    if (t.closest('#btnTema')) { alternarTema(); return; }
+    if (t.closest('[data-tema]')) { alternarTema(); return; }
 
     if (t.closest('[data-toggle-3d]')) {
-      const activo = await alternarFondo3D();
+      await alternarFondo3D();
       actualizarBoton3D();
       if ($('#giroCamara')) $('#giroCamara').value = 0;
-      if (!t.closest('.btn-3d')) mostrarToast(activo ? 'Escena 3D activada.' : 'Vista estática.');
       return;
     }
 
@@ -732,15 +712,6 @@ function enlazarEventos() {
       item?.acc?.();
       return;
     }
-
-    if (t.closest('#btnDockMas')) {
-      const menu = $('#dockMenu');
-      if (menu?.hidden) abrirMenuDock();
-      else cerrarMenuDock();
-      return;
-    }
-
-    if (t.closest('#cerrarDock')) { cerrarMenuDock(); return; }
 
     if (t.tagName === 'DIALOG') {
       t.close();
@@ -849,7 +820,6 @@ function enlazarEventos() {
         e.preventDefault();
         $('#modalPaleta').close();
       }
-      cerrarMenuDock();
     }
   });
 
@@ -861,6 +831,7 @@ function enlazarEventos() {
 
 function iniciar() {
   aplicarHashInicial();
+  iniciarMenuMovil();
   document.documentElement.dataset.vista = ui.vista;
   actualizarBotonTema();
   actualizarNavActiva();

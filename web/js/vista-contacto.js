@@ -37,7 +37,7 @@ export function renderContacto(raiz, ctx) {
       <div class="pagina-cab">
         <div class="titulo-seccion">
           <span class="etiqueta">05 · Contacto · Madrid</span>
-          <h1>Hablemos de tu <span class="serif-it">próximo</span> proyecto</h1>
+          <h1>Hablemos de tu <span class="enfasis">próximo</span> proyecto</h1>
           <p>Elige qué necesitas y consulta los plazos. Puedes enviarnos tu propuesta por correo o WhatsApp.</p>
         </div>
       </div>

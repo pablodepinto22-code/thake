@@ -17,9 +17,9 @@
   <meta property="og:image" content="./img/thake/1126764368.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preload" href="./fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./fonts/ibm-plex-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/relato.css">
@@ -29,10 +29,11 @@
 
   <!-- Módulos de inicio en paralelo (lista de scripts/grafo-modulos.mjs; un test la vigila) -->
   <link rel="modulepreload" href="./js/app.js">
-  <link rel="modulepreload" href="./js/medios.js">
+  <link rel="modulepreload" href="./js/menu-movil.js">
   <link rel="modulepreload" href="./js/datos.js">
-  <link rel="modulepreload" href="./js/sec-comun.js">
   <link rel="modulepreload" href="./js/iconos.js">
+  <link rel="modulepreload" href="./js/sec-comun.js">
+  <link rel="modulepreload" href="./js/medios.js">
   <link rel="modulepreload" href="./js/motor-estudio.js">
   <link rel="modulepreload" href="./js/animaciones.js">
   <link rel="modulepreload" href="./js/fondo-3d.js">
@@ -89,10 +90,12 @@
     <div class="cab-inner">
       <a class="marca" href="#inicio" data-ir="inicio" aria-label="Thake Studio · Inicio">
         <svg viewBox="0 0 40 40" class="marca-simbolo" fill="currentColor" aria-hidden="true">
-          <path id="pala" d="M4 9.8A19 19 0 0 1 18 1.1L9 16.7Z"/>
-          <use href="#pala" transform="rotate(60 20 20)"/><use href="#pala" transform="rotate(120 20 20)"/>
-          <use href="#pala" transform="rotate(180 20 20)"/><use href="#pala" transform="rotate(240 20 20)"/>
-          <use href="#pala" transform="rotate(300 20 20)"/>
+          <g id="irisMarca">
+            <path id="pala" d="M4 9.8A19 19 0 0 1 18 1.1L9 16.7Z"/>
+            <use href="#pala" transform="rotate(60 20 20)"/><use href="#pala" transform="rotate(120 20 20)"/>
+            <use href="#pala" transform="rotate(180 20 20)"/><use href="#pala" transform="rotate(240 20 20)"/>
+            <use href="#pala" transform="rotate(300 20 20)"/>
+          </g>
         </svg>
         <strong>THAKE<span class="marca-sup">®</span></strong>
       </a>
@@ -108,13 +111,17 @@
         <button type="button" class="btn-ctrl btn-buscar-top" data-abrir-paleta aria-label="Buscar en la web">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
         </button>
-        <button type="button" class="btn-ctrl btn-ctrl-ico" id="btnTema" aria-label="Cambiar a modo claro" title="Modo claro">
+        <button type="button" class="btn-ctrl btn-ctrl-ico" id="btnTema" data-tema aria-label="Cambiar a modo claro" title="Modo claro">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M2.5 12H5M19 12h2.5M4.5 19.5l1.8-1.8M17.7 6.3l1.8-1.8"/></svg>
         </button>
         <a class="cab-contacto btn btn-borde" href="#contacto" data-ir="contacto" data-nav-vista="contacto">
           Hablemos
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
         </a>
+        <button type="button" class="menu-boton" id="abrirMenu" aria-haspopup="dialog"
+          aria-controls="menuMovil" aria-expanded="false">
+          Menú <span class="menu-trazos" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -188,45 +195,7 @@
     </div>
   </footer>
 
-  <!-- Dock inferior móvil -->
-  <nav class="dock-movil" id="dockMovil" aria-label="Navegación móvil">
-    <button type="button" class="dock-btn activo" data-ir="inicio" data-nav-vista="inicio">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1z"/></svg>
-      <span>Inicio</span>
-    </button>
-    <button type="button" class="dock-btn" data-ir="trabajos" data-nav-vista="trabajos">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
-      <span>Proyectos</span>
-    </button>
-    <button type="button" class="dock-btn" data-ir="servicios" data-nav-vista="servicios">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>
-      <span>Servicios</span>
-    </button>
-    <button type="button" class="dock-btn" data-ir="contacto" data-nav-vista="contacto">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-      <span>Contacto</span>
-    </button>
-    <button type="button" class="dock-btn" id="btnDockMas" aria-expanded="false" aria-controls="dockMenu">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <span>Más</span>
-    </button>
-
-    <div class="dock-menu" id="dockMenu" hidden>
-      <div class="dock-menu-cab">
-        <strong>THAKE®</strong>
-        <button type="button" class="btn-cerrar" id="cerrarDock" aria-label="Cerrar menú">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-      <div class="dock-menu-lista">
-        <button type="button" data-abrir-reel>Reproducir Showreel</button>
-        <a href="#estudio" data-ir="estudio" data-nav-vista="estudio">Quiénes somos</a>
-        <button type="button" data-abrir-paleta>Buscar en la web</button>
-        <button type="button" data-toggle-3d aria-pressed="true">Activar / desactivar escena 3D</button>
-        <a href="#legal" data-ir="legal" data-nav-vista="legal">Información legal</a>
-      </div>
-    </div>
-  </nav>
+  <dialog id="menuMovil" class="menu-movil" aria-label="Menú de navegación"></dialog>
 
   <!-- Showreel modal -->
   <dialog class="modal modal-reel" id="modalReel" aria-label="Showreel de Thake Studio">

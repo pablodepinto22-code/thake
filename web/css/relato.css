@@ -28,7 +28,7 @@ html.con-intro .intro {
 }
 
 .intro-marca {
-  font-family: var(--f-display);
+  font-family: var(--f-cartel);
   font-size: clamp(1.8rem, 5vw, 3.2rem);
   font-weight: 795;
   letter-spacing: -.035em;
@@ -116,11 +116,11 @@ html.con-intro .intro {
 }
 .hero-titulo {
   margin: clamp(24px,3.8svh,48px) 0 clamp(20px,3.4svh,42px) -.036em;
-  font-size: min(10.05vw,17svh,172px);
-  letter-spacing: -.026em;
-  line-height: .825;
+  font-size: min(13vw,18.5svh,212px);
+  letter-spacing: -.025em;
+  line-height: .895;
   text-transform: uppercase;
-  font-weight: 760;
+  font-weight: 900;
 }
 .hero-titulo span {
   display: block;
@@ -137,8 +137,8 @@ html.con-intro .intro {
 .hero-titulo i {
   display: inline-block;
   margin-left: .065em;
-  width: .155em;
-  height: .155em;
+  width: .135em;
+  height: .135em;
   background: var(--acento);
   border-radius: 50%;
 }
@@ -176,7 +176,7 @@ html.con-intro .intro {
 .hero-fase-2 h2 {
   font-size: clamp(3rem,7.4vw,8.2rem);
   max-width: 16ch;
-  letter-spacing: -.055em;
+  letter-spacing: -.02em;
   line-height: .96;
 }
 .hero-fase-2 p { max-width: 56ch; }
@@ -258,18 +258,18 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 #inicio .cierre-rodaje { padding-bottom: clamp(54px,8vw,116px); }
 
 @media (max-width: 1024px) {
-  .hero-sticky { height: calc(100svh - var(--h-cab) - var(--h-dock) - env(safe-area-inset-bottom)); }
+  .hero-sticky-inner { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
   .hero-pie { font-size: 10px; }
   .hero-slate { font-size: 10px; gap: 8px; }
-  .hero-titulo { font-size: min(10.05vw,16svh); }
+  .hero-titulo { font-size: min(13vw,18svh); }
   .hero-fase-1 .btn { min-height: 46px; padding-inline: 18px; font-size: 14px; }
   .hero-acciones { gap: 8px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px) {
-  .hero-sticky-inner { padding-bottom: max(8px,1.6svh); }
+  .hero-sticky-inner { padding-bottom: max(2.7svh, env(safe-area-inset-bottom)); }
   .hero-fase-1 { align-self: end; padding-bottom: 3svh; }
   .hero-slate { font-size: clamp(9px,2.4vw,12px); letter-spacing: .09em; }
-  .hero-titulo { font-size: min(21vw,10svh); margin-block: 2.1svh 1.9svh; }
+  .hero-titulo { font-size: min(31vw,12svh); margin-block: 1.8svh; }
   .hero-fase-1 .hero-acciones { margin-top: 2.4svh; }
   .hero-fase-1 .btn { padding-inline: clamp(11px,4vw,18px); gap: 8px; }
   .hero-descripcion { font-size: clamp(14px,1.9svh,18px); }
@@ -287,15 +287,17 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   .hero-fase-1 .btn { font-size: 13px; padding-inline: 13px; gap: 7px; min-height: 43px; }
   .hero-scroll-guia span + span { display: none; }
 }
-@media (max-height: 730px) and (orientation: portrait) {
+@media (max-height: 549px) and (orientation: portrait) {
   .hero-descripcion { display: none; }
+}
+@media (max-height: 730px) and (orientation: portrait) {
   .hero-fase-1 { padding-bottom: 1svh; }
   .hero-fase-1 .hero-acciones { margin-top: 2svh; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   :root { --h-cab: 54px; }
-  .hero-sticky-inner { padding-bottom: 4px; }
-  .hero-titulo { margin-block: 12px; font-size: 15svh; }
+  .hero-sticky-inner { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .hero-titulo { margin-block: 12px; font-size: min(19svh,13vw); }
   .hero-descripcion, .hero-fase-2 p, .hero-slate { display: none; }
   .hero-fase-1 .hero-acciones { margin-top: 10px; }
   .hero-fase-1 .btn { font-size: 12px; min-height: 36px; padding: 7px 12px; gap: 6px; }
@@ -507,7 +509,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 }
 
 .indice-tit {
-  font-family: var(--f-display);
+  font-family: var(--f-body);
   font-size: clamp(1.1rem, 2.1vw, 1.65rem);
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -576,13 +578,6 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 
 @media (max-width: 1024px) {
   .indice-preview { display: none !important; }
-  .hero-cine {
-    min-height: calc(100svh - var(--h-cab) - var(--h-dock));
-    padding-bottom: 24px;
-  }
-  .hero-aire {
-    min-height: 44px;
-  }
 }
 
 /* ==================== CAPÍTULOS DE DISCIPLINAS ==================== */
@@ -619,10 +614,11 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 }
 
 .cap-titulo {
-  font-family: var(--f-display);
-  font-size: clamp(1.7rem, 3.6vw, 3.1rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
+  font-family: var(--f-cartel);
+  font-size: clamp(2rem, 4.4vw, 4.6rem);
+  font-weight: 780;
+  letter-spacing: -.012em;
+  text-transform: uppercase;
   line-height: 1;
   transition: transform var(--t-medio), opacity var(--t-rapido);
 }
@@ -668,18 +664,9 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 }
 
 .cierre-titulo {
-  font-size: clamp(2.6rem, 7.2vw, 6.6rem);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  text-transform: none;
-  font-weight: 500;
-  max-width: 16ch;
+  font-size: clamp(3rem, 8vw, 8rem);
+  max-width: 18ch;
   text-wrap: balance;
-}
-
-.cierre-titulo .serif-it {
-  color: var(--texto);
-  font-size: 1.12em;
 }
 
 .cierre-fila {

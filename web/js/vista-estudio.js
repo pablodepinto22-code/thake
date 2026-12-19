@@ -13,7 +13,7 @@ export function renderEstudio(raiz, ctx) {
       <div class="pagina-cab">
         <div class="titulo-seccion">
           <span class="etiqueta">04 · Quiénes somos</span>
-          <h1>Dos hermanos <span class="serif-it">detrás</span> de la cámara</h1>
+          <h1>Dos hermanos <span class="enfasis">detrás</span> de la cámara</h1>
           <p>${esc(ESTUDIO.claim)}</p>
         </div>
       </div>
@@ -51,7 +51,7 @@ export function renderEstudio(raiz, ctx) {
 
       <section class="bloque-sep" aria-labelledby="titRodajes">
         <div class="bloque-cab">
-          <h2 id="titRodajes">En el <span class="serif-it">rodaje</span></h2>
+          <h2 id="titRodajes">En el <span class="enfasis">rodaje</span></h2>
         </div>
         ${tiraFotos([18, 12, 14, 3, 10, 17])}
       </section>
@@ -60,7 +60,7 @@ export function renderEstudio(raiz, ctx) {
         <div class="bloque-cab">
           <div>
             <span class="etiqueta">Criterio</span>
-            <h2 id="titPrincipios">Tres <span class="serif-it">reglas</span> de casa</h2>
+            <h2 id="titPrincipios">Tres <span class="enfasis">reglas</span> de casa</h2>
           </div>
         </div>
         <div class="principios-grid">
@@ -86,7 +86,7 @@ export function renderEstudio(raiz, ctx) {
         <div class="newsletter-caja">
           <div>
             <span class="etiqueta">Recursos</span>
-            <h2 id="titNews">Herramientas <span class="serif-it">prácticas</span> del audiovisual</h2>
+            <h2 id="titNews">Herramientas <span class="enfasis">prácticas</span> del audiovisual</h2>
             <p>Guías breves sobre guion, ritmo de edición y producción real para marcas y creadores. Envía la solicitud desde tu aplicación de correo para confirmar el alta.</p>
           </div>
           <form class="newsletter-form" id="formNewsletter" novalidate>
