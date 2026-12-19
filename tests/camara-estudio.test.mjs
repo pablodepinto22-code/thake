@@ -4,7 +4,8 @@ import {
   anguloCercano,
   ESTACIONES_CAMARA,
   obtenerEstacionCamara,
-  calcularTrayectoriaCamara
+  calcularTrayectoriaCamara,
+  calcularProgresoPortada
 } from '../web/js/fondo-3d.js';
 
 test('la cámara cruza el eje trasero por el arco corto en ambos sentidos', () => {
@@ -54,4 +55,17 @@ test('la trayectoria de exterior a interior entra centrada por la boca óptica y
   assert.ok(medio.pos[2] < origen.pos[2] && medio.pos[2] > destino.pos[2], 'z medio debe atravesar el túnel óptico');
   assert.ok(medio.iris > Math.min(origen.iris, destino.iris), 'el diafragma debe abrirse durante la entrada');
   assert.ok(medio.fov > Math.max(origen.fov, destino.fov), 'el FOV debe respirar durante el vuelo');
+});
+
+test('calcularProgresoPortada acota el avance de la portada sticky y abre el iris con el scroll', () => {
+  assert.equal(calcularProgresoPortada(-40, 2000, 900), 0);
+  assert.equal(calcularProgresoPortada(0, 2000, 900), 0);
+  assert.equal(calcularProgresoPortada(550, 2000, 900), 0.5);
+  assert.equal(calcularProgresoPortada(1500, 2000, 900), 1);
+  assert.equal(calcularProgresoPortada(100, 800, 900), 1);
+
+  const ini = obtenerEstacionCamara('inicio', 0);
+  const fin = obtenerEstacionCamara('inicio', 1);
+  assert.ok(fin.pos[2] < ini.pos[2], 'hacer scroll en portada debe acercar la cámara al objetivo');
+  assert.ok(fin.iris > ini.iris, 'hacer scroll en portada debe abrir el diafragma');
 });

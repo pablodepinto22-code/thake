@@ -16,7 +16,7 @@ import {
   construirEnlaceWhatsApp
 } from './motor-estudio.js';
 import * as animaciones from './animaciones.js';
-import { iniciarFondo3D, alternarFondo3D, fondo3DApagadoManual } from './fondo-3d.js';
+import { iniciarFondo3D, alternarFondo3D, fondo3DApagadoManual, calcularProgresoPortada } from './fondo-3d.js';
 import { renderInicio } from './vista-inicio.js';
 import { renderServicios } from './vista-servicios.js';
 import { renderTrabajos, pintarGrid } from './vista-trabajos.js';
@@ -32,6 +32,7 @@ const ALIAS_HASH = {
   motion: { vista: 'servicios', servTab: 'motion' },
   redes: { vista: 'servicios', servTab: 'redes' },
   portfolio: { vista: 'trabajos' },
+  proyectos: { vista: 'trabajos' },
   'quienes-somos': { vista: 'estudio' },
   'aviso-legal': { vista: 'legal', legalTab: 'aviso-legal' },
   privacidad: { vista: 'legal', legalTab: 'privacidad' },
@@ -62,7 +63,7 @@ const ui = {
   servTab: 'produccion',
   trabCat: 'todas',
   trabBusca: '',
-  trabModo: 'galeria',
+  trabModo: 'cinta',
   legalTab: 'aviso-legal',
   brief: {
     servicios: ['produccion'],
@@ -244,10 +245,119 @@ function aplicarHashInicial() {
   else if (VISTAS.includes(h)) ui.vista = h;
 }
 
+let cintaArrastro = false;
+
+function actualizarHeroScroll() {
+  if (ui.vista !== 'inicio' || sinMovimiento()) return;
+  const hero = $('#heroScrollEscena');
+  const f1 = $('#heroFase1');
+  const f2 = $('#heroFase2');
+  if (!hero) return;
+  const p = calcularProgresoPortada(window.scrollY, hero.offsetHeight, window.innerHeight);
+  const f1Op = Math.max(0, Math.min(1, 1 - (p - 0.14) / 0.24));
+  const f2Op = Math.max(0, Math.min(1, (p - 0.28) / 0.30));
+  if (f1) {
+    f1.style.opacity = String(f1Op.toFixed(3));
+    f1.style.transform = `translateY(${((1 - f1Op) * -12).toFixed(1)}px)`;
+  }
+  if (f2) {
+    f2.style.opacity = String(f2Op.toFixed(3));
+    f2.style.transform = `translateY(${((1 - f2Op) * 24).toFixed(1)}px)`;
+  }
+  const bar = $('#heroProgBar');
+  const txt = $('#heroProgTxt');
+  const pct = Math.round(p * 100);
+  if (bar) bar.style.width = `${pct}%`;
+  if (txt) txt.textContent = `${String(pct).padStart(2, '0')}%`;
+  document.documentElement.classList.toggle('hero-fase-2-activa', p >= 0.36);
+}
+
+function actualizarIndicadorCinta(pista) {
+  if (!pista) return;
+  const celdas = pista.querySelectorAll('.film-celda');
+  const total = celdas.length;
+  if (!total) return;
+  const maxScroll = Math.max(0, pista.scrollWidth - pista.clientWidth);
+  const progreso = maxScroll > 0 ? Math.max(0, Math.min(1, pista.scrollLeft / maxScroll)) : 0;
+  const idx = Math.min(total - 1, Math.round(progreso * Math.max(0, total - 1)));
+  const cont = $('#cintaContador');
+  if (cont) {
+    cont.textContent = `FOTOGRAMA ${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  }
+  const fill = $('#cintaProgFill');
+  if (fill) {
+    fill.style.width = `${Math.max(10, Math.round((0.12 + progreso * 0.88) * 100))}%`;
+  }
+  window.dispatchEvent(new CustomEvent('thake:cinta', { detail: { progreso, indice: idx } }));
+}
+
+let cintaDrag = { pista: null, bajado: false, movido: false, startX: 0, startScroll: 0 };
+let cintaDragGlobalListo = false;
+
+function enlazarCintaFilm() {
+  const pista = $('#cintaPistaFilm');
+  if (!pista || pista.dataset.enlazada === '1') return;
+  pista.dataset.enlazada = '1';
+
+  pista.addEventListener('scroll', () => actualizarIndicadorCinta(pista), { passive: true });
+
+  // Rueda vertical desplaza en horizontal sin atrapar el scroll al llegar a los extremos
+  pista.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const max = pista.scrollWidth - pista.clientWidth;
+    if (max <= 0) return;
+    const haciaDer = e.deltaY > 0;
+    const enInicio = pista.scrollLeft <= 1;
+    const enFinal = pista.scrollLeft >= max - 1;
+    if ((haciaDer && enFinal) || (!haciaDer && enInicio)) return;
+    e.preventDefault();
+    pista.scrollLeft += e.deltaY;
+  }, { passive: false });
+
+  // Arrastre físico con ratón / puntero (distingue drag > 8px de clic)
+  pista.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || e.button !== 0) return;
+    cintaDrag = {
+      pista,
+      bajado: true,
+      movido: false,
+      startX: e.clientX,
+      startScroll: pista.scrollLeft
+    };
+    cintaArrastro = false;
+    pista.classList.add('arrastrando');
+  });
+
+  if (!cintaDragGlobalListo) {
+    cintaDragGlobalListo = true;
+    window.addEventListener('pointermove', e => {
+      if (!cintaDrag.bajado || !cintaDrag.pista) return;
+      const dx = e.clientX - cintaDrag.startX;
+      if (Math.abs(dx) > 8) cintaDrag.movido = true;
+      cintaDrag.pista.scrollLeft = cintaDrag.startScroll - dx;
+    });
+    const soltar = () => {
+      if (!cintaDrag.bajado) return;
+      const mov = cintaDrag.movido;
+      cintaDrag.pista?.classList.remove('arrastrando');
+      cintaDrag.bajado = false;
+      cintaDrag.pista = null;
+      cintaArrastro = mov;
+      if (mov) setTimeout(() => { cintaArrastro = false; }, 120);
+    };
+    window.addEventListener('pointerup', soltar);
+    window.addEventListener('pointercancel', soltar);
+  }
+
+  actualizarIndicadorCinta(pista);
+}
+
 function pintarVistaActual() {
   const sec = $(`section.vista[data-vista="${ui.vista}"]`);
   if (!sec) return;
   RENDERERS[ui.vista]?.(sec, ctx);
+  if (ui.vista === 'inicio') actualizarHeroScroll();
+  if (ui.vista === 'trabajos') enlazarCintaFilm();
   animaciones.trasRender(ui.vista);
 }
 
@@ -558,8 +668,26 @@ function enlazarEventos() {
       return;
     }
 
+    const btnCintaDir = t.closest('[data-cinta-dir]');
+    if (btnCintaDir) {
+      const pista = $('#cintaPistaFilm');
+      const celda = pista?.querySelector('.film-celda');
+      if (pista && celda) {
+        const paso = celda.getBoundingClientRect().width || 360;
+        pista.scrollBy({
+          left: Number(btnCintaDir.dataset.cintaDir) * paso,
+          behavior: sinMovimiento() ? 'auto' : 'smooth'
+        });
+      }
+      return;
+    }
+
     const btnAbrirObra = t.closest('[data-abrir-proyecto]');
-    if (btnAbrirObra) { abrirProyecto(btnAbrirObra.dataset.abrirProyecto); return; }
+    if (btnAbrirObra) {
+      if (cintaArrastro) return;
+      abrirProyecto(btnAbrirObra.dataset.abrirProyecto);
+      return;
+    }
 
     const btnProyPres = t.closest('[data-proyecto-presupuesto]');
     if (btnProyPres) {
@@ -723,6 +851,7 @@ function enlazarEventos() {
       if (grid) {
         const lista = filtrarTrabajos(datos.TRABAJOS, { categoria: ui.trabCat, busqueda: ui.trabBusca });
         grid.innerHTML = pintarGrid(lista, { esc, formatoDuracion, modo: ui.trabModo });
+        enlazarCintaFilm();
       }
       return;
     }
@@ -771,6 +900,9 @@ function enlazarEventos() {
       pintarVistaActual();
     }
   });
+
+  window.addEventListener('scroll', actualizarHeroScroll, { passive: true });
+  window.addEventListener('resize', actualizarHeroScroll, { passive: true });
 
   window.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirPaleta(); }

@@ -22,9 +22,10 @@ export const ESTACIONES_CAMARA = {
     lente: '35MM',
     apertura: 'T1.8',
     fov: 42,
-    iris: 0.34,
-    pos: [[23, 16.8, 52], [11, 14.0, 35]],
-    look: [[1.2, 9.2, 1.5], [0, 10.6, 4.0]]
+    iris: 0.30,
+    irisFin: 0.86,
+    pos: [[0.0, 10.6, 62.0], [0.0, 11.0, 14.5]],
+    look: [[0, 10.2, 2.0], [0, 11.0, -4.0]]
   },
   trabajos: {
     id: 'trabajos',
@@ -134,16 +135,23 @@ function easeInOutCubic(x) {
   return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
 }
 
+export function calcularProgresoPortada(scrollY, altoSeccion, altoVentana) {
+  const recorrido = altoSeccion - altoVentana;
+  if (!(recorrido > 0)) return 1;
+  return Math.max(0, Math.min(1, scrollY / recorrido));
+}
+
 export function obtenerEstacionCamara(vista, progreso = 0) {
   const est = ESTACIONES_CAMARA[vista] || ESTACIONES_CAMARA.inicio;
   const k = suavizar(progreso);
+  const iris = typeof est.irisFin === 'number' ? lerp(est.iris, est.irisFin, k) : est.iris;
   return {
     estacion: est,
     interior: est.interior,
     pos: lerp3(est.pos[0], est.pos[1], k),
     look: lerp3(est.look[0], est.look[1], k),
     fov: est.fov,
-    iris: est.iris,
+    iris,
     profundidad: est.profundidad
   };
 }
@@ -392,10 +400,10 @@ function montar(THREE, lienzo) {
   }
 
   const actual = {
-    pos: new THREE.Vector3(17, 15.2, 39),
-    look: new THREE.Vector3(0, 11.2, 2),
+    pos: new THREE.Vector3(0.0, 10.6, 62.0),
+    look: new THREE.Vector3(0, 10.2, 2.0),
     fov: 42,
-    iris: 0.34,
+    iris: 0.30,
     profundidad: 0,
     interior: false
   };
@@ -406,6 +414,7 @@ function montar(THREE, lienzo) {
 
   let vista = '';
   let progreso = 0;
+  let cintaProg = 0;
   let focoOffset = 0;
   let ptrX = 0, ptrY = 0, ptrMetaX = 0, ptrMetaY = 0;
   let enfoque = 0;
@@ -452,6 +461,14 @@ function montar(THREE, lienzo) {
   ro.observe(document.body);
 
   function leerScroll() {
+    if (vista === 'inicio') {
+      const hero = document.getElementById('heroScrollEscena');
+      if (hero) {
+        progreso = calcularProgresoPortada(window.scrollY, hero.offsetHeight, window.innerHeight);
+        enfoque = progreso * 2.4;
+        return;
+      }
+    }
     if (!altoPagina) medirPagina();
     const max = Math.max(1, altoPagina - window.innerHeight);
     progreso = Math.min(1, Math.max(0, window.scrollY / max));
@@ -575,21 +592,22 @@ function montar(THREE, lienzo) {
         pulsoTransicion = 0;
       }
     } else {
-      // Gimbal más amplio en exterior; micro-paralaje controlado dentro del chasis
-      const ampX = destino.interior ? 1.15 : 5.2 + focoOffset * 0.14;
-      const ampY = destino.interior ? 0.65 : 2.2;
-      const offX = destino.interior ? ptrX * ampX : ptrX * ampX + focoOffset * 0.18;
+      // Gimbal más contenido al acercarse por los raíles y dentro del chasis
+      const factorExt = vista === 'inicio' ? (1 - progreso * 0.65) : 1;
+      const ampX = destino.interior ? 1.1 : (3.6 * factorExt + focoOffset * 0.08);
+      const ampY = destino.interior ? 0.6 : 1.5 * factorExt;
+      const offX = destino.interior ? ptrX * ampX : ptrX * ampX + focoOffset * 0.12;
       const offY = -ptrY * ampY;
 
       vMetaPos.set(destino.pos[0] + offX, destino.pos[1] + offY, destino.pos[2]);
-      vMetaLook.set(destino.look[0] + ptrX * (destino.interior ? 0.9 : 0.6), destino.look[1] - ptrY * 0.45, destino.look[2]);
+      vMetaLook.set(destino.look[0] + ptrX * (destino.interior ? 0.9 : 0.45), destino.look[1] - ptrY * 0.35, destino.look[2]);
 
       const dist = actual.pos.distanceTo(vMetaPos) + actual.look.distanceTo(vMetaLook);
       moviendo = dist > 0.03 || Math.abs(actual.fov - destino.fov) > 0.05 || Math.abs(actual.iris - destino.iris) > 0.01;
-      amortiguar(actual.pos, vMetaPos, velPos, 0.34, dt);
-      amortiguar(actual.look, vMetaLook, velLook, 0.34, dt);
+      amortiguar(actual.pos, vMetaPos, velPos, 0.30, dt);
+      amortiguar(actual.look, vMetaLook, velLook, 0.30, dt);
       actual.fov = lerp(actual.fov, destino.fov, Math.min(1, dt * 6));
-      actual.iris = lerp(actual.iris, destino.iris, Math.min(1, dt * 6));
+      actual.iris = lerp(actual.iris, destino.iris, Math.min(1, dt * 7));
       actual.profundidad = lerp(actual.profundidad, destino.profundidad, Math.min(1, dt * 6));
       pulsoTransicion *= Math.max(0, 1 - dt * 5);
     }
@@ -608,7 +626,8 @@ function montar(THREE, lienzo) {
       iris: actual.iris,
       enfoque,
       profundidad: actual.profundidad,
-      transicion: pulsoTransicion
+      transicion: pulsoTransicion,
+      cintaProg
     });
 
     try { renderer.render(escena, camara); }
@@ -671,6 +690,13 @@ function montar(THREE, lienzo) {
       arrancarVuelo(hacia);
     }
   };
+  const onCinta = e => {
+    const p = e.detail?.progreso;
+    if (typeof p === 'number') {
+      cintaProg = Math.max(0, Math.min(1, p));
+      despertar(2400);
+    }
+  };
   const onVis = () => { if (!document.hidden) despertar(3500); };
   const onHide = () => poner(CLAVE_ARRANQUE, null);
   const onLost = e => { e.preventDefault(); fallar('contexto WebGL perdido'); };
@@ -680,6 +706,7 @@ function montar(THREE, lienzo) {
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('thake:foco', onFoco);
   window.addEventListener('thake:transicion', onTransicion);
+  window.addEventListener('thake:cinta', onCinta);
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', onHide);
   lienzo.addEventListener('webglcontextlost', onLost);
@@ -720,6 +747,7 @@ function montar(THREE, lienzo) {
     window.removeEventListener('pointermove', onPointer);
     window.removeEventListener('thake:foco', onFoco);
     window.removeEventListener('thake:transicion', onTransicion);
+    window.removeEventListener('thake:cinta', onCinta);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', onHide);
     lienzo.removeEventListener('webglcontextlost', onLost);

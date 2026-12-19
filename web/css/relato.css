@@ -67,16 +67,29 @@ html.con-intro .intro {
   100% { opacity: 0; transform: translateY(-22px); visibility: hidden; }
 }
 
-/* ==================== HERO ESCENARIO DE CINE ==================== */
+/* ==================== HERO ESCENARIO 3D SCROLLEABLE ==================== */
 
-.hero-cine {
-  min-height: calc(100svh - var(--h-cab));
+.hero-scroll-escena {
+  height: 220svh;
+  position: relative;
+}
+
+.hero-sticky {
+  position: sticky;
+  top: var(--h-cab);
+  height: calc(100svh - var(--h-cab));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hero-sticky-inner {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: clamp(20px, 3vw, 34px);
-  padding-bottom: clamp(28px, 4vw, 48px);
-  position: relative;
+  padding-top: clamp(16px, 2.6vw, 28px);
+  padding-bottom: clamp(20px, 3vw, 38px);
 }
 
 .hero-slate {
@@ -84,8 +97,8 @@ html.con-intro .intro {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 20px;
-  padding-bottom: 14px;
+  gap: 8px 20px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--borde);
   font-family: var(--f-mono);
   font-size: 10.5px;
@@ -108,18 +121,18 @@ html.con-intro .intro {
   background: var(--texto);
 }
 
-/* Hueco central que respira para ver la escena 3D sin obstáculos */
+/* Hueco central que respira para ver la cámara 3D sobre raíles sin obstáculos */
 .hero-aire {
   flex: 1 1 auto;
-  min-height: clamp(140px, 24svh, 290px);
+  min-height: clamp(120px, 20svh, 240px);
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   pointer-events: none;
 }
 
 .visor-respaldo-cine {
-  width: min(560px, 100%);
+  width: min(760px, 100%);
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid var(--borde-fuerte);
@@ -130,22 +143,108 @@ html.con-intro .intro {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.08);
+  filter: grayscale(1) contrast(1.06);
 }
 
 html.escena-on .visor-respaldo-cine {
   display: none;
 }
 
-.hero-pie {
+.hero-fases {
+  position: relative;
+  display: grid;
+}
+
+.hero-fase-1,
+.hero-fase-2 {
+  grid-area: 1 / 1;
+  transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-fase-1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  align-self: end;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-scroll-guia {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+
+.hero-scroll-flecha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--borde-fuerte);
+  animation: flotaFlecha 1.8s ease-in-out infinite;
+}
+
+@keyframes flotaFlecha {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+.hero-prog-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 160px;
+  max-width: 260px;
+  font-size: 10.5px;
+  color: var(--texto-2);
+}
+
+.hero-prog-barra {
+  flex: 1 1 auto;
+  height: 2px;
+  background: var(--borde);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-prog-barra i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--texto);
+}
+
+.hero-fase-2 {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
   align-items: end;
-  gap: clamp(24px, 4vw, 56px);
+  gap: clamp(20px, 4vw, 56px);
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+}
+
+html.hero-fase-2-activa .hero-fase-2 {
+  pointer-events: auto;
+}
+
+html.hero-fase-2-activa .hero-fase-1 {
+  pointer-events: none;
 }
 
 .hero-titulo {
-  font-size: clamp(2.85rem, 7.8vw, 7.2rem);
+  font-size: clamp(2.65rem, 7.2vw, 6.8rem);
   line-height: 0.94;
   letter-spacing: -0.045em;
   text-transform: none;
@@ -161,13 +260,13 @@ html.escena-on .visor-respaldo-cine {
 .hero-lado {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   padding-bottom: 6px;
 }
 
 .hero-lado p {
   color: var(--texto-2);
-  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  font-size: clamp(0.95rem, 1.15vw, 1.06rem);
   line-height: 1.55;
   max-width: 38ch;
 }
@@ -194,6 +293,52 @@ html.escena-on .visor-respaldo-cine {
 .hero-mail:hover {
   color: var(--acento);
   border-color: var(--acento);
+}
+
+.inicio-cuerpo {
+  position: relative;
+  z-index: 3;
+  background: var(--bg);
+  border-top: 1px solid var(--borde-fuerte);
+}
+
+@media (max-width: 1024px) {
+  .hero-scroll-escena {
+    height: 165svh;
+  }
+  .hero-sticky {
+    height: calc(100svh - var(--h-cab) - var(--h-dock));
+  }
+  .hero-fase-2 {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .hero-prog-wrap {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-escena {
+    height: auto;
+  }
+  .hero-sticky {
+    position: relative;
+    top: 0;
+    height: auto;
+    min-height: calc(100svh - var(--h-cab));
+  }
+  .hero-fase-1 {
+    display: none;
+  }
+  .hero-fase-2 {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .hero-scroll-flecha {
+    animation: none;
+  }
 }
 
 /* ==================== CINTA DE CRÉDITOS ==================== */

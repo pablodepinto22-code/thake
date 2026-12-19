@@ -1,6 +1,8 @@
 /* ==========================================================================
-   VISTA TRABAJOS · ARCHIVO (web/js/vista-trabajos.js)
-   Permite alternar entre Galería (frames amplios) e Índice (filmografía).
+   VISTA PROYECTOS · CINTA DE CÁMARA 35MM (web/js/vista-trabajos.js)
+   Modo por defecto: cinta horizontal de película 35mm con perforaciones,
+   códigos de borde, contador de fotogramas y arrastre físico.
+   También permite alternar a Cuadrícula e Índice (filmografía).
    ========================================================================== */
 import { filtrarTrabajos } from './motor-estudio.js';
 
@@ -13,14 +15,14 @@ export function renderTrabajos(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">02 · Archivo · ${TRABAJOS.length} piezas</span>
-          <h1>Frames que han <span class="serif-it">rodado</span></h1>
-          <p>Campañas publicitarias, motion graphics 2D/3D, colaboraciones con creadores y eventos como La Velada del Año.</p>
+          <span class="etiqueta">02 · Proyectos · ${TRABAJOS.length} piezas</span>
+          <h1>Cinta de <span class="serif-it">proyectos</span></h1>
+          <p>Desliza el rollo de película 35 mm para recorrer campañas, motion graphics 2D/3D, colaboraciones y eventos como La Velada del Año.</p>
         </div>
       </div>
 
       <div class="archivo-barra">
-        <div class="tabs-linea" role="tablist" aria-label="Filtrar trabajos por categoría">
+        <div class="tabs-linea" role="tablist" aria-label="Filtrar proyectos por categoría">
           ${CATEGORIAS_TRABAJOS.map(c => `
             <button type="button" class="tab-btn${c.id === ui.trabCat ? ' activo' : ''}"
               role="tab" aria-selected="${c.id === ui.trabCat}"
@@ -30,12 +32,13 @@ export function renderTrabajos(raiz, ctx) {
 
         <div class="archivo-ctrls">
           <div class="modo-switch" role="group" aria-label="Modo de visualización">
-            <button type="button" class="modo-btn${ui.trabModo === 'galeria' ? ' activo' : ''}" data-trab-modo="galeria">Galería</button>
+            <button type="button" class="modo-btn${ui.trabModo === 'cinta' ? ' activo' : ''}" data-trab-modo="cinta">Cinta 35mm</button>
+            <button type="button" class="modo-btn${ui.trabModo === 'galeria' ? ' activo' : ''}" data-trab-modo="galeria">Cuadrícula</button>
             <button type="button" class="modo-btn${ui.trabModo === 'indice' ? ' activo' : ''}" data-trab-modo="indice">Índice</button>
           </div>
 
           <label class="busca-wrap">
-            <span class="sr-only">Buscar trabajo</span>
+            <span class="sr-only">Buscar proyecto</span>
             ${ico('buscar')}
             <input type="search" class="input" id="inputBuscaTrabajo"
               placeholder="Buscar cliente o formato..."
@@ -51,12 +54,73 @@ export function renderTrabajos(raiz, ctx) {
   `;
 }
 
-export function pintarGrid(lista, { esc, formatoDuracion, modo = 'galeria' }) {
+export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
   if (!lista.length) {
     return `
       <div class="vacio-caja">
         <p>No hay piezas que coincidan con ese filtro.</p>
-        <button type="button" class="btn btn-borde btn-sm" style="margin-top:16px" data-limpiar-filtros>Mostrar todo el archivo</button>
+        <button type="button" class="btn btn-borde btn-sm" style="margin-top:16px" data-limpiar-filtros>Mostrar todo el rollo</button>
+      </div>
+    `;
+  }
+
+  if (modo === 'cinta') {
+    const total = String(lista.length).padStart(2, '0');
+    const sprocketRow = '<span class="film-sprockets" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+    return `
+      <div class="cinta-cab">
+        <span class="mono cinta-rollo">ROLLO 01 · THAKE 35MM DOUBLE-X</span>
+        <span class="mono cinta-contador" id="cintaContador">FOTOGRAMA 01 / ${total}</span>
+        <div class="cinta-nav">
+          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="-1" aria-label="Fotograma anterior">←</button>
+          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="1" aria-label="Fotograma siguiente">→</button>
+        </div>
+      </div>
+
+      <div class="cinta-gate">
+        <div class="cinta-film-pista" id="cintaPistaFilm" role="region" aria-label="Cinta de proyectos 35mm">
+          ${lista.map((t, i) => {
+            const num = String(i + 1).padStart(2, '0');
+            const metaDur = t.duracion ? formatoDuracion(t.duracion) : t.anio;
+            return `
+              <button type="button" class="film-celda"
+                data-abrir-proyecto="${esc(t.id)}"
+                data-foco-3d="${i}"
+                data-film-idx="${i}">
+                <div class="film-borde">
+                  ${sprocketRow}
+                  <div class="film-edge-txt mono">
+                    <span>THAKE 5222</span>
+                    <span>${num}A · ${esc(t.ratio)}</span>
+                  </div>
+                </div>
+                <div class="film-frame">
+                  <img src="${esc(t.imagen)}" alt="${esc(t.titulo)}" loading="lazy" draggable="false">
+                  <span class="film-tag mono">${esc(metaDur)}</span>
+                  <div class="film-info">
+                    <div class="film-info-top">
+                      <span class="mono">${num}</span>
+                      <h3>${esc(t.titulo)}</h3>
+                    </div>
+                    <p>${esc(t.cliente)}</p>
+                  </div>
+                </div>
+                <div class="film-borde">
+                  <div class="film-edge-txt mono">
+                    <span>▸ ${esc(t.anio)} · 24 FPS</span>
+                    <span>VER FICHA ↗</span>
+                  </div>
+                  ${sprocketRow}
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="cinta-pie">
+        <div class="cinta-prog"><i id="cintaProgFill"></i></div>
+        <span class="mono meta-txt">Arrastra la cinta, usa la rueda o las flechas</span>
       </div>
     `;
   }
