@@ -192,7 +192,7 @@ export const SERVICIOS = [
     corto: 'Spots, vídeo corporativo, branded content y eventos con dirección completa.',
     titulo: 'Producción audiovisual en Madrid',
     descripcion:
-      'Cuando buscas producción audiovisual en Madrid no necesitas un catálogo infinito: necesitas resultados. En Thake Studio, dos hermanos al mando, vivimos la imagen desde dentro. Unimos creatividad y método para que tu marca conecte, convenza y convierta. Somos productora audiovisual y agencia de vídeo especializada en marketing de contenidos con una idea sencilla: cada plano debe mover a la acción. Si quieres realización de vídeos que generen negocio, estás en casa.',
+      'Somos dos hermanos y hacemos producción audiovisual en Madrid. Antes de hablar de cámaras te preguntamos qué tiene que conseguir tu pieza y dónde se va a ver. Con eso escribimos el guion, rodamos y montamos nosotros mismos, así que siempre hablas con quien está detrás del plano. Y cada plano está por una razón: que quien lo vea entienda tu marca y quiera dar el siguiente paso.',
     imagen: './img/thake/adr05237.jpg',
     imagenAlt: 'Claqueta frente al objetivo en un rodaje de interior',
     entregables: ['16:9 · Máster', '9:16 · Social', 'Color grading', 'Mezcla de audio', 'Guion y storyboard'],
