@@ -58,7 +58,7 @@ export function renderInicio(raiz, ctx) {
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">Selección de trabajos</span>
-              <h2 id="titSeleccion">Proyectos <span class="enfasis">destacados</span></h2>
+              <h2 id="titSeleccion" tabindex="-1">Proyectos <span class="enfasis">destacados</span></h2>
             </div>
             <button type="button" class="btn-texto" data-ir="trabajos">Ver todos (${TRABAJOS.length}) →</button>
           </div>
@@ -105,7 +105,7 @@ export function renderInicio(raiz, ctx) {
           <div class="presentacion-estudio">
             ${datos.PRESENTACION.map(texto => `<p>${esc(texto)}</p>`).join('')}
           </div>
-          ${tiraFotos([0, 6, 8, 16, 20, 2])}
+          ${tiraFotos([20, 9, 12, 16, 10, 8])}
         </section>
 
         <section class="bloque-sep" aria-labelledby="titCaps">

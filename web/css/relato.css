@@ -62,19 +62,16 @@ html.con-intro .intro {
   to { transform: scaleX(1); }
 }
 
-/* Solo transform: la animación se compone en GPU. */
 @keyframes introTelon {
-  0%, 44% { transform: none; }
-  100% { transform: translate3d(0, -100%, 0); }
+  0%, 44% { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
 }
 
 /* La portada conserva el scroll nativo. El mismo recorrido gobierna la
    posición del objetivo en Three y la opacidad de los dos titulares. */
-/* 150svh: unos 0,5 pantallas de recorrido fijado. Los destacados llegan
-   antes de dos pantallas de scroll sin perder el acercamiento al objetivo. */
 .hero-scroll-escena {
   position: relative;
-  height: calc(150svh - var(--h-cab));
+  height: calc(206svh - var(--h-cab));
 }
 .hero-sticky {
   position: sticky;
@@ -167,26 +164,6 @@ html.con-intro .intro {
   text-align: center;
   text-wrap: balance;
 }
-/* Velo local tras el titular y el párrafo: se funde con la propia fase, así
-   el texto no cruza las palas del iris. Es absoluto: no mueve el layout. */
-.hero-fase-2 { position: relative; isolation: isolate; }
-.hero-fase-2::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -14% -16%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 72%, transparent) 55%, transparent);
-  pointer-events: none;
-}
-html[data-theme="light"] .hero-fase-2::before {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 94%, transparent) 62%, transparent);
-}
-@media (max-aspect-ratio: 1/1) {
-  .hero-fase-2::before { inset: -10% -7vw; }
-  html[data-theme="light"] .hero-fase-2::before {
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 94%, transparent) 80%, transparent);
-  }
-}
 .hero-fase-2 h2 {
   font-size: clamp(3rem,7.4vw,8.2rem);
   max-width: 16ch;
@@ -194,6 +171,18 @@ html[data-theme="light"] .hero-fase-2::before {
   line-height: 1.075;
 }
 .hero-fase-2 p { max-width: 56ch; }
+html[data-theme="light"] .hero-fase-2 p {
+  position: relative;
+  color: var(--texto);
+}
+html[data-theme="light"] .hero-fase-2 p::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -45% -15%;
+  background: radial-gradient(ellipse, var(--bg) 46%, transparent 72%);
+  pointer-events: none;
+}
 .hero-pie {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -233,7 +222,7 @@ html[data-theme="light"] .hero-fase-2::before {
 .timecode .slate-dot { box-shadow: 0 0 12px color-mix(in srgb,var(--acento) 64%,transparent); }
 .control-orbita { display: flex; align-items: center; gap: 18px; transition: opacity var(--t-medio); }
 .btn-3d { gap: 7px; }
-.hero-pie .btn-3d[aria-pressed=false] { text-decoration: line-through; color: var(--mutado); }
+.hero-pie .btn-3d[aria-pressed=false] { text-decoration: line-through; color: var(--meta); }
 .control-orbita .ic { width: 20px; height: 20px; }
 .hero-pie .orbita-reset { justify-content: center; width: 44px; }
 .orbita { display: flex; align-items: center; position: relative; }
@@ -403,32 +392,33 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   width: 100%;
 }
 
-.poster-ratio-scope { aspect-ratio: 2.15 / 1; }
 .poster-ratio-tall { aspect-ratio: 4 / 5; }
-.poster-ratio-cine { aspect-ratio: 16 / 10; }
+.poster-ratio-cine { aspect-ratio: 16 / 9; }
 
 .poster-marco img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), filter 0.48s ease;
+  transition: filter 0.48s ease;
   filter: saturate(.72) contrast(1.06);
 }
 
 .poster-item:hover .poster-marco img {
-  transform: scale(1.045);
   filter: grayscale(0) contrast(1.05);
 }
 
-/* El wordmark de Spotahome ocupa la esquina superior derecha. */
-[data-abrir-proyecto="spotahome"] .poster-marco { aspect-ratio: 16 / 9; }
-[data-abrir-proyecto="spotahome"] .poster-marco img { object-fit: contain; transform: none; }
-[data-abrir-proyecto="pereira-lg"] .poster-marco img { object-position: center 8%; transform: none; }
+/* El retrato de Pereira trae parte de otra cara en el extremo izquierdo. */
+[data-abrir-proyecto="pereira-lg"] .poster-ratio-tall img {
+  width: 120%;
+  max-width: none;
+  margin-left: -20%;
+  object-position: center 13%;
+}
+[data-abrir-proyecto="pereira-lg"] .poster-ratio-cine { background: var(--fondo-cine); }
 [data-abrir-proyecto="flavia-casa-del-libro"] .poster-marco img { object-position: center 50%; }
-/* En la cuadrícula 16:10 el corte es más bajo: gorra, mirada y barba completas. */
-.trabajos-grid [data-abrir-proyecto="pereira-lg"] .poster-marco img { object-position: center 22%; }
-/* En la portada 4:5, Flavia queda entre la estantería y los libros, sin el techo oscuro. */
 .galeria-asimetrica [data-abrir-proyecto="flavia-casa-del-libro"] .poster-marco img { object-position: center 72%; }
+[data-abrir-proyecto="entre-bastidores"] .poster-marco img { object-position: center top; }
+[data-abrir-proyecto="spotahome"] .poster-marco img { object-fit: contain; }
 
 .poster-tag {
   position: absolute;
@@ -462,7 +452,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 
 .poster-titulo .mono {
   font-size: 11px;
-  color: var(--mutado);
+  color: var(--meta);
 }
 
 .poster-titulo h3 {
@@ -478,9 +468,8 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 
 .poster-meta {
   font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--meta);
   overflow-wrap: anywhere;
@@ -502,7 +491,7 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--mutado);
+  color: var(--meta);
 }
 
 .indice-fila {
@@ -522,15 +511,15 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 
 .indice-fila:hover,
 .indice-fila:focus-visible {
+  --meta: var(--bg);
   background: var(--texto);
   color: var(--bg);
 }
-.indice-fila:is(:hover, :focus-visible) :is(.indice-cli, .indice-rat, .indice-dur) { color: inherit; }
 
 .indice-num {
   font-family: var(--f-mono);
   font-size: 11px;
-  font-weight: 500;
+  color: var(--meta);
 }
 
 .indice-tit {
@@ -549,7 +538,6 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 .indice-dur {
   font-family: var(--f-mono);
   font-size: 11px;
-  font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--meta);
 }
@@ -721,9 +709,6 @@ html.hero-fase-2-activa .control-orbita { visibility: hidden; opacity: 0; }
 
 @media (max-width: 560px) {
 
-  .poster-ratio-scope {
-    aspect-ratio: 16 / 10;
-  }
   .poster-pie {
     flex-direction: column;
     gap: 4px;

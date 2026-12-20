@@ -17,23 +17,27 @@ html.viajando-camara .main.fundiendo { transition-duration: .24s; }
 html.viajando-camara .pie { opacity: 0; }
 
 @keyframes revelarBloque {
-  from { transform: translateY(12px); }
-  to { transform: none; }
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes revelarFoto {
-  from { clip-path: inset(0 0 12%); }
+  from { clip-path: inset(0 0 30%); }
   to { clip-path: inset(0); }
 }
 .revelado { animation: revelarBloque .68s cubic-bezier(.16,.76,.25,1) both; }
 .poster-marco.revelado { animation: revelarFoto .85s cubic-bezier(.16,.76,.25,1) both; }
 
-:is(a, button, summary, input, textarea, select, [tabindex="0"]):focus-visible,
-:is(.input, .textarea, .select):focus-visible {
-  outline: 1.5px solid var(--acento);
-  outline-offset: 2px;
+:is(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--bg);
+  scroll-margin-block: 12px;
 }
-/* Destinos de foco programático (contenido principal, avisos del formulario). */
-:is(#contenido, .form-error, .form-ok):focus { outline: none; }
+.film-celda:focus-visible {
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 6px var(--texto-cine);
+}
+.main:focus { outline: none; box-shadow: none; }
 
 /* Índice móvil a pantalla completa. El diálogo retiene el foco y pausa la escena. */
 .menu-boton {
@@ -158,13 +162,13 @@ html.viajando-camara .pie { opacity: 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .6s var(--curva-menu);
+  transition: filter .35s var(--curva-menu);
 }
 .menu-plano[data-ir="inicio"] .menu-foto {
   background: radial-gradient(ellipse at 63% 45%, var(--acento), var(--fondo-cine) 75%);
 }
 .menu-plano[data-ir="inicio"] img { object-position: center 49%; }
-.menu-plano[data-ir="servicios"] img { object-position: center 36%; }
+.menu-plano:is([data-ir="servicios"],[data-ir="estudio"]) .menu-foto { aspect-ratio: 3 / 2; }
 .menu-plano .ic {
   width: clamp(21px, 5.6vw, 34px);
   height: auto;
@@ -173,7 +177,7 @@ html.viajando-camara .pie { opacity: 0; }
 .menu-plano:is(.activo,:focus-visible,:active), .menu-pie .activo {
   color: var(--acento);
 }
-.menu-plano:is(:active,:focus-visible) .menu-foto img, .menu-reel:is(:active,:focus-visible) img { transform: scale(1.12); }
+.menu-plano:is(:active,:focus-visible) .menu-foto img, .menu-reel:is(:active,:focus-visible) img { filter: brightness(1.15); }
 @keyframes entrarPlano {
   from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: translateY(0); }
@@ -259,7 +263,7 @@ html.viajando-camara .pie { opacity: 0; }
 }
 @media (orientation: landscape) and (max-width: 690px) {
   .menu-foto { display: none; }
-  .menu-plano { grid-template-columns: 2ch 1fr auto; }
+  .menu-plano { grid-template-columns: 1fr auto; }
   .menu-pie :is(button,a) { gap: 4px; font-size: 12px; }
   .menu-duracion { display: none; }
 }

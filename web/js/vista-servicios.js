@@ -17,7 +17,7 @@ export function renderServicios(raiz, ctx) {
         <div class="titulo-seccion">
           <span class="etiqueta">Servicios · Madrid</span>
           <h1>De la idea al <span class="enfasis">máster</span> final</h1>
-          <p>Producción, fotografía, animación 2D/3D y contenido vertical integrados bajo la misma dirección creativa.</p>
+          <p>¿Qué quieres que recuerde quien vea tu campaña? Partimos de esa idea y elegimos contigo cómo llevarla a la pantalla, con vídeo, fotografía o animación.</p>
         </div>
       </div>
 
@@ -40,7 +40,7 @@ export function renderServicios(raiz, ctx) {
             Ver piezas de esta disciplina ${ico('flecha')}
           </button>
         </div>
-        ${actual.id === 'fotografia' ? tiraFotos([4, 1, 12, 9, 0, 13]) : piezasServicio(actual.id)}
+        ${actual.id === 'fotografia' ? tiraFotos([14, 4, 1, 9, 18, 13]) : piezasServicio(actual.id)}
         <div class="serv-intro-grid">
           <div>
             <span class="etiqueta">Disciplina · ${esc(actual.nombre)}</span>
@@ -58,7 +58,7 @@ export function renderServicios(raiz, ctx) {
         </div>
 
         <div class="serv-lista-grid">
-          ${actual.subservicios.map((sub, i) => `
+          ${actual.subservicios.map(sub => `
             <details class="detalle-item">
               <summary>
                 <span class="detalle-titulo">${esc(sub.titulo)}</span>

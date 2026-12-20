@@ -23,7 +23,7 @@ export function renderEstudio(raiz, ctx) {
         <div class="estudio-relato">
           ${datos.BIOGRAFIA.map(texto => `<p>${esc(texto)}</p>`).join('')}
 
-          <div class="tags-plano" style="margin-top:26px" aria-label="Sectores">
+          <div class="tags-plano" role="group" style="margin-top:26px" aria-label="Sectores">
             ${ESTUDIO.sectores.map(sec => `<span class="tag-plano">${esc(sec)}</span>`).join('')}
           </div>
 
@@ -52,7 +52,7 @@ export function renderEstudio(raiz, ctx) {
         <div class="bloque-cab">
           <h2 id="titRodajes">En el <span class="enfasis">rodaje</span></h2>
         </div>
-        ${tiraFotos([18, 12, 14, 3, 10, 9])}
+        ${tiraFotos([3, 18, 12, 10, 9, 14])}
       </section>
 
       <section class="bloque-sep" aria-labelledby="titPrincipios">

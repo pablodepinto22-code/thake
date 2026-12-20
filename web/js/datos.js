@@ -72,7 +72,7 @@ export const BIOGRAFIA = [
   'En montaje adaptamos el material a su destino. Trabajamos con vídeo horizontal para YouTube, cortes verticales para redes y versiones cuadradas para campañas.'
 ];
 
-// encuadre: punto de recorte en las tiras 3:4. soloGaleria: la foto ya corta
+// encuadre: punto de recorte en las tiras de fotos. soloGaleria: la foto ya corta
 // una cara en origen, así que solo aparece completa en la galería ampliada.
 export const FOTOS = [
   {
@@ -521,7 +521,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 61,
     imagen: './img/thake/1126127407.jpg',
-    imagenAlt: 'Cuatro amigos ríen en un selfi bajo el rótulo «so confident» de Spotahome',
+    imagenAlt: 'Dos manos ilustradas sostienen una nube sobre el fondo coral de Spotahome',
     resumen: 'Pieza de motion graphics pensada para explicar valor de producto con síntesis y ritmo visual.',
     detalle:
       'Motion graphics y postproducción para spot publicitario de marca lifestyle.\nJoshua Pillaca — Motion designer y editor de vídeo freelance en Madrid. Especializado en motion graphics, postproducción audiovisual, vídeo publicitario y contenido para marcas.\nStack: Adobe After Effects · Premiere Pro · Photoshop.\nContacto: joshua@thakestudio.es',
