@@ -45,8 +45,9 @@ export function renderInicio(raiz, ctx) {
   // La portada ya está en el HTML inicial. Solo se montan los bloques inferiores.
   raiz.querySelector('#heroBajada').textContent = ESTUDIO.bajada;
   raiz.querySelector('.inicio-cuerpo').innerHTML = `
-      <div class="cinta-creditos" aria-label="Clientes y proyectos seleccionados">
-        <div class="cinta-pista">
+      <div class="cinta-creditos">
+        <p class="sr-only">Clientes y proyectos seleccionados: ${esc(CREDITOS_CINTA.slice(0, -1).join(', '))}.</p>
+        <div class="cinta-pista" aria-hidden="true">
           ${cintaGrupo()}
           ${cintaGrupo()}
         </div>
@@ -68,7 +69,7 @@ export function renderInicio(raiz, ctx) {
               return `
                 <button type="button" class="poster-item ${slot.span} ${slot.offset}" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${i}">
                   <div class="poster-marco ${slot.ratio}">
-                    ${imagen(t.imagen, t.titulo, '(max-width: 980px) 90vw, 55vw')}
+                    ${imagen(t.imagen, t.imagenAlt, '(max-width: 980px) 90vw, 55vw')}
                     <span class="poster-tag">${esc(t.ratio)}</span>
                   </div>
                   <div class="poster-pie">

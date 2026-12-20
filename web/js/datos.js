@@ -469,6 +469,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 49,
     imagen: './img/thake/1126130504.jpg',
+    imagenAlt: 'Boxeador en penumbra, con guantes, durante la preparación de La Velada del Año V',
     resumen:
       'Cobertura y creación de material audiovisual exclusivo en uno de los mayores eventos digitales de habla hispana.',
     detalle:
@@ -486,6 +487,7 @@ export const TRABAJOS = [
     ratio: '9:16',
     duracion: 73,
     imagen: './img/thake/1126127436.jpg',
+    imagenAlt: 'Creador con gorra verde que habla a cámara en un salón, en la pieza para LG UltraGear',
     resumen: 'Pieza de marca para redes sociales que une humor, ritmo de creador e integración natural de producto.',
     detalle:
       'Producción vertical orientada a retención y compartidos, cuidando el gancho de apertura, el audio limpio y la identidad visual de la campaña sin perder frescura.',
@@ -502,6 +504,7 @@ export const TRABAJOS = [
     ratio: '9:16',
     duracion: 68,
     imagen: './img/thake/1128125527.jpg',
+    imagenAlt: 'Flavia Borjes sonríe con su libro «Emigrar con éxito» en una librería Casa del Libro',
     resumen: 'Branded content editorial en formato vertical con tono cercano y acabado cinematográfico.',
     detalle:
       'Narrativa cálida centrada en la recomendación auténtica y la textura visual, diseñada para destacar en feed manteniendo coherencia con la voz de la marca.',
@@ -518,6 +521,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 61,
     imagen: './img/thake/1126127407.jpg',
+    imagenAlt: 'Cuatro amigos ríen en un selfi bajo el rótulo «so confident» de Spotahome',
     resumen: 'Pieza de motion graphics pensada para explicar valor de producto con síntesis y ritmo visual.',
     detalle:
       'Motion graphics y postproducción para spot publicitario de marca lifestyle.\nJoshua Pillaca — Motion designer y editor de vídeo freelance en Madrid. Especializado en motion graphics, postproducción audiovisual, vídeo publicitario y contenido para marcas.\nStack: Adobe After Effects · Premiere Pro · Photoshop.\nContacto: joshua@thakestudio.es',
@@ -534,6 +538,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 64,
     imagen: './img/thake/1126127460.jpg',
+    imagenAlt: 'Ilustración animada de plantas en macetas con el título de Flairosol Batlle',
     resumen: 'Spot animado de producto con foco en beneficios clave y consistencia de marca.',
     detalle:
       'Vídeo explainer animado para producto de gran consumo. Concepto visual, ilustración y animación motion graphics.\nJoshua Pillaca — Motion designer y editor de vídeo freelance en Madrid. Especializado en motion graphics, animación 2D, vídeo explainer y contenido audiovisual para marcas.\nStack: Adobe After Effects · Illustrator · Premiere Pro.\nContacto: joshua@thakestudio.es',
@@ -550,6 +555,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 31,
     imagen: './img/thake/1126128377.jpg',
+    imagenAlt: 'Rodaje en una pista de pádel: un modelo en tumbona ante el cartel «Best Deals»',
     resumen: 'Anuncio estacional ágil con enfoque directo en conversión y lectura rápida de oferta.',
     detalle:
       'Montaje enérgico preparado para campañas pagadas con variaciones de inicio para optimizar el rendimiento en redes.',
@@ -566,6 +572,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 119,
     imagen: './img/thake/1126127490.jpg',
+    imagenAlt: 'Abby, con trenzas y camiseta de Heretics, sobre una postal con su nombre',
     resumen: 'ABBY y Heretics en una pieza audiovisual para Vertical.',
     detalle: 'Una producción en la que se combinan la imagen de Abby y el universo visual de Heretics.',
     entregables: ['Producción audiovisual', 'Montaje', 'Postproducción'],
@@ -581,6 +588,7 @@ export const TRABAJOS = [
     ratio: '2:1',
     duracion: 246,
     imagen: './img/thake/1126124638.jpg',
+    imagenAlt: 'Mujer con vestido rojo de lentejuelas en un plano oscuro del videoclip Mujer cansada',
     resumen: 'Videoclip de Mujer cansada, de Jenn Ríos.',
     detalle:
       'Trabajo de atmósfera, interpretación natural y luz contenida para conectar con el espectador desde el silencio y el ritmo.',
@@ -597,6 +605,7 @@ export const TRABAJOS = [
     ratio: 'Fotografía',
     duracion: 0,
     imagen: './img/thake/adr03214.jpg',
+    imagenAlt: 'Operadora con gafas de sol y cámara al hombro en una terraza de Madrid',
     resumen: 'El rodaje visto desde el otro lado de la cámara.',
     detalle:
       'Una selección de fotografías de los preparativos, los equipos y las personas que hacen posible cada plano. En Madrid hemos trabajado en proyectos de pádel, gastronomía, graduaciones y campañas de marca.',

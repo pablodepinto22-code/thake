@@ -89,3 +89,37 @@ test('las tiras de fotos recortadas no usan fotos que cortan caras en origen', (
   }
   assert.match(inicio, /style="object-position:50% 0%"/);
 });
+
+test('los atributos ARIA siguen el patrón de cada control', () => {
+  assert.doesNotMatch(inicio, /<div class="cinta-creditos"[^>]*aria-label/);
+  assert.match(inicio, /<p class="sr-only">Clientes y proyectos seleccionados: /);
+  const raiz = {};
+  renderServicios(raiz, { ...ctx, ui: { servTab: 'motion' } });
+  const tabs = [...raiz.innerHTML.matchAll(/<button [^>]*role="tab"[^>]*>/g)].map(m => m[0]);
+  assert.equal(tabs.length, datos.SERVICIOS.length);
+  for (const tab of tabs) {
+    assert.match(tab, /aria-controls="servContenido"/);
+    assert.match(tab, /aria-selected="true"/.test(tab) ? /tabindex="0"/ : /tabindex="-1"/);
+  }
+  assert.match(raiz.innerHTML, /id="servContenido" role="tabpanel" aria-labelledby="tab-motion"/);
+});
+
+test('las fotos de proyecto tienen un alt que describe la imagen', () => {
+  const html = [inicio, ...['cinta', 'galeria'].map(modo => pintarGrid(datos.TRABAJOS, { ...ctx, modo }))].join('');
+  for (const t of datos.TRABAJOS) {
+    assert.ok(t.imagenAlt && t.imagenAlt !== t.titulo && t.imagenAlt.length > 30, t.id);
+    assert.ok(html.includes(`alt="${esc(t.imagenAlt)}"`), t.id);
+  }
+});
+
+test('la numeración queda reservada a proyectos e índice', () => {
+  const estudio = {};
+  renderEstudio(estudio, ctx);
+  const servicios = {};
+  renderServicios(servicios, { ...ctx, ui: { servTab: 'produccion' } });
+  const cinta = pintarGrid(datos.TRABAJOS, { ...ctx, modo: 'cinta' });
+  for (const html of [inicio, estudio.innerHTML, servicios.innerHTML, cinta, pintarMenuMovil(true)]) {
+    assert.doesNotMatch(html, /class="etiqueta">0\d|Capítulo|ROLLO|FOTOGRAMA|menu-num|<strong>0\d<\/strong>/);
+  }
+  assert.match(cinta, /id="cintaContador">01 \/ 09</);
+});

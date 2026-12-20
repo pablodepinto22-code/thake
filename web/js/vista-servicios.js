@@ -24,14 +24,14 @@ export function renderServicios(raiz, ctx) {
       <div class="tabs-linea" role="tablist" aria-label="Disciplinas de Thake Studio">
         ${SERVICIOS.map(s => `
           <button type="button" class="tab-btn${s.id === actual.id ? ' activo' : ''}"
-            role="tab" aria-selected="${s.id === actual.id}"
-            data-serv-tab="${esc(s.id)}">
+            role="tab" id="tab-${esc(s.id)}" aria-selected="${s.id === actual.id}" aria-controls="servContenido"
+            tabindex="${s.id === actual.id ? 0 : -1}" data-serv-tab="${esc(s.id)}">
             ${esc(s.nombre)}
           </button>
         `).join('')}
       </div>
 
-      <div id="servContenido">
+      <div id="servContenido" role="tabpanel" aria-labelledby="tab-${esc(actual.id)}">
         <div class="serv-ctas serv-ctas-inicio">
           <button type="button" class="btn btn-primario" data-presupuesto-serv="${esc(actual.id)}">
             Solicita tu presupuesto ${ico('diagonal')}

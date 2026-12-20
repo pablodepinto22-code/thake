@@ -45,7 +45,7 @@ export function renderContacto(raiz, ctx) {
       <div class="contacto-grid">
         <section class="callsheet" aria-labelledby="titBrief">
           <div class="callsheet-cab">
-            <span>Hoja de producción · 01</span>
+            <span>Hoja de producción</span>
             <span>MAD · 40.4°N</span>
           </div>
           <h2 id="titBrief">Briefing orientativo</h2>
@@ -116,7 +116,7 @@ export function renderContacto(raiz, ctx) {
         <div>
           <section class="callsheet" aria-labelledby="titFormContacto">
             <div class="callsheet-cab">
-              <span>Envío directo · 02</span>
+              <span>Envío directo</span>
               <span>Correo · WhatsApp</span>
             </div>
             <h2 id="titFormContacto">Cuéntanos la idea</h2>
@@ -147,9 +147,9 @@ export function renderContacto(raiz, ctx) {
                 <span>He leído y acepto la <button type="button" class="link-inline" data-ir-legal="privacidad">política de privacidad</button>.</span>
               </label>
 
-              ${ui.contactoError ? `<p class="form-error" role="alert">${esc(ui.contactoError)}</p>` : ''}
+              ${ui.contactoError ? `<p class="form-error" role="alert" tabindex="-1">${esc(ui.contactoError)}</p>` : ''}
               ${ui.contactoOk ? `
-                <div class="form-ok" role="status">
+                <div class="form-ok" role="status" tabindex="-1">
                   <p>${esc(ui.contactoOk)}</p>
                   <div class="serv-ctas" style="margin-top:12px">
                     <a class="btn btn-primario btn-sm" href="${esc(mailHref)}">${ico('correo')}<span>Abrir en correo</span></a>

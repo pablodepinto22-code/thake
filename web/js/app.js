@@ -275,11 +275,23 @@ function enlazarCintaFilm() {
   actualizarIndicadorCinta(pista);
 }
 
+// Cada vista se repinta con innerHTML: el control que tenía el foco se busca
+// por su id o su data-* en el HTML nuevo para que el teclado no lo pierda.
+const CLAVES_FOCO = ['data-trab-cat', 'data-trab-modo', 'data-serv-tab', 'data-legal-tab', 'data-cinta-dir', 'data-limpiar-filtros'];
+function claveFoco(el) {
+  if (el.id) return `#${CSS.escape(el.id)}`;
+  const attr = CLAVES_FOCO.find(a => el.hasAttribute(a));
+  return attr ? `[${attr}="${CSS.escape(el.getAttribute(attr))}"]` : '';
+}
+
 function pintarVistaActual() {
   const sec = $(`section.vista[data-vista="${ui.vista}"]`);
   if (!sec) return;
   document.documentElement.classList.toggle('desplazado', window.scrollY > 0);
+  const activo = document.activeElement;
+  const clave = activo && sec.contains(activo) ? claveFoco(activo) : '';
   RENDERERS[ui.vista]?.(sec, ctx);
+  if (clave) sec.querySelector(clave)?.focus({ preventScroll: true });
   if (ui.vista === 'inicio') {
     $('#giroCamara').value = 0;
     actualizarHeroScroll();
@@ -327,6 +339,12 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
     document.documentElement.dataset.vista = vista;
     actualizarNavActiva();
     pintarVistaActual();
+    // Si el botón pulsado era de la vista anterior (ahora oculta), el foco pasa
+    // al contenido nuevo; los enlaces de cabecera y pie lo conservan.
+    const foco = document.activeElement;
+    const main = $('#contenido');
+    const fuera = foco && main?.contains(foco) && !$(`section.vista[data-vista="${vista}"]`)?.contains(foco);
+    if (!foco || foco === document.body || fuera) main?.focus({ preventScroll: true });
   };
 
   const main = $('#contenido');
@@ -775,6 +793,7 @@ function enlazarEventos() {
         mostrarToast('Hoja de producción lista.');
       }
       pintarVistaActual();
+      $('#formContacto :is(.form-error, .form-ok)')?.focus();
       return;
     }
 
@@ -802,6 +821,18 @@ function enlazarEventos() {
   });
 
   window.addEventListener('keydown', e => {
+    // Pestañas: flechas, Inicio y Fin mueven el foco y activan la pestaña.
+    const tab = e.target.closest?.('[role="tab"]');
+    if (tab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+      const i = tabs.indexOf(tab);
+      const sig = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1
+        : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      e.preventDefault();
+      tabs[sig].focus();
+      tabs[sig].click();
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirPaleta(); }
     if (e.key === 'Escape') {
       if ($('#modalPaleta')?.open) {

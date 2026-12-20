@@ -62,9 +62,10 @@ html.con-intro .intro {
   to { transform: scaleX(1); }
 }
 
+/* Solo transform: la animación se compone en GPU. */
 @keyframes introTelon {
-  0%, 44% { clip-path: inset(0); }
-  100% { clip-path: inset(0 0 100% 0); visibility: hidden; }
+  0%, 44% { transform: none; }
+  100% { transform: translate3d(0, -100%, 0); }
 }
 
 /* La portada conserva el scroll nativo. El mismo recorrido gobierna la

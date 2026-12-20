@@ -25,19 +25,19 @@ export function renderTrabajos(raiz, ctx) {
       </div>
 
       <div class="archivo-barra">
-        <div class="tabs-linea" role="tablist" aria-label="Filtrar proyectos por categoría">
+        <div class="tabs-linea" role="group" aria-label="Filtrar proyectos por categoría">
           ${CATEGORIAS_TRABAJOS.map(c => `
             <button type="button" class="tab-btn${c.id === ui.trabCat ? ' activo' : ''}"
-              role="tab" aria-selected="${c.id === ui.trabCat}"
+              aria-pressed="${c.id === ui.trabCat}" aria-controls="gridTrabajos"
               data-trab-cat="${esc(c.id)}">${esc(c.nombre)}</button>
           `).join('')}
         </div>
 
         <div class="archivo-ctrls">
           <div class="modo-switch" role="group" aria-label="Modo de visualización">
-            <button type="button" class="modo-btn${ui.trabModo === 'cinta' ? ' activo' : ''}" data-trab-modo="cinta">Cinta 35mm</button>
-            <button type="button" class="modo-btn${ui.trabModo === 'galeria' ? ' activo' : ''}" data-trab-modo="galeria">Cuadrícula</button>
-            <button type="button" class="modo-btn${ui.trabModo === 'indice' ? ' activo' : ''}" data-trab-modo="indice">Índice</button>
+            ${[['cinta', 'Cinta 35mm'], ['galeria', 'Cuadrícula'], ['indice', 'Índice']].map(([id, nombre]) => `
+              <button type="button" class="modo-btn${ui.trabModo === id ? ' activo' : ''}" aria-pressed="${ui.trabModo === id}"
+                aria-controls="gridTrabajos" data-trab-modo="${id}">${nombre}</button>`).join('')}
           </div>
 
           <label class="busca-wrap">
@@ -90,7 +90,7 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
                 data-abrir-proyecto="${esc(t.id)}"
                 data-foco-3d="${i}"
                 data-film-idx="${i}">
-                <div class="film-borde">
+                <div class="film-borde" aria-hidden="true">
                   ${sprocketRow}
                   <div class="film-edge-txt mono">
                     <span>THAKE 5222</span>
@@ -99,7 +99,7 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
                   </div>
                 </div>
                 <div class="film-frame">
-                  ${imagen(t.imagen, t.titulo, '(max-width: 700px) 82vw, 42vw')}
+                  ${imagen(t.imagen, t.imagenAlt, '(max-width: 700px) 82vw, 42vw')}
                   <div class="film-info">
                     <div class="film-info-top">
                       <span class="mono">${num}</span>
@@ -108,7 +108,7 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
                     <p>${esc(t.cliente)}</p>
                   </div>
                 </div>
-                <div class="film-borde">
+                <div class="film-borde" aria-hidden="true">
                   <div class="film-edge-txt mono">
                     <span>▸ ${esc(t.anio)} · 24 FPS</span>
                     <span>VER FICHA ↗</span>
@@ -135,7 +135,7 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
       ${lista.map((t, i) => `
         <button type="button" class="poster-item" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${i}">
           <div class="poster-marco poster-ratio-cine">
-            ${imagen(t.imagen, t.titulo, '(max-width: 700px) 90vw, 42vw')}
+            ${imagen(t.imagen, t.imagenAlt, '(max-width: 700px) 90vw, 42vw')}
             <span class="poster-tag">${esc(t.ratio)}</span>
           </div>
           <div class="poster-pie">
