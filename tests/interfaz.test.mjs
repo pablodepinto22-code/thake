@@ -7,7 +7,7 @@ import { esc, formatoDuracion } from '../web/js/sec-comun.js';
 import { renderInicio } from '../web/js/vista-inicio.js';
 import { renderServicios } from '../web/js/vista-servicios.js';
 import { renderEstudio } from '../web/js/vista-estudio.js';
-import { pintarGrid } from '../web/js/vista-trabajos.js';
+import { pintarGrid, renderTrabajos } from '../web/js/vista-trabajos.js';
 import { pintarMenuMovil } from '../web/js/menu-movil.js';
 
 const pagina = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
@@ -72,4 +72,60 @@ test('todas las imágenes tienen dimensiones y las variantes locales existen', (
       assert.ok(statSync(new URL('../web/' + ruta, import.meta.url)).size > 0);
     }
   }
+});
+
+test('los créditos se anuncian una sola vez y el eslogan solo aparece en la portada', () => {
+  assert.match(inicio, /<section class="cinta-creditos" aria-label="Clientes y proyectos seleccionados">/);
+  assert.equal(inicio.match(/class="cinta-grupo"/g).length, 2);
+  assert.equal(inicio.match(/class="cinta-grupo" aria-hidden="true"/g).length, 1);
+  const contenido = (pagina.split('<main')[1] + inicio).replace(/<[^>]+>/g, '');
+  assert.equal(contenido.match(/historias que se quedan/gi).length, 1);
+});
+
+test('la pestaña activa es la única tabulable y da nombre al panel de su disciplina', () => {
+  for (const { id } of datos.SERVICIOS) {
+    const raiz = {};
+    renderServicios(raiz, { ...ctx, ui: { servTab: id } });
+    const html = raiz.innerHTML;
+    const tabs = [...html.matchAll(/<button[^>]+role="tab"[^>]+>/g)].map(m => m[0]);
+    assert.equal(tabs.length, datos.SERVICIOS.length);
+    for (const tab of tabs) {
+      const activa = tab.includes(`data-serv-tab="${id}"`);
+      assert.ok(tab.includes(`aria-selected="${activa}"`));
+      assert.ok(tab.includes(`tabindex="${activa ? 0 : -1}"`));
+      assert.ok(tab.includes('aria-controls="servContenido"'));
+    }
+    assert.ok(html.includes(`role="tabpanel" aria-labelledby="servTab-${id}"`));
+    assert.doesNotMatch(html, /Capítulo \d|<strong>0\d<\/strong>/);
+  }
+});
+
+test('los filtros indican la categoría y el modo actuales sin duplicar la numeración', () => {
+  for (const modo of ['cinta', 'galeria', 'indice']) {
+    const raiz = {};
+    renderTrabajos(raiz, { ...ctx, ui: { trabCat: 'motion', trabModo: modo, trabBusca: '' } });
+    const controles = [...raiz.innerHTML.matchAll(/<button[^>]+aria-pressed="true"[^>]*>/g)].map(m => m[0]);
+    assert.equal(controles.length, 2);
+    assert.ok(controles.some(b => b.includes('data-trab-cat="motion"')));
+    assert.ok(controles.some(b => b.includes(`data-trab-modo="${modo}"`)));
+    assert.doesNotMatch(raiz.innerHTML, /ROLLO 01|FOTOGRAMA 01|Capítulo 0/);
+  }
+});
+
+test('las tres vistas de proyectos usan descripciones de las imágenes distintas del título', () => {
+  for (const modo of ['cinta', 'galeria', 'indice']) {
+    const html = pintarGrid(datos.TRABAJOS, { ...ctx, modo });
+    for (const t of datos.TRABAJOS) {
+      assert.ok(t.imagenAlt && t.imagenAlt !== t.titulo);
+      assert.ok(html.includes(`alt="${esc(t.imagenAlt)}"`));
+    }
+  }
+});
+
+test('la portada conserva el recorrido de cámara original y respeta el movimiento reducido', () => {
+  const portada = readFileSync(new URL('../web/css/relato.css', import.meta.url), 'utf8');
+  assert.match(portada, /\.hero-scroll-escena\s*\{[^}]*height:\s*calc\(206svh - var\(--h-cab\)\)/);
+  const reducido = portada.split('@media (prefers-reduced-motion: reduce)')[1];
+  assert.match(reducido, /\.hero-scroll-escena\s*\{\s*height: auto/);
+  assert.match(reducido, /\.hero-sticky\s*\{\s*position: relative/);
 });

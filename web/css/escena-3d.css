@@ -42,16 +42,24 @@ html.escena-interactiva .escena-lienzo { opacity: 1; }
   transition: opacity 400ms ease;
 }
 html[data-vista="inicio"] .escena-velo { opacity: var(--velo-portada,0); }
-/* El fondo de lectura es opaco desde el primer fotograma, incluso si WebGL
-   termina de cargar después. Durante el viaje queda libre la óptica. */
-html:is([data-vista="servicios"],[data-vista="estudio"],[data-vista="contacto"]):not(.viajando-camara) .escena-velo {
-  opacity: 1;
-  transition: none;
-}
-html:is([data-vista="servicios"],[data-vista="estudio"]):not(.viajando-camara) .escena-velo {
-  background: radial-gradient(ellipse at 92% 8%, color-mix(in srgb, var(--acento) 6%, var(--bg)), var(--bg) 60%);
-}
 html.viajando-camara .escena-velo { opacity: .12; }
+
+/* El velo de la cámara mantiene sus 400 ms de fundido. La capa de lectura
+   ya está presente al cargar una sección directamente. Al navegar, se
+   retira al instante y vuelve solo después de que termine el fundido. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg);
+  pointer-events: none;
+  opacity: 0;
+}
+html:is([data-vista="trabajos"],[data-vista="servicios"],[data-vista="estudio"],[data-vista="contacto"]):not(.viajando-camara) body::before {
+  opacity: 1;
+  transition: opacity 160ms ease 400ms;
+}
 
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px) {
   .fondo-plato {

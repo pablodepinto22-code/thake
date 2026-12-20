@@ -34,7 +34,6 @@ export function pintarMenuMovil(esMovil) {
         ${secciones.map(([vista, nombre, imagen, ancho, alto], i) => `
           <a class="menu-plano" href="#${esc(vista)}" data-ir="${esc(vista)}" data-nav-vista="${esc(vista)}"
             style="--orden: ${esc(i)}">
-            <span class="menu-num" aria-hidden="true">0${esc(i + 1)}</span>
             <span class="menu-nombre">${esc(nombre)}</span>
             <span class="menu-foto"><img src="${esc(imagen)}" width="${esc(ancho)}" height="${esc(alto)}" loading="${esc(carga)}" fetchpriority="low" decoding="async" alt=""></span>
             ${ico('diagonal')}

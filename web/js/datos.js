@@ -180,7 +180,7 @@ export const SERVICIOS = [
     corto: 'Spots, vídeo corporativo, branded content y eventos con dirección completa.',
     titulo: 'Producción audiovisual en Madrid',
     descripcion:
-      'Cuando buscas producción audiovisual en Madrid no necesitas un catálogo infinito: necesitas resultados. En Thake Studio, dos hermanos al mando, vivimos la imagen desde dentro. Unimos creatividad y método para que tu marca conecte, convenza y convierta. Somos productora audiovisual y agencia de vídeo especializada en marketing de contenidos con una idea sencilla: cada plano debe mover a la acción. Si quieres realización de vídeos que generen negocio, estás en casa.',
+      'Antes de rodar, nos sentamos contigo y ponemos la idea por escrito. Si vas a lanzar un producto, por ejemplo, decidimos juntos qué merece un primer plano y qué se entiende mejor al verlo en uso. Con ese guion preparamos el rodaje y las versiones que necesitas para cada canal.',
     imagen: './img/thake/adr05237.jpg',
     imagenAlt: 'Claqueta frente al objetivo en un rodaje de interior',
     entregables: ['16:9 · Máster', '9:16 · Social', 'Color grading', 'Mezcla de audio', 'Guion y storyboard'],
@@ -457,6 +457,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 49,
     imagen: './img/thake/1126130504.jpg',
+    imagenAlt: 'Pereira entrena frente a un saco de boxeo a contraluz',
     resumen:
       'Cobertura y creación de material audiovisual exclusivo en uno de los mayores eventos digitales de habla hispana.',
     detalle:
@@ -474,6 +475,7 @@ export const TRABAJOS = [
     ratio: '9:16',
     duracion: 73,
     imagen: './img/thake/1126127436.jpg',
+    imagenAlt: 'Pereira con gorra verde y camiseta blanca en la pieza de LG',
     resumen: 'Pieza de marca para redes sociales que une humor, ritmo de creador e integración natural de producto.',
     detalle:
       'Producción vertical orientada a retención y compartidos, cuidando el gancho de apertura, el audio limpio y la identidad visual de la campaña sin perder frescura.',
@@ -490,6 +492,7 @@ export const TRABAJOS = [
     ratio: '9:16',
     duracion: 68,
     imagen: './img/thake/1128125527.jpg',
+    imagenAlt: 'Flavia Borjes muestra un libro ante las estanterías de la librería',
     resumen: 'Branded content editorial en formato vertical con tono cercano y acabado cinematográfico.',
     detalle:
       'Narrativa cálida centrada en la recomendación auténtica y la textura visual, diseñada para destacar en feed manteniendo coherencia con la voz de la marca.',
@@ -506,6 +509,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 61,
     imagen: './img/thake/1126127407.jpg',
+    imagenAlt: 'Dos manos ilustradas sostienen una nube sobre el fondo coral de Spotahome',
     resumen: 'Pieza de motion graphics pensada para explicar valor de producto con síntesis y ritmo visual.',
     detalle:
       'Motion graphics y postproducción para spot publicitario de marca lifestyle.\nJoshua Pillaca — Motion designer y editor de vídeo freelance en Madrid. Especializado en motion graphics, postproducción audiovisual, vídeo publicitario y contenido para marcas.\nStack: Adobe After Effects · Premiere Pro · Photoshop.\nContacto: joshua@thakestudio.es',
@@ -522,6 +526,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 64,
     imagen: './img/thake/1126127460.jpg',
+    imagenAlt: 'Flores y cactus ilustrados en la animación de Flairosol Batlle',
     resumen: 'Spot animado de producto con foco en beneficios clave y consistencia de marca.',
     detalle:
       'Vídeo explainer animado para producto de gran consumo. Concepto visual, ilustración y animación motion graphics.\nJoshua Pillaca — Motion designer y editor de vídeo freelance en Madrid. Especializado en motion graphics, animación 2D, vídeo explainer y contenido audiovisual para marcas.\nStack: Adobe After Effects · Illustrator · Premiere Pro.\nContacto: joshua@thakestudio.es',
@@ -538,6 +543,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 31,
     imagen: './img/thake/1126128377.jpg',
+    imagenAlt: 'Dos jugadores descansan al sol en una pista de pádel',
     resumen: 'Anuncio estacional ágil con enfoque directo en conversión y lectura rápida de oferta.',
     detalle:
       'Montaje enérgico preparado para campañas pagadas con variaciones de inicio para optimizar el rendimiento en redes.',
@@ -554,6 +560,7 @@ export const TRABAJOS = [
     ratio: '16:9',
     duracion: 119,
     imagen: './img/thake/1126127490.jpg',
+    imagenAlt: 'Abby con la camiseta de Heretics en el centro de una postal',
     resumen: 'ABBY y Heretics en una pieza audiovisual para Vertical.',
     detalle: 'Una producción en la que se combinan la imagen de Abby y el universo visual de Heretics.',
     entregables: ['Producción audiovisual', 'Montaje', 'Postproducción'],
@@ -569,6 +576,7 @@ export const TRABAJOS = [
     ratio: '2:1',
     duracion: 246,
     imagen: './img/thake/1126124638.jpg',
+    imagenAlt: 'Jenn Ríos canta ante dos focos rojos en el videoclip de Mujer cansada',
     resumen: 'Videoclip de Mujer cansada, de Jenn Ríos.',
     detalle:
       'Trabajo de atmósfera, interpretación natural y luz contenida para conectar con el espectador desde el silencio y el ritmo.',
@@ -585,6 +593,7 @@ export const TRABAJOS = [
     ratio: 'Fotografía',
     duracion: 0,
     imagen: './img/thake/adr03214.jpg',
+    imagenAlt: 'Operadora con una cámara de cine en una terraza',
     resumen: 'El rodaje visto desde el otro lado de la cámara.',
     detalle:
       'Una selección de fotografías de los preparativos, los equipos y las personas que hacen posible cada plano. En Madrid hemos trabajado en proyectos de pádel, gastronomía, graduaciones y campañas de marca.',

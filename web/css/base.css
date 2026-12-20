@@ -27,7 +27,7 @@
   --surf-3: #28282a;
   --texto: #f8f7f4;
   --texto-2: #c6c5c6;
-  --mutado: #bbbabd;
+  --mutado: #c4c3c6;
   --acento: #ff5226;
   --acento-texto: #110b08;
   --borde: rgb(255 255 255 / 15%);
@@ -54,7 +54,7 @@ html[data-theme="light"] {
   --surf-3: #dad8d3;
   --texto: #111113;
   --texto-2: #434346;
-  --mutado: #535156;
+  --mutado: #434147;
   --acento: #cf380f;
   --acento-texto: #fff;
   --borde: rgb(13 10 5 / 16%);
@@ -101,6 +101,7 @@ body {
   z-index: 900;
   pointer-events: none;
   opacity: 0.036;
+  background-size: 200px 200px;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   mix-blend-mode: overlay;
 }
@@ -494,7 +495,6 @@ html[data-vista="legal"] .vista[data-vista="legal"] {
 }
 
 .input:focus, .textarea:focus, .select:focus {
-  outline: none;
   border-color: var(--acento);
 }
 

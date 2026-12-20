@@ -24,7 +24,7 @@ const CREDITOS_CINTA = [
 ];
 
 const POSTER_SLOTS = [
-  { span: 'poster-span-8', ratio: 'poster-ratio-scope', offset: '' },
+  { span: 'poster-span-8', ratio: 'poster-ratio-cine', offset: '' },
   { span: 'poster-span-4', ratio: 'poster-ratio-tall', offset: 'poster-offset' },
   { span: 'poster-span-5', ratio: 'poster-ratio-tall', offset: '' },
   { span: 'poster-span-7', ratio: 'poster-ratio-cine', offset: 'poster-offset' }
@@ -36,28 +36,28 @@ export function renderInicio(raiz, ctx) {
   const destacados = TRABAJOS.filter(t => t.destacado).slice(0, 4);
 
   const resto = TRABAJOS.filter(t => !destacados.includes(t));
-  const cintaGrupo = () => `
-    <div class="cinta-grupo" aria-hidden="true">
-      ${CREDITOS_CINTA.map(c => `<span>${esc(c)}</span><span class="cinta-sep">/</span>`).join('')}
+  const cintaGrupo = (copia = false) => `
+    <div class="cinta-grupo"${copia ? ' aria-hidden="true"' : ''}>
+      ${CREDITOS_CINTA.map(c => `<span>${esc(c)}</span><span class="cinta-sep" aria-hidden="true">/</span>`).join('')}
     </div>
   `;
 
   // La portada ya está en el HTML inicial. Solo se montan los bloques inferiores.
   raiz.querySelector('#heroBajada').textContent = ESTUDIO.bajada;
   raiz.querySelector('.inicio-cuerpo').innerHTML = `
-      <div class="cinta-creditos" aria-label="Clientes y proyectos seleccionados">
+      <section class="cinta-creditos" aria-label="Clientes y proyectos seleccionados">
         <div class="cinta-pista">
           ${cintaGrupo()}
-          ${cintaGrupo()}
+          ${cintaGrupo(true)}
         </div>
-      </div>
+      </section>
 
       <div class="contenedor">
         <section class="bloque-sep" aria-labelledby="titSeleccion">
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">Selección de trabajos</span>
-              <h2 id="titSeleccion">Proyectos <span class="enfasis">destacados</span></h2>
+              <h2 id="titSeleccion" tabindex="-1">Proyectos <span class="enfasis">destacados</span></h2>
             </div>
             <button type="button" class="btn-texto" data-ir="trabajos">Ver todos (${TRABAJOS.length}) →</button>
           </div>
@@ -68,7 +68,7 @@ export function renderInicio(raiz, ctx) {
               return `
                 <button type="button" class="poster-item ${slot.span} ${slot.offset}" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${i}">
                   <div class="poster-marco ${slot.ratio}">
-                    ${imagen(t.imagen, t.titulo, '(max-width: 980px) 90vw, 55vw')}
+                    ${imagen(t.imagen, t.imagenAlt, '(max-width: 980px) 90vw, 55vw')}
                     <span class="poster-tag">${esc(t.ratio)}</span>
                   </div>
                   <div class="poster-pie">
@@ -104,7 +104,7 @@ export function renderInicio(raiz, ctx) {
           <div class="presentacion-estudio">
             ${datos.PRESENTACION.map(texto => `<p>${esc(texto)}</p>`).join('')}
           </div>
-          ${tiraFotos([0, 6, 8, 16, 5, 11])}
+          ${tiraFotos([20, 9, 12, 16, 10, 6])}
         </section>
 
         <section class="bloque-sep" aria-labelledby="titCaps">

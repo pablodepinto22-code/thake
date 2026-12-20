@@ -15,23 +15,24 @@ export function renderServicios(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">03 · Servicios · Madrid</span>
+          <span class="etiqueta">Servicios · Madrid</span>
           <h1>De la idea al <span class="enfasis">máster</span> final</h1>
-          <p>Producción, fotografía, animación 2D/3D y contenido vertical integrados bajo la misma dirección creativa.</p>
+          <p>¿Qué quieres que recuerde quien vea tu campaña? Partimos de esa idea y elegimos contigo cómo llevarla a la pantalla, con vídeo, fotografía o animación.</p>
         </div>
       </div>
 
       <div class="tabs-linea" role="tablist" aria-label="Disciplinas de Thake Studio">
         ${SERVICIOS.map(s => `
           <button type="button" class="tab-btn${s.id === actual.id ? ' activo' : ''}"
-            role="tab" aria-selected="${s.id === actual.id}"
+            id="servTab-${esc(s.id)}" role="tab" aria-controls="servContenido"
+            tabindex="${s.id === actual.id ? 0 : -1}" aria-selected="${s.id === actual.id}"
             data-serv-tab="${esc(s.id)}">
-            <span>${esc(s.numero)}</span><span>${esc(s.nombre)}</span>
+            ${esc(s.nombre)}
           </button>
         `).join('')}
       </div>
 
-      <div id="servContenido">
+      <div id="servContenido" role="tabpanel" aria-labelledby="servTab-${esc(actual.id)}">
         <div class="serv-ctas serv-ctas-inicio">
           <button type="button" class="btn btn-primario" data-presupuesto-serv="${esc(actual.id)}">
             Solicita tu presupuesto ${ico('diagonal')}
@@ -40,10 +41,9 @@ export function renderServicios(raiz, ctx) {
             Ver piezas de esta disciplina ${ico('flecha')}
           </button>
         </div>
-        ${actual.id === 'fotografia' ? tiraFotos([4, 1, 7, 9, 15, 13]) : piezasServicio(actual.id)}
+        ${actual.id === 'fotografia' ? tiraFotos([14, 4, 1, 9, 18, 13]) : piezasServicio(actual.id)}
         <div class="serv-intro-grid">
           <div>
-            <span class="etiqueta">Capítulo ${esc(actual.numero)} · ${esc(actual.nombre)}</span>
             <h2>${esc(actual.titulo)}</h2>
             <p>${esc(actual.descripcion)}</p>
             ${(actual.parrafos || []).map(texto => `<p>${esc(texto)}</p>`).join('')}
@@ -58,10 +58,9 @@ export function renderServicios(raiz, ctx) {
         </div>
 
         <div class="serv-lista-grid">
-          ${actual.subservicios.map((sub, i) => `
+          ${actual.subservicios.map(sub => `
             <details class="detalle-item">
               <summary>
-                <span class="mono" aria-hidden="true">${esc(String(i + 1).padStart(2, '0'))}</span>
                 <span class="detalle-titulo">${esc(sub.titulo)}</span>
                 <span class="detalle-resumen">${esc(sub.resumen)}</span>
                 ${ico('mas')}
@@ -80,14 +79,12 @@ export function renderServicios(raiz, ctx) {
           </div>
           ${actual.introProceso ? `<p class="proceso-intro">${esc(actual.introProceso)}</p>` : ''}
           <div class="proceso-grid">
-            ${actual.proceso ? actual.proceso.map((texto, i) => `
+            ${actual.proceso ? actual.proceso.map(texto => `
               <article class="proceso-paso">
-                <strong>0${i + 1}</strong>
                 <p>${esc(texto)}</p>
               </article>
             `).join('') : PROCESO_ESTUDIO.map(p => `
               <article class="proceso-paso">
-                <strong>${esc(p.numero)}</strong>
                 <h3>${esc(p.titulo)}</h3>
                 <p>${esc(p.texto)}</p>
               </article>

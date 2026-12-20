@@ -148,15 +148,21 @@ let cintaArrastro = false;
 
 function actualizarHeroScroll() {
   const raiz = document.documentElement;
-  raiz.classList.toggle('desplazado', window.scrollY > 0);
-  if (ui.vista !== 'inicio') return;
-  const hero = $('#heroScrollEscena');
+  const y = window.scrollY;
+  const hero = ui.vista === 'inicio' && $('#heroScrollEscena');
+  const p = hero && y > 0 && !sinMovimiento() ? calcularProgresoPortada(y, hero.offsetHeight, window.innerHeight) : 0;
+  raiz.classList.toggle('desplazado', y > 0);
   if (!hero) return;
-  const p = sinMovimiento() ? 0 : calcularProgresoPortada(window.scrollY, hero.offsetHeight, window.innerHeight);
   const op1 = Math.min(1, Math.max(0, 1 - (p - .03) / .32));
   const op2 = Math.min(1, Math.max(0, (p - .51) / .31));
   const f1 = $('#heroFase1');
   const f2 = $('#heroFase2');
+  // Si el plano que tenía el foco desaparece, la guía sigue siendo accesible.
+  if ((op1 < .1 && f1.contains(document.activeElement)) ||
+      (op2 < .1 && f2.contains(document.activeElement)) ||
+      (p >= .34 && document.activeElement?.closest('.control-orbita'))) {
+    $('[data-explorar]').focus({ preventScroll: true });
+  }
   f1.style.opacity = op1;
   f1.style.transform = `translate3d(0, ${(op1 - 1) * 46}px, 0)`;
   f1.inert = op1 < .1;
@@ -203,13 +209,9 @@ function actualizarIndicadorCinta(pista) {
   const maxScroll = Math.max(0, pista.scrollWidth - pista.clientWidth);
   const progreso = maxScroll > 0 ? Math.max(0, Math.min(1, pista.scrollLeft / maxScroll)) : 0;
   const idx = Math.min(total - 1, Math.round(progreso * Math.max(0, total - 1)));
-  const cont = $('#cintaContador');
-  if (cont) {
-    cont.textContent = `FOTOGRAMA ${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-  }
   const fill = $('#cintaProgFill');
   if (fill) {
-    fill.style.width = `${Math.max(10, Math.round((0.12 + progreso * 0.88) * 100))}%`;
+    fill.style.transform = `scaleX(${maxScroll ? .12 + progreso * .88 : 1})`;
   }
   window.dispatchEvent(new CustomEvent('thake:cinta', { detail: { progreso, indice: idx } }));
 }
@@ -275,14 +277,31 @@ function enlazarCintaFilm() {
   actualizarIndicadorCinta(pista);
 }
 
+// Filtrar y cambiar de formato conserva el control activo y la posición del cursor.
+function actualizarTrabajos() {
+  const grid = $('#gridTrabajos');
+  const lista = filtrarTrabajos(datos.TRABAJOS, { categoria: ui.trabCat, busqueda: ui.trabBusca });
+  grid.innerHTML = pintarGrid(lista, { esc, formatoDuracion, modo: ui.trabModo });
+  for (const boton of $$('[data-trab-cat], [data-trab-modo]')) {
+    const activo = boton.hasAttribute('data-trab-cat')
+      ? boton.dataset.trabCat === ui.trabCat
+      : boton.dataset.trabModo === ui.trabModo;
+    boton.classList.toggle('activo', activo);
+    boton.setAttribute('aria-pressed', String(activo));
+  }
+  enlazarCintaFilm();
+  animaciones.trasRender('trabajos');
+}
+
 function pintarVistaActual() {
   const sec = $(`section.vista[data-vista="${ui.vista}"]`);
   if (!sec) return;
-  document.documentElement.classList.toggle('desplazado', window.scrollY > 0);
+  // Medir la portada antes de insertar las galerías evita recalcular
+  // toda la página de forma síncrona después de montar las miniaturas.
+  actualizarHeroScroll();
   RENDERERS[ui.vista]?.(sec, ctx);
   if (ui.vista === 'inicio') {
     $('#giroCamara').value = 0;
-    actualizarHeroScroll();
     actualizarBoton3D();
   }
   if (ui.vista === 'trabajos') enlazarCintaFilm();
@@ -304,6 +323,7 @@ function restablecerFoco3D() {
 
 function navegar(destino, { empujarHash = true, extra = null } = {}) {
   cerrarMenuMovil();
+  for (const dialogo of $$('dialog[open]')) dialogo.close();
   restablecerFoco3D();
   const vistaAnterior = ui.vista;
   let vista = destino;
@@ -327,10 +347,12 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
     document.documentElement.dataset.vista = vista;
     actualizarNavActiva();
     pintarVistaActual();
+    main.focus({ preventScroll: true });
   };
 
   const main = $('#contenido');
   if (mismaVista && !extra && !ALIAS_HASH[destino]) {
+    main.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: sinMovimiento() ? 'auto' : 'smooth' });
     return;
   }
@@ -404,7 +426,7 @@ function abrirProyecto(id) {
   titulo.textContent = t.titulo;
   cuerpo.scrollTop = 0;
   cuerpo.innerHTML = `
-    ${t.vimeo ? portadaVideo(t) : tiraFotos([1, 4, 17, 0, 3, 5])}
+    ${t.vimeo ? portadaVideo(t) : tiraFotos([2, 1, 4, 17, 9, 20])}
     <p class="modal-obra-txt">${esc(t.resumen)}</p>
     <dl class="modal-obra-meta">
       <div><dt>Cliente / contexto</dt><dd>${esc(t.cliente)}</dd></div>
@@ -412,7 +434,7 @@ function abrirProyecto(id) {
       <div><dt>Duración / año</dt><dd>${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</dd></div>
     </dl>
     <p class="modal-obra-txt">${esc(t.detalle)}</p>
-    <div class="tags-plano" aria-label="Entregables">
+    <div class="tags-plano" role="group" aria-label="Entregables">
       ${t.entregables.map(e => `<span class="tag-plano">${esc(e)}</span>`).join('')}
     </div>
     <div class="modal-obra-pie">
@@ -503,11 +525,23 @@ function enlazarEventos() {
   document.addEventListener('click', async e => {
     const t = e.target;
 
+    if (t.closest('.skip-link')) {
+      e.preventDefault();
+      $('#contenido').focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
     if (t.closest('[data-explorar]')) {
       const hero = $('#heroScrollEscena');
       const final = hero.offsetHeight - window.innerHeight;
       if (sinMovimiento() || window.scrollY >= final * .9) {
+        if (e.detail === 0) $('#titSeleccion').focus({ preventScroll: true });
         animaciones.desplazarA($('.inicio-cuerpo'));
+      } else if (e.detail === 0) {
+        window.scrollTo({ top: final, behavior: 'instant' });
+        actualizarHeroScroll();
+        $('#heroFase2 button').focus({ preventScroll: true });
       } else {
         window.scrollTo({ top: final, behavior: 'smooth' });
       }
@@ -534,6 +568,7 @@ function enlazarEventos() {
       ui.servTab = btnServTab.dataset.servTab;
       if (location.hash !== `#${ui.servTab}`) history.pushState(null, '', `#${ui.servTab}`);
       pintarVistaActual();
+      document.getElementById(btnServTab.id).focus();
       animaciones.contenido($('#servContenido'));
       return;
     }
@@ -555,7 +590,7 @@ function enlazarEventos() {
     const btnTrabCat = t.closest('[data-trab-cat]');
     if (btnTrabCat) {
       ui.trabCat = btnTrabCat.dataset.trabCat;
-      pintarVistaActual();
+      actualizarTrabajos();
       animaciones.contenido($('#gridTrabajos'));
       return;
     }
@@ -563,7 +598,7 @@ function enlazarEventos() {
     const btnTrabModo = t.closest('[data-trab-modo]');
     if (btnTrabModo) {
       ui.trabModo = btnTrabModo.dataset.trabModo;
-      pintarVistaActual();
+      actualizarTrabajos();
       animaciones.contenido($('#gridTrabajos'));
       return;
     }
@@ -571,7 +606,9 @@ function enlazarEventos() {
     if (t.closest('[data-limpiar-filtros]')) {
       ui.trabCat = 'todas';
       ui.trabBusca = '';
-      pintarVistaActual();
+      $('#inputBuscaTrabajo').value = '';
+      actualizarTrabajos();
+      $('#inputBuscaTrabajo').focus();
       return;
     }
 
@@ -614,6 +651,7 @@ function enlazarEventos() {
       ui.legalTab = btnLegalTab.dataset.legalTab;
       if (location.hash !== `#${ui.legalTab}`) history.pushState(null, '', `#${ui.legalTab}`);
       pintarVistaActual();
+      document.getElementById(btnLegalTab.id).focus();
       animaciones.contenido($('#legalContenido'));
       return;
     }
@@ -735,12 +773,7 @@ function enlazarEventos() {
   document.addEventListener('input', e => {
     if (e.target.id === 'inputBuscaTrabajo') {
       ui.trabBusca = e.target.value;
-      const grid = $('#gridTrabajos');
-      if (grid) {
-        const lista = filtrarTrabajos(datos.TRABAJOS, { categoria: ui.trabCat, busqueda: ui.trabBusca });
-        grid.innerHTML = pintarGrid(lista, { esc, formatoDuracion, modo: ui.trabModo });
-        enlazarCintaFilm();
-      }
+      actualizarTrabajos();
       return;
     }
     if (e.target.id === 'paletaInput') { pintarPaleta(e.target.value); return; }
@@ -775,6 +808,7 @@ function enlazarEventos() {
         mostrarToast('Hoja de producción lista.');
       }
       pintarVistaActual();
+      $('#formContacto [role="alert"], #formContacto [role="status"]').focus();
       return;
     }
 
@@ -802,6 +836,16 @@ function enlazarEventos() {
   });
 
   window.addEventListener('keydown', e => {
+    const tab = e.target.closest?.('[role="tab"]');
+    if (tab && !e.altKey && !e.metaKey && !e.ctrlKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const lista = $$('[role="tab"]', tab.closest('[role="tablist"]'));
+      const paso = e.key === 'ArrowRight' ? 1 : -1;
+      const siguiente = (lista.indexOf(tab) + paso + lista.length) % lista.length;
+      const indice = e.key === 'Home' ? 0 : e.key === 'End' ? lista.length - 1 : siguiente;
+      lista[indice].click();
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirPaleta(); }
     if (e.key === 'Escape') {
       if ($('#modalPaleta')?.open) {
