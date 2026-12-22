@@ -498,7 +498,6 @@ html[data-vista="legal"] .vista[data-vista="legal"] {
 }
 
 .input:focus, .textarea:focus, .select:focus {
-  outline: none;
   border-color: var(--acento);
 }
 

@@ -51,7 +51,6 @@
 
 .serv-intro-grid h2 {
   font-size: clamp(1.8rem, 3.6vw, 3.1rem);
-  margin-top: 10px;
 }
 
 .serv-intro-grid p {
@@ -379,16 +378,15 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--texto-cine);
 }
 
 .film-frame {
-  position: relative;
-  aspect-ratio: 16 / 9;
+  width: calc(100% - 16px);
+  flex: 1;
   overflow: hidden;
   background: #111111;
   margin: 0 8px;
@@ -397,30 +395,23 @@
 
 .film-frame img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
   filter: saturate(.8) brightness(.92);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  transition: filter 0.3s ease;
 }
 
 .film-celda:hover .film-frame img,
 .film-celda:focus-visible .film-frame img {
-  transform: scale(1.03);
   filter: grayscale(0.25) contrast(1.06) brightness(0.98);
 }
 
 .film-tag { color: var(--texto-cine); }
-.film-celda:is([data-abrir-proyecto="spotahome"], [data-abrir-proyecto="pereira-lg"], [data-abrir-proyecto="flavia-casa-del-libro"]) .film-frame img {
-  object-fit: contain;
-  transform: none;
-}
 
 .film-info {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 28px 14px 12px;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.88) 72%, #000000 100%);
-  color: #ffffff;
+  padding: 12px 14px;
+  color: var(--texto-cine);
 }
 
 .film-info-top {
@@ -443,11 +434,10 @@
 .film-info p {
   margin-top: 3px;
   font-family: var(--f-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--texto-cine);
 }
 
 .cinta-pie {
@@ -469,9 +459,10 @@
 .cinta-prog i {
   display: block;
   height: 100%;
-  width: 12%;
+  transform-origin: left;
+  transform: scaleX(.12);
   background: var(--acento);
-  transition: width 120ms linear;
+  transition: transform 120ms linear;
 }
 
 @media (max-width: 640px) {
@@ -583,9 +574,8 @@
   padding: 12px 16px;
   border-top: 1px solid var(--borde);
   font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--meta);
 }
@@ -915,27 +905,25 @@
   text-align: left;
   cursor: pointer;
 }
-.serv-pieza { aspect-ratio: 16 / 9; }
-.serv-pieza img, .tira-fotos img, .video-portada img {
+.serv-pieza { display: flex; flex-direction: column; }
+.serv-pieza img, .video-portada img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .6s cubic-bezier(.16,.84,.3,1);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
 }
-.serv-pieza:hover img, .tira-fotos button:hover img, .video-portada:hover img { transform: scale(1.05); }
-.serv-pieza[data-abrir-proyecto="spotahome"] img,
-.video-portada[data-video="spotahome"] img { object-fit: contain; transform: none; }
-.serv-pieza[data-abrir-proyecto="pereira-lg"] img { object-position: center 31%; }
+.serv-pieza img, .tira-fotos img, .video-portada img {
+  transition: filter .4s ease;
+}
+.serv-pieza:hover img, .tira-fotos button:hover img, .video-portada:hover img { filter: brightness(1.12); }
 .serv-pieza span {
-  position: absolute;
-  inset: auto 0 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10% 5% 5%;
+  width: 100%;
+  padding: 5%;
   font: 600 clamp(17px, 1.8vw, 32px)/1.06 var(--f-body);
   letter-spacing: -.025em;
-  background: linear-gradient(transparent, var(--sombra-foto) 65%);
 }
 .serv-pieza small {
   margin-left: auto;
@@ -943,25 +931,71 @@
   letter-spacing: .04em;
 }
 .proceso-intro { max-width: 68ch; margin: 0 0 22px; color: var(--texto-2); }
-.tira-fotos { grid-template-columns: repeat(6,minmax(0,1fr)); margin: 20px 0; }
-.tira-fotos button { aspect-ratio: 3 / 4; cursor: zoom-in; }
+/* Dos verticales en los extremos y cuatro tomas horizontales en el centro. */
+.tira-fotos {
+  grid-template-columns: .92fr 1fr 1fr .92fr;
+  grid-template-rows: auto auto;
+  margin: 20px 0;
+}
+.tira-fotos button { aspect-ratio: 3 / 2; cursor: zoom-in; }
+.tira-fotos button:first-child, .tira-fotos button:last-child {
+  grid-row: 1 / span 2;
+  aspect-ratio: auto;
+}
+.tira-fotos button:last-child { grid-column: -2; }
+.tira-fotos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .tira-fotos + .btn-texto { margin-bottom: 30px; }
 .tira-fotos + .btn-texto .ic, .enlace-vimeo .ic, .legal-doc .ic { width: 1em; height: 1em; }
 dialog.modal-foto { width: min(1200px, calc(100vw - 24px)); }
 .modal-foto img { width: 100%; height: 69dvh; object-fit: contain; background: var(--fondo-cine); touch-action: pan-y pinch-zoom; }
+/* El borde de estas tomas ya contiene parte de una cara en el original.
+   En el visor se conserva el sujeto de cada plano (monitor, sonido o claqueta). */
+.modal-foto img:is([src$="/adr06909.jpg"], [src$="/adr05090.jpg"], [src$="/adr05237.jpg"], [src$="/img_1872.jpeg"]) {
+  width: min(100%, 69dvh);
+  height: auto;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  object-fit: cover;
+  object-position: left;
+}
+.modal-foto img[src$="/adr06909.jpg"] { aspect-ratio: .94; max-height: 69dvh; width: min(100%, 64.86dvh); }
+.modal-foto img:is([src$="/adr05237.jpg"], [src$="/img_1872.jpeg"]) { object-position: right; }
 .modal-foto .modal-cab h2 { font-size: 16px; }
 .modal-foto .btn-cerrar { font-size: 24px; }
 .foto-pie { display: flex; padding: 12px; justify-content: space-between; align-items: center; }
 .foto-pie .btn { font-size: 20px; }
 .video-proyecto { margin-bottom: 20px; }
-.video-marco, .video-portada {
+.video-marco {
   width: 100%;
   aspect-ratio: 16 / 9;
   max-height: 70dvh;
   background: var(--fondo-cine);
   display: grid;
 }
-.video-portada img { position: absolute; inset: 0; object-position: 50% 34%; }
+.video-portada { display: grid; width: 100%; padding-bottom: 12px; gap: 12px; }
+.video-portada img { max-height: 60dvh; }
+
+/* El 60% de un marco 16:9 permite un plano 16:15 sin recortar la barbilla.
+   El recorte lateral es fijo y deja centrado el retrato en todos los tamaños. */
+[data-abrir-proyecto="pereira-lg"] :is(.film-frame, .poster-ratio-cine, .indice-preview) img,
+.serv-pieza[data-abrir-proyecto="pereira-lg"] img,
+.video-portada[data-video="pereira-lg"] img {
+  width: 60%;
+  height: auto;
+  aspect-ratio: 16 / 15;
+  object-fit: cover;
+  object-position: center 13%;
+  margin-inline: auto;
+  clip-path: inset(0 0 0 16%);
+  transform: translateX(-8%);
+}
+.video-portada[data-video="pereira-lg"] img { max-width: 64dvh; }
 .video-portada span {
   margin: auto;
   padding: 14px 20px;
@@ -989,7 +1023,8 @@ dialog.modal-foto { width: min(1200px, calc(100vw - 24px)); }
 .tabla-accesible :is(th,td) { padding: 10px; border: 1px solid var(--borde); min-width: 122px; text-align: left; }
 @media (max-width: 800px) {
   .presentacion-estudio { column-count: 1; }
-  .tira-fotos { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .tira-fotos { grid-template-columns: 1fr 1fr; }
+  .tira-fotos button:last-child { grid-row: 3 / span 2; }
   .serv-piezas { grid-template-columns: 1fr; }
   .modal-foto img { height: min(65dvh, 132vw); }
 }

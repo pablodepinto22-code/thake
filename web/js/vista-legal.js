@@ -24,16 +24,17 @@ export function renderLegal(raiz, ctx) {
       <div class="tabs-linea" role="tablist" aria-label="Documentos legales">
         ${LEGAL_SECCIONES.map(s => `
           <button type="button" class="tab-btn${s.id === actual.id ? ' activo' : ''}"
-            role="tab" id="tab-${esc(s.id)}" aria-selected="${s.id === actual.id}" aria-controls="legalContenido"
-            tabindex="${s.id === actual.id ? 0 : -1}" data-legal-tab="${esc(s.id)}">${esc(s.nombre)}</button>
+            id="legalTab-${esc(s.id)}" role="tab" aria-controls="legalContenido"
+            tabindex="${s.id === actual.id ? 0 : -1}" aria-selected="${s.id === actual.id}"
+            data-legal-tab="${esc(s.id)}">${esc(s.nombre)}</button>
         `).join('')}
       </div>
 
-      <article class="legal-doc" id="legalContenido" role="tabpanel" aria-labelledby="tab-${esc(actual.id)}">
+      <div class="legal-doc" id="legalContenido" role="tabpanel" aria-labelledby="legalTab-${esc(actual.id)}">
         <p>${fuente('Documento original en thakestudio.es')}</p>
         ${actual.id === 'cookies' ? `<p>Esta versión guarda tus preferencias de tema, 3D e introducción en el navegador. Los reproductores de Vimeo se conectan al solicitar un vídeo y utilizan la opción de privacidad DNT.</p>` : ''}
         <div id="textoLegal" aria-busy="true"></div>
-      </article>
+      </div>
     </div>
   `;
   const destino = raiz.querySelector('#textoLegal');

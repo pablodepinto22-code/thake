@@ -32,7 +32,7 @@ export function pintarIndice(lista, inicio = 0) {
         <span class="indice-cli">${esc(t.cliente)}</span>
         <span class="indice-rat">${esc(t.ratio)}</span>
         <span class="indice-dur">${esc(t.duracion ? formatoDuracion(t.duracion) : t.anio)}</span>
-        <span class="indice-preview">${imagen(t.imagen, '', '88px')}</span>
+        <span class="indice-preview">${imagen(t.imagen, t.imagenAlt, '88px')}</span>
         <span class="indice-flecha" aria-hidden="true">↗</span>
       </button>
     `).join('')}
@@ -41,8 +41,8 @@ export function pintarIndice(lista, inicio = 0) {
 
 export function portadaVideo(t) {
   return `<div class="video-proyecto">
-    <button type="button" class="video-portada" data-video="${esc(t.id)}" aria-label="Reproducir ${esc(t.titulo)} en Vimeo">
-      ${imagen(t.imagen, '', 'min(94vw, 940px)', { diferida: false })}
+    <button type="button" class="video-portada" data-video="${esc(t.id)}" aria-label="Ver vídeo · ${esc(formatoDuracion(t.duracion))} · ${esc(t.titulo)} en Vimeo">
+      ${imagen(t.imagen, t.imagenAlt, 'min(94vw, 940px)', { diferida: false })}
       <span>${ico('play', 'play-solido')} Ver vídeo · ${esc(formatoDuracion(t.duracion))}</span>
     </button>
   </div>`;
@@ -53,7 +53,7 @@ export function piezasServicio(categoria) {
   if (!piezas.length) return '';
   return `<div class="serv-piezas">
     ${piezas.map(t => `<button class="serv-pieza" type="button" data-abrir-proyecto="${esc(t.id)}">
-      ${imagen(t.imagen, '', '(max-width: 800px) 90vw, 44vw')}
+      ${imagen(t.imagen, t.imagenAlt, '(max-width: 800px) 90vw, 44vw')}
       <span>${ico('play', 'play-solido')} ${esc(t.titulo)} <small>${esc(formatoDuracion(t.duracion))}</small></span>
     </button>`).join('')}
   </div>`;
@@ -62,7 +62,7 @@ export function piezasServicio(categoria) {
 export function tiraFotos(indices) {
   return `<div class="tira-fotos">
     ${indices.map(i => `<button type="button" data-foto="${i}" aria-label="Ampliar foto · ${esc(FOTOS[i].alt)}">
-      ${imagen(FOTOS[i].imagen, FOTOS[i].alt, '(max-width: 800px) 29vw, 15vw', { encuadre: FOTOS[i].encuadre })}
+      ${imagen(FOTOS[i].imagen, FOTOS[i].alt, '(max-width: 800px) 46vw, 23vw', { encuadre: FOTOS[i].encuadre })}
     </button>`).join('')}
   </div>
   <button type="button" class="btn-texto" data-foto="${indices[0]}">Ver las ${FOTOS.length} fotos ${ico('diagonal')}</button>`;
