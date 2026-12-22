@@ -65,6 +65,6 @@ suelo = np.array(POS) + rayo * t[..., None]
 f = escena.desvanecer(np.hypot(suelo[..., 0], suelo[..., 2]))[..., None]
 alfa = silueta + np.clip(alfa - silueta, 0, 1) * f
 im = Image.fromarray((np.concatenate([rgb, alfa], axis=2) * 255).round().astype('uint8'), 'RGBA')
-for w, q in ((640, 80), (1000, 80), (1500, 80), (2000, 78)):
+for w, q in ((640, 80), (1000, 80), (1200, 76), (1500, 80), (2000, 78)):
     (im if w == LADO else im.resize((w, w), Image.LANCZOS)).save(f'{SAL}/{TEMA}-{w}.webp', quality=q, method=6, alpha_quality=80)
     print(TEMA, w, os.path.getsize(f'{SAL}/{TEMA}-{w}.webp'), flush=True)
