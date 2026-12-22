@@ -74,12 +74,28 @@ test('todas las imágenes tienen dimensiones y las variantes locales existen', (
   }
 });
 
-test('los créditos se anuncian una sola vez y el eslogan solo aparece en la portada', () => {
-  assert.match(inicio, /<div class="cinta-pista" aria-hidden="true">/);
-  assert.equal(inicio.match(/class="cinta-grupo"/g).length, 2);
+test('los clientes se anuncian una sola vez y el eslogan solo aparece en la portada', () => {
   assert.equal(inicio.match(/Clientes y proyectos seleccionados/g).length, 1);
   const contenido = (pagina.split('<main')[1] + inicio).replace(/<[^>]+>/g, '');
   assert.equal(contenido.match(/historias que se quedan/gi).length, 1);
+});
+
+test('cada proyecto se muestra en su formato real y sin recortes por ratio fijo', () => {
+  const esperado = { '16:9': 16 / 9, '9:16': 9 / 16, '2:1': 2 };
+  for (const modo of ['cinta', 'galeria']) {
+    const html = pintarGrid(datos.TRABAJOS, { ...ctx, modo });
+    for (const t of datos.TRABAJOS) {
+      const r = Number(html.match(new RegExp(`--r:([\\d.]+)"\\s+data-abrir-proyecto="${t.id}"`))[1]);
+      assert.ok(Math.abs(r - (esperado[t.ratio] || 1.5)) < .001, t.id);
+    }
+  }
+});
+
+test('la imagen fija de la cámara sigue el tema y coincide con la precarga', () => {
+  for (const tema of ['claro', 'oscuro']) {
+    assert.equal(pagina.split(`./img/camara/${tema}-1000.webp 1000w`).length - 1, 2, tema);
+  }
+  assert.match(pagina, /id="camaraOscura" media="\(prefers-color-scheme: dark\)"/);
 });
 
 test('la pestaña activa es la única tabulable y da nombre al panel de su disciplina', () => {
@@ -147,8 +163,6 @@ test('las tiras de fotos recortadas no usan fotos que cortan caras en origen', (
 });
 
 test('los atributos ARIA siguen el patrón de cada control', () => {
-  assert.doesNotMatch(inicio, /<div class="cinta-creditos"[^>]*aria-label/);
-  assert.match(inicio, /<p class="sr-only">Clientes y proyectos seleccionados: /);
   const raiz = {};
   renderServicios(raiz, { ...ctx, ui: { servTab: 'motion' } });
   const tabs = [...raiz.innerHTML.matchAll(/<button [^>]*role="tab"[^>]*>/g)].map(m => m[0]);

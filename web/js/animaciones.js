@@ -7,7 +7,7 @@
 const BASE = new URL('../vendor/gsap/', import.meta.url);
 
 export const SELECTOR_BLOQUES = [
-  '.titulo-seccion > *', '.tabs-linea', '.archivo-ctrls', '.cinta-gate',
+  '.titulo-seccion > *', '.tabs-linea', '.archivo-ctrls', '.cinta-film-pista',
   '.poster-item', '.indice-fila', '.cap-fila', '.cierre-rodaje',
   '.serv-piezas', '.serv-intro-grid', '.detalle-item', '.proceso-paso',
   '.estudio-quote', '.estudio-relato', '.estudio-foto', '.principio-card',
@@ -93,7 +93,7 @@ function revelarAlDesplazar(vista) {
       if (!reducido()) target.classList.add('revelado');
     }
   }, { rootMargin: '0px 0px -3% 0px' });
-  const elementos = sec.querySelectorAll('.bloque-cab, .poster-marco, .cap-fila, .cierre-titulo, .proceso-grid, .principios-grid, .newsletter-caja');
+  const elementos = sec.querySelectorAll('.poster-marco, .cap-fila, .cierre-titulo, .proceso-grid, .principios-grid, .newsletter-caja');
   for (const el of elementos) {
     if (el.getBoundingClientRect().top >= window.innerHeight) observador.observe(el);
   }

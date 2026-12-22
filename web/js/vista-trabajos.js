@@ -1,10 +1,9 @@
-import { pintarIndice } from './medios.js';
+import { pintarIndice, pintarPieza, proporcion } from './medios.js';
 import { imagen } from './imagenes.js';
 /* ==========================================================================
-   VISTA PROYECTOS · CINTA DE CÁMARA 35MM (web/js/vista-trabajos.js)
-   Modo por defecto: cinta horizontal de película 35mm con perforaciones,
-   códigos de borde, contador de fotogramas y arrastre físico.
-   También permite alternar a Cuadrícula e Índice (filmografía).
+   VISTA PROYECTOS (web/js/vista-trabajos.js)
+   Cinta horizontal con cada pieza en su formato real, contador y arrastre.
+   También permite alternar a Cuadrícula e Índice.
    ========================================================================== */
 import { ico } from './iconos.js';
 import { filtrarTrabajos } from './motor-estudio.js';
@@ -18,7 +17,6 @@ export function renderTrabajos(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">${TRABAJOS.length} piezas · Madrid</span>
           <h1>Cinta de <span class="enfasis">proyectos</span></h1>
           <p>Campañas, fotografía, motion graphics y eventos. Explora las piezas en cinta, cuadrícula o índice.</p>
         </div>
@@ -35,7 +33,7 @@ export function renderTrabajos(raiz, ctx) {
 
         <div class="archivo-ctrls">
           <div class="modo-switch" role="group" aria-label="Modo de visualización">
-            ${[['cinta', 'Cinta 35mm'], ['galeria', 'Cuadrícula'], ['indice', 'Índice']].map(([id, nombre]) => `
+            ${[['cinta', 'Cinta'], ['galeria', 'Cuadrícula'], ['indice', 'Índice']].map(([id, nombre]) => `
               <button type="button" class="modo-btn${ui.trabModo === id ? ' activo' : ''}" aria-pressed="${ui.trabModo === id}"
                 aria-controls="gridTrabajos" data-trab-modo="${id}">${nombre}</button>`).join('')}
           </div>
@@ -62,68 +60,34 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
     return `
       <div class="vacio-caja">
         <p>No hay piezas que coincidan con ese filtro.</p>
-        <button type="button" class="btn btn-borde btn-sm" style="margin-top:16px" data-limpiar-filtros>Mostrar todo el rollo</button>
+        <button type="button" class="btn btn-borde btn-sm" data-limpiar-filtros>Mostrar todos los proyectos</button>
       </div>
     `;
   }
 
   if (modo === 'cinta') {
     const total = String(lista.length).padStart(2, '0');
-    const sprocketRow = '<span class="film-sprockets" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
     return `
-      <div class="cinta-cab">
-        <span class="mono cinta-rollo">THAKE 35MM DOUBLE-X</span>
-        <span class="mono cinta-contador" id="cintaContador">01 / ${total}</span>
-        <div class="cinta-nav">
-          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="-1" aria-label="Fotograma anterior">${ico("flecha")}</button>
-          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="1" aria-label="Fotograma siguiente">${ico("flecha")}</button>
-        </div>
-      </div>
-
-      <div class="cinta-gate">
-        <div class="cinta-film-pista" id="cintaPistaFilm" role="region" aria-label="Cinta de proyectos 35mm">
-          ${lista.map((t, i) => {
-            const num = String(i + 1).padStart(2, '0');
-            const metaDur = t.duracion ? formatoDuracion(t.duracion) : t.anio;
-            return `
-              <button type="button" class="film-celda"
-                data-abrir-proyecto="${esc(t.id)}"
-                data-foco-3d="${i}"
-                data-film-idx="${i}">
-                <div class="film-borde" aria-hidden="true">
-                  ${sprocketRow}
-                  <div class="film-edge-txt mono">
-                    <span>THAKE 5222</span>
-                    <span class="film-tag">${esc(metaDur)}</span>
-                    <span>${esc(t.ratio)}</span>
-                  </div>
-                </div>
-                <div class="film-frame">
-                  ${imagen(t.imagen, t.imagenAlt, '(max-width: 700px) 82vw, 42vw')}
-                  <div class="film-info">
-                    <div class="film-info-top">
-                      <span class="mono">${num}</span>
-                      <h3>${esc(t.titulo)}</h3>
-                    </div>
-                    <p>${esc(t.cliente)}</p>
-                  </div>
-                </div>
-                <div class="film-borde" aria-hidden="true">
-                  <div class="film-edge-txt mono">
-                    <span>▸ ${esc(t.anio)} · 24 FPS</span>
-                    <span>VER FICHA ↗</span>
-                  </div>
-                  ${sprocketRow}
-                </div>
-              </button>
-            `;
-          }).join('')}
-        </div>
+      <div class="cinta-film-pista" id="cintaPistaFilm" role="region" aria-label="Cinta de proyectos">
+        ${lista.map((t, i) => `
+          <button type="button" class="film-celda" style="--r:${proporcion(t)}"
+            data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${i}" data-film-idx="${i}">
+            <div class="film-frame">${imagen(t.imagen, t.imagenAlt, '(max-width: 700px) 86vw, 60vw')}</div>
+            <div class="film-info">
+              <h3><span class="mono">${String(i + 1).padStart(2, '0')}</span> ${esc(t.titulo)}</h3>
+              <p>${esc(t.cliente)}, ${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</p>
+            </div>
+          </button>
+        `).join('')}
       </div>
 
       <div class="cinta-pie">
+        <span class="mono cinta-contador" id="cintaContador">01 / ${total}</span>
         <div class="cinta-prog"><i id="cintaProgFill"></i></div>
-        <span class="mono meta-txt">Arrastra la cinta o usa las flechas</span>
+        <div class="cinta-nav">
+          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="-1" aria-label="Fotograma anterior">${ico('flecha')}</button>
+          <button type="button" class="btn btn-borde btn-sm" data-cinta-dir="1" aria-label="Fotograma siguiente">${ico('flecha')}</button>
+        </div>
       </div>
     `;
   }
@@ -131,22 +95,8 @@ export function pintarGrid(lista, { esc, formatoDuracion, modo = 'cinta' }) {
   if (modo === 'indice') return pintarIndice(lista);
 
   return `
-    <div class="trabajos-grid">
-      ${lista.map((t, i) => `
-        <button type="button" class="poster-item" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${i}">
-          <div class="poster-marco poster-ratio-cine">
-            ${imagen(t.imagen, t.imagenAlt, '(max-width: 700px) 90vw, 42vw')}
-            <span class="poster-tag">${esc(t.ratio)}</span>
-          </div>
-          <div class="poster-pie">
-            <div class="poster-titulo">
-              <span class="mono">${String(i + 1).padStart(2, '0')}</span>
-              <h3>${esc(t.titulo)}</h3>
-            </div>
-            <span class="poster-meta">${esc(t.cliente)} · ${t.duracion ? esc(formatoDuracion(t.duracion)) : esc(t.anio)}</span>
-          </div>
-        </button>
-      `).join('')}
+    <div class="galeria-formatos trabajos-grid">
+      ${lista.map((t, i) => pintarPieza(t, i, '(max-width: 700px) 90vw, 42vw')).join('')}
     </div>
   `;
 }

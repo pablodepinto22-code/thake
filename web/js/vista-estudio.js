@@ -13,7 +13,6 @@ export function renderEstudio(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">Estudio · Madrid</span>
           <h1>Dos hermanos <span class="enfasis">detrás</span> de la cámara</h1>
           <p>${esc(ESTUDIO.claim)}</p>
         </div>
@@ -23,19 +22,19 @@ export function renderEstudio(raiz, ctx) {
         <div class="estudio-relato">
           ${datos.BIOGRAFIA.map(texto => `<p>${esc(texto)}</p>`).join('')}
 
-          <div class="tags-plano" role="group" style="margin-top:26px" aria-label="Sectores">
+          <div class="tags-plano" role="group" aria-label="Sectores">
             ${ESTUDIO.sectores.map(sec => `<span class="tag-plano">${esc(sec)}</span>`).join('')}
           </div>
 
-          <div class="serv-ctas" style="margin-top:28px">
-            <button type="button" class="btn btn-primario" data-ir="contacto">Empezar un proyecto →</button>
+          <div class="serv-ctas">
+            <button type="button" class="btn btn-primario" data-ir="contacto">Empezar un proyecto ${ico('flecha')}</button>
             <button type="button" class="btn btn-borde" data-ir="trabajos">Ver archivo</button>
           </div>
         </div>
 
         <figure class="estudio-foto">
           ${imagen(datos.FOTOS[19].imagen, datos.FOTOS[19].alt, '(max-width: 980px) 90vw, 42vw')}
-          <figcaption>Madrid · Equipo de rodaje</figcaption>
+          <figcaption>El equipo de rodaje, en Madrid</figcaption>
         </figure>
       </div>
 
@@ -50,17 +49,14 @@ export function renderEstudio(raiz, ctx) {
 
       <section class="bloque-sep" aria-labelledby="titRodajes">
         <div class="bloque-cab">
-          <h2 id="titRodajes">En el <span class="enfasis">rodaje</span></h2>
+          <h2 id="titRodajes">En el rodaje</h2>
         </div>
         ${tiraFotos([3, 18, 12, 10, 9, 14])}
       </section>
 
       <section class="bloque-sep" aria-labelledby="titPrincipios">
         <div class="bloque-cab">
-          <div>
-            <span class="etiqueta">Criterio</span>
-            <h2 id="titPrincipios">Tres <span class="enfasis">reglas</span> de casa</h2>
-          </div>
+          <h2 id="titPrincipios">Tres reglas de casa</h2>
         </div>
         <div class="principios-grid">
           <article class="principio-card">
@@ -81,8 +77,7 @@ export function renderEstudio(raiz, ctx) {
       <section class="bloque-sep" aria-labelledby="titNews">
         <div class="newsletter-caja">
           <div>
-            <span class="etiqueta">Recursos</span>
-            <h2 id="titNews">Herramientas <span class="enfasis">prácticas</span> del audiovisual</h2>
+            <h2 id="titNews">Herramientas prácticas del audiovisual</h2>
             <p>Guías breves sobre guion, ritmo de edición y producción real para marcas y creadores. Envía la solicitud desde tu aplicación de correo para confirmar el alta.</p>
           </div>
           <form class="newsletter-form" id="formNewsletter" novalidate>

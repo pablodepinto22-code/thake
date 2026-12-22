@@ -1,107 +1,53 @@
-/* Luz de fondo común a la escena, su fotograma de carga y el modo sin WebGL. */
-.fondo-plato, .escena-lienzo, .escena-velo {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
+/* Papel de fondo, rótulo pintado, imagen fija de la cámara y lienzo 3D. */
+.fondo-plato, .escena-lienzo, .escena-velo { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .fondo-plato {
-  --halo: #ff4415;
-  --halo-2: #77230f;
-  --destello: #29292c;
-  --cx: 79%;
-  --cy: 44%;
   background:
-    radial-gradient(ellipse 42% 60% at var(--cx) var(--cy),var(--halo),var(--halo-2) 32%,transparent 77%),
-    radial-gradient(ellipse 46% 65% at 61% 46%,var(--destello),transparent 82%),
+    radial-gradient(ellipse 58% 52% at 65% 62%, var(--papel-luz), transparent 100%),
     var(--bg);
+  overflow: clip;
 }
-html[data-theme="light"] .fondo-plato {
-  --halo: #ff916a;
-  --halo-2: #ffccac;
-  --destello: #c9c3c0;
+html:not([data-vista="inicio"]) .fondo-plato > * { visibility: hidden; }
+
+/* THAKE está pintado en el papel, detrás de la cámara. Ocupa el ancho exacto. */
+.rotulo {
+  position: absolute; left: 0; right: 0; top: calc(var(--h-cab) + 1.5svh);
+  text-align: center; white-space: nowrap; user-select: none;
+  font-weight: 800; font-stretch: 125%; font-size: min(22.3vw, 58svh); line-height: .74; letter-spacing: -.055em; text-indent: -.055em;
+  color: var(--rotulo);
+  opacity: calc(1 - var(--avance, 0) * 2.6);
+  transform: scale(calc(1 + var(--avance, 0) * .16));
+  transform-origin: 50% 100%;
 }
+
 .encuadre-camara {
-  position: absolute;
-  width: min(98svh,62vw);
-  aspect-ratio: 1;
-  left: min(73%, 50% + 390px);
-  top: 48.8%;
-  transform: translate(-50%,-50%);
-  max-width: none;
-  height: auto;
+  /* --lado es el encuadre de la cámara; la imagen lleva un margen de 1,6 para la sombra. */
+  --lado: min(104svh, 62vw);
+  position: absolute; aspect-ratio: 1; width: calc(var(--lado) * 1.6); height: auto; max-width: none;
+  left: 66%; top: 56%; transform: translate(-50%, -50%);
 }
-html.escena-interactiva .encuadre-camara,
-html:not([data-vista="inicio"]) .encuadre-camara { visibility: hidden; }
-.escena-lienzo { opacity: 0; }
+
+.escena-lienzo { opacity: 0; transition: opacity .5s ease; }
 html.escena-interactiva .escena-lienzo { opacity: 1; }
-.escena-velo {
-  z-index: 1;
-  background: var(--bg);
-  opacity: .84;
-  transition: opacity 400ms ease;
-}
-html[data-vista="inicio"] .escena-velo { opacity: var(--velo-portada,0); }
-html.viajando-camara .escena-velo { opacity: .12; }
+html.escena-interactiva .encuadre-camara { opacity: 0; transition: opacity .3s ease .35s; }
 
-/* El velo de la cámara mantiene sus 400 ms de fundido. La capa de lectura
-   ya está presente al cargar una sección directamente. Al navegar, se
-   retira al instante y vuelve solo después de que termine el fundido. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  background: var(--bg);
-  pointer-events: none;
-  opacity: 0;
-}
-html:not([data-vista="inicio"]):not(.viajando-camara) body::before {
-  opacity: 1;
-  transition: opacity 160ms ease 400ms;
-}
-
-@media (max-aspect-ratio: 1/1) and (max-width: 1024px) {
-  .fondo-plato {
-    --cx: 58%;
-    --cy: 25%;
-    background:
-      radial-gradient(ellipse 72% 33% at var(--cx) var(--cy),var(--halo),var(--halo-2) 32%,transparent 84%),
-      var(--bg);
-  }
-  .encuadre-camara {
-    width: min(41svh,102vw);
-    left: 54%;
-    top: 28%;
-  }
-}
-@media (max-aspect-ratio: 1/1) and (max-width: 1024px) and (max-height: 800px) {
-  .encuadre-camara { width: min(36svh,100vw); top: 26.5%; }
-}
-@media (max-aspect-ratio: 1/1) and (max-height: 730px) {
-  .encuadre-camara { width: min(39svh,98vw); top: 28%; }
-}
-@media (max-aspect-ratio: 1/1) and (max-height: 630px) {
-  .encuadre-camara { width: min(32svh,96vw); top: 26%; }
-}
-@media (orientation: landscape) and (max-width: 1024px) {
-  .encuadre-camara { width: min(84svh,60vw); top: 47%; }
-}
-@media (max-height: 560px) and (orientation: landscape) {
-  .encuadre-camara { width: min(68svh,60vw); top: 43%; }
-}
+.escena-velo { z-index: 1; background: var(--bg); opacity: 1; }
+html[data-vista="inicio"] .escena-velo, html.viajando-camara .escena-velo { opacity: 0; }
 
 #zonaCamara { display: none; }
 html.escena-interactiva:not(.hero-fase-2-activa) #zonaCamara {
-  display: block;
-  position: absolute;
-  cursor: grab;
-  touch-action: pan-y;
-  inset: 3% 3% 14% 46%;
+  display: block; position: absolute; inset: 14% 2% 12% 36%; cursor: grab; touch-action: pan-y;
 }
 #zonaCamara:active { cursor: grabbing; }
-@media (max-aspect-ratio: 1/1) and (max-width: 1024px) {
-  html.escena-interactiva:not(.hero-fase-2-activa) #zonaCamara {
-    inset: 0 4% 58%;
-  }
+
+@media (max-aspect-ratio: 1/1) {
+  .fondo-plato { background: radial-gradient(ellipse 90% 38% at 50% 46%, var(--papel-luz), transparent 100%), var(--bg); }
+  .rotulo { top: calc(var(--h-cab) + 2.5svh); }
+  .encuadre-camara { --lado: min(104vw, 62svh); left: 51%; top: 41%; }
+  html.escena-interactiva:not(.hero-fase-2-activa) #zonaCamara { inset: 6% 0 40%; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .encuadre-camara { --lado: min(112svh, 54vw); left: 72%; top: 55%; }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  .encuadre-camara { --lado: min(96vw, 50svh); top: 36%; }
 }

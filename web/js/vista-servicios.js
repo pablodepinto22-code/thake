@@ -15,7 +15,6 @@ export function renderServicios(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">Servicios · Madrid</span>
           <h1>De la idea al <span class="enfasis">máster</span> final</h1>
           <p>¿Qué quieres que recuerde quien vea tu campaña? Partimos de esa idea y elegimos contigo cómo llevarla a la pantalla, con vídeo, fotografía o animación.</p>
         </div>
@@ -43,14 +42,13 @@ export function renderServicios(raiz, ctx) {
         ${actual.id === 'fotografia' ? tiraFotos([14, 4, 1, 9, 18, 13]) : piezasServicio(actual.id)}
         <div class="serv-intro-grid">
           <div>
-            <span class="etiqueta">Disciplina · ${esc(actual.nombre)}</span>
             <h2>${esc(actual.titulo)}</h2>
             <p>${esc(actual.descripcion)}</p>
             ${(actual.parrafos || []).map(texto => `<p>${esc(texto)}</p>`).join('')}
           </div>
 
           <aside class="serv-specs" aria-label="Entregables habituales">
-            <h3>Entregables / especificaciones</h3>
+            <h3>Entregables</h3>
             <ul>
               ${actual.entregables.map(e => `<li>${esc(e)}</li>`).join('')}
             </ul>
@@ -72,10 +70,7 @@ export function renderServicios(raiz, ctx) {
 
         <section class="bloque-sep" aria-labelledby="titProceso">
           <div class="bloque-cab">
-            <div>
-              <span class="etiqueta">Metodología</span>
-              <h2 id="titProceso"${(actual.tituloProceso || '').length > 32 ? ' class="titulo-largo"' : ''}>${actual.tituloProceso ? esc(actual.tituloProceso) : 'Cómo trabajamos'}</h2>
-            </div>
+            <h2 id="titProceso"${(actual.tituloProceso || '').length > 32 ? ' class="titulo-largo"' : ''}>${actual.tituloProceso ? esc(actual.tituloProceso) : 'Cómo trabajamos'}</h2>
           </div>
           ${actual.introProceso ? `<p class="proceso-intro">${esc(actual.introProceso)}</p>` : ''}
           <ol class="proceso-grid">
@@ -94,10 +89,7 @@ export function renderServicios(raiz, ctx) {
 
         <section class="bloque-sep" aria-labelledby="titFaqs">
           <div class="bloque-cab">
-            <div>
-              <span class="etiqueta">Preguntas frecuentes</span>
-              <h2 id="titFaqs">Dudas <span class="enfasis">habituales</span></h2>
-            </div>
+            <h2 id="titFaqs">Dudas habituales</h2>
           </div>
           <div class="faq-lista">
             ${actual.faqs.map(f => `

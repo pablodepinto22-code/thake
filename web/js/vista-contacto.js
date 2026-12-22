@@ -36,7 +36,6 @@ export function renderContacto(raiz, ctx) {
     <div class="contenedor">
       <div class="pagina-cab">
         <div class="titulo-seccion">
-          <span class="etiqueta">Contacto · Madrid</span>
           <h1>Hablemos de tu <span class="enfasis">próximo</span> proyecto</h1>
           <p>Elige qué necesitas y consulta los plazos. Puedes enviarnos tu propuesta por correo o WhatsApp.</p>
         </div>
@@ -44,10 +43,6 @@ export function renderContacto(raiz, ctx) {
 
       <div class="contacto-grid">
         <section class="callsheet" aria-labelledby="titBrief">
-          <div class="callsheet-cab">
-            <span>Hoja de producción</span>
-            <span>MAD · 40.4°N</span>
-          </div>
           <h2 id="titBrief">Briefing orientativo</h2>
           <p>Selecciona disciplinas y formatos para estimar ritmo y entregables.</p>
 
@@ -103,7 +98,7 @@ export function renderContacto(raiz, ctx) {
             ${pintarResumenOrientacion(ori, { esc })}
           </div>
 
-          <div class="serv-ctas" style="margin-top:18px">
+          <div class="serv-ctas">
             <button type="button" class="btn btn-primario btn-sm" id="btnVolcarBrief">
               ${ico('flecha')}<span>Pasar al formulario</span>
             </button>
@@ -115,10 +110,6 @@ export function renderContacto(raiz, ctx) {
 
         <div>
           <section class="callsheet" aria-labelledby="titFormContacto">
-            <div class="callsheet-cab">
-              <span>Envío directo</span>
-              <span>Correo · WhatsApp</span>
-            </div>
             <h2 id="titFormContacto">Cuéntanos la idea</h2>
             <p>Te respondemos directamente los dos hermanos con preguntas concretas o calendario.</p>
 
@@ -151,7 +142,7 @@ export function renderContacto(raiz, ctx) {
               ${ui.contactoOk ? `
                 <div class="form-ok" role="status" tabindex="-1">
                   <p>${esc(ui.contactoOk)}</p>
-                  <div class="serv-ctas" style="margin-top:12px">
+                  <div class="serv-ctas">
                     <a class="btn btn-primario btn-sm" href="${esc(mailHref)}">${ico('correo')}<span>Abrir en correo</span></a>
                     <a class="btn btn-borde btn-sm" href="${esc(waContacto)}" target="_blank" rel="noopener noreferrer">${ico('whatsapp')}<span>Abrir WhatsApp</span></a>
                   </div>
@@ -194,9 +185,9 @@ export function pintarResumenOrientacion(ori, { esc }) {
     : `${ori.semanasMin}–${ori.semanasMax} semanas`;
   return `
     <div class="orientacion-fila">
-      <span class="etiqueta">${esc(ori.nivelComplejidad)}</span>
+      <span>${esc(ori.nivelComplejidad)}</span>
       <strong>${esc(rango)}</strong>
     </div>
-    <p>${esc(ori.entregablesResumen.join(' · '))}</p>
+    <p>${esc(ori.entregablesResumen.join(', '))}</p>
   `;
 }

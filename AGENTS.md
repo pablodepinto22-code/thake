@@ -11,7 +11,8 @@ Resumen de la arquitectura del proyecto para trabajar rápido y mantener el cód
   - `web/js/motor-estudio.js`: filtrado de portfolio, orientador de proyecto, validación de contacto, enlaces WhatsApp/mailto y preferencias.
   - `web/js/sec-comun.js`: `esc()`, `$()`, `$$()` y utilidades puras.
 - **Motor 3D y movimiento**:
-  - `web/js/escena-estudio.js`: geometría procedural de plató audiovisual con Three.js (`three-hud.min.js`).
+  - `scripts/camara/`: la cámara se modela, ilumina y hornea en Blender (Python). Ver `web/LEEME.md`.
+  - `web/js/escena-estudio.js`: carga ese modelo (`img/camara/camara.bin`), reflejos, diafragma y tránsito por el objetivo con Three.js (`three-camara.min.js`).
   - `web/js/fondo-3d.js`: cámara orbital amortiguada por vista, parallax de ratón, vigilancia de rendimiento, ahorro de batería y respaldo estático.
   - `web/js/animaciones.js`: carga diferida de GSAP (`vendor/gsap/gsap.min.js`), fundidos cortos, scroll suave (`desplazarA`) y efecto de inclinación 3D en tarjetas.
   - `web/js/relato.js`: cortinilla de entrada breve (< 0,9 s, una vez por sesión).

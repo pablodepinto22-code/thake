@@ -1,94 +1,43 @@
 /* El recorrido por el exterior, el objetivo, el diafragma, el obturador y
    el sensor comparte un único contexto WebGL entre las vistas de la SPA. */
-import { vestirEstudio } from './escena-estudio.js';
+import { vestirEstudio, cargarCamara, cargarLuz } from './escena-estudio.js';
 import { VERSION } from './version.js';
 
 const VISTAS = ['inicio', 'trabajos', 'servicios', 'estudio', 'contacto', 'legal'];
 export const VUELO_MS = 960;
+// La imagen fija es 1,6 veces el encuadre (scripts/camara/fijas.py).
+const MARGEN_FIJA = 1.6;
 
+// La portada se encuadra con teleobjetivo, como una foto de producto. Las demás
+// secciones esperan dentro del objetivo, cada vez más cerca del diafragma.
 export const ESTACIONES_CAMARA = {
   inicio: {
-    id: 'inicio',
-    codigo: '01',
-    nombre: 'EXTERIOR',
-    corto: 'EXT',
-    profundidad: 0,
-    interior: false,
-    lente: '35MM',
-    apertura: 'T1.8',
-    fov: 36,
-    iris: 0.30,
-    irisFin: 0.86,
-    pos: [[22, 20, 41], [0, 11, 10.8]],
-    look: [[0, 11.6, 1.5], [0, 11, -4]]
+    id: 'inicio', profundidad: 0, interior: false, fov: 21.5, iris: 0.34, irisFin: 0.93,
+    pos: [[44, 21, 64], [0, 11, 10.8]],
+    look: [[0, 10.1, 0], [0, 11, -4]]
   },
   trabajos: {
-    id: 'trabajos',
-    codigo: '02',
-    nombre: 'ÓPTICA',
-    corto: 'LENTE',
-    profundidad: 0.28,
-    interior: true,
-    lente: '24MM',
-    apertura: 'T2.0',
-    fov: 50,
-    iris: 0.80,
-    pos: [[0.3, 11.2, 13.1], [-0.3, 11.1, 10.5]],
-    look: [[0, 11.0, -4], [0, 11.0, -10]]
+    id: 'trabajos', profundidad: 0.28, interior: true, fov: 50, iris: 0.9,
+    pos: [[0.3, 11.1, 12.4], [-0.3, 11, 11.8]],
+    look: [[0, 11, -4], [0, 11, -10]]
   },
   servicios: {
-    id: 'servicios',
-    codigo: '03',
-    nombre: 'DIAFRAGMA',
-    corto: 'IRIS',
-    profundidad: 0.52,
-    interior: true,
-    lente: '50MM',
-    apertura: 'T2.8',
-    fov: 54,
-    iris: 0.60,
-    pos: [[0.5, 11.2, 9.6], [-0.4, 11.0, 6.4]],
-    look: [[0, 11.0, -12], [0, 11.0, -15]]
+    id: 'servicios', profundidad: 0.52, interior: true, fov: 52, iris: 0.9,
+    pos: [[0.3, 11.1, 11.1], [-0.3, 11, 10.5]],
+    look: [[0, 11, -12], [0, 11, -15]]
   },
   estudio: {
-    id: 'estudio',
-    codigo: '04',
-    nombre: 'OBTURADOR',
-    corto: 'SHUTTER',
-    profundidad: 0.76,
-    interior: true,
-    lente: '85MM',
-    apertura: 'T1.4',
-    fov: 56,
-    iris: 0.96,
-    pos: [[1.4, 11.5, 2.0], [-1.2, 10.8, -0.4]],
-    look: [[0, 11.0, -14], [0, 11.0, -15.5]]
+    id: 'estudio', profundidad: 0.76, interior: true, fov: 54, iris: 0.92,
+    pos: [[0.25, 11.1, 9.8], [-0.25, 11, 9.4]],
+    look: [[0, 11, -14], [0, 11, -15.5]]
   },
   contacto: {
-    id: 'contacto',
-    codigo: '05',
-    nombre: 'SENSOR FF',
-    corto: 'SENSOR',
-    profundidad: 1.0,
-    interior: true,
-    lente: '100MM',
-    apertura: 'T2.8',
-    fov: 52,
-    iris: 0.96,
-    pos: [[0.4, 11.1, -3.5], [-0.4, 11.0, -5.7]],
-    look: [[0, 11.0, -11.45], [0, 11.0, -11.45]]
+    id: 'contacto', profundidad: 1, interior: true, fov: 54, iris: 0.94,
+    pos: [[0.2, 11.1, 8.7], [-0.2, 11, 8.4]],
+    look: [[0, 11, -14], [0, 11, -15]]
   },
   legal: {
-    id: 'legal',
-    codigo: '06',
-    nombre: 'PLANO CAD',
-    corto: 'PLANO',
-    profundidad: 0,
-    interior: false,
-    lente: '18MM',
-    apertura: 'T4.0',
-    fov: 42,
-    iris: 0.45,
+    id: 'legal', profundidad: 0, interior: false, fov: 42, iris: 0.45,
     pos: [[0, 44, 14], [0, 38, 22]],
     look: [[0, 11, -1], [0, 11, -2]]
   }
@@ -163,9 +112,9 @@ export function calcularTrayectoriaCamara(origen, destino, u) {
 
   let pos;
   if (!origen.interior && (origen.encuadre > .1 || origen.pos[2] > 24) && destino.interior) {
-    pos = bezier3(origen.pos, [2, 11.6, 40], [0, 11.0, 17.5], destino.pos, t);
+    pos = bezier3(origen.pos, [-1.6, 11.6, 40], [0, 11.0, 17.5], destino.pos, t);
   } else if (origen.interior && !destino.interior && destino.pos[2] > 24) {
-    pos = bezier3(origen.pos, [0, 11.0, 17.5], [2, 11.6, 40], destino.pos, t);
+    pos = bezier3(origen.pos, [0, 11.0, 17.5], [-1.6, 11.6, 40], destino.pos, t);
   } else if (origen.interior && destino.interior) {
     const ctrl = [0, 11.0, (origen.pos[2] + destino.pos[2]) * 0.5];
     pos = bezier2(origen.pos, ctrl, destino.pos, t);
@@ -180,7 +129,10 @@ export function calcularTrayectoriaCamara(origen, destino, u) {
   // angular interior al encuadre más cerrado de la portada.
   const apertura = Math.abs(destino.fov - origen.fov) / 2 + 3;
   const fov = lerp(origen.fov, destino.fov, t) + impulso * apertura;
-  const iris = Math.min(1, lerp(origen.iris, destino.iris, t) + impulso * 0.38);
+  // Entre dos secciones interiores el diafragma se cierra y se vuelve a abrir:
+  // el contenido cambia mientras las palas tapan el paso de la luz.
+  const base = lerp(origen.iris, destino.iris, t);
+  const iris = origen.interior && destino.interior ? Math.max(0, base * (1 - impulso * 1.06)) : Math.min(1, base + impulso * 0.38);
   const profundidad = lerp(origen.profundidad, destino.profundidad, t);
 
   return { pos, look, fov, iris, profundidad, impulso, encuadre };
@@ -277,13 +229,14 @@ export async function iniciarFondo3D(manual = false) {
     return null;
   }
   try {
-    const THREE = await Promise.race([
-      import('../vendor/three/three-hud.min.js'),
-      new Promise((_, no) => setTimeout(() => no(new Error('tarda demasiado en cargar')), 12000))
+    const claro = document.documentElement.dataset.theme === 'light';
+    const [THREE, modelo, luz] = await Promise.race([
+      Promise.all([import('../vendor/three/three-camara.min.js'), cargarCamara(), cargarLuz(claro, esTactil())]),
+      new Promise((_, no) => setTimeout(() => no(new Error('tarda demasiado en cargar')), 20000))
     ]);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || controladorActivo) return controladorActivo;
     poner(CLAVE_ARRANQUE, String(Date.now()));
-    controladorActivo = montar(THREE, lienzo);
+    controladorActivo = montar(THREE, lienzo, modelo, luz, claro);
     return controladorActivo;
   } catch (err) {
     poner(CLAVE_ARRANQUE, null);
@@ -314,7 +267,7 @@ export async function alternarFondo3D() {
   return Boolean(await iniciarFondo3D(true));
 }
 
-function montar(THREE, lienzo) {
+function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
   const raiz = document.documentElement;
   const tactil = esTactil();
 
@@ -332,20 +285,31 @@ function montar(THREE, lienzo) {
 
   const escena = new THREE.Scene();
   const camara = new THREE.PerspectiveCamera(42, 1, 0.35, 360);
-  const tiempo = { value: 0 };
-  const estudio = vestirEstudio(THREE, escena, tiempo, tactil);
+  const estudio = vestirEstudio(THREE, renderer, escena, modelo, tactil);
+  estudio.preparar(claroInicial, luzInicial);
 
   let tema = '';
   function aplicarTema() {
     if (tema === raiz.dataset.theme) return;
     tema = raiz.dataset.theme;
-    estudio.iluminar(tema === 'light');
+    const claro = tema === 'light';
+    const encender = () => {
+      if (detenido || (raiz.dataset.theme === 'light') !== claro) return;
+      estudio.iluminar(claro, getComputedStyle(raiz).getPropertyValue('--bg').trim());
+      despertar();
+    };
+    if (estudio.listo(claro)) { encender(); return; }
+    cargarLuz(claro, tactil).then(luz => {
+      if (detenido) return;
+      estudio.preparar(claro, luz);
+      encender();
+    }).catch(() => {});
   }
 
   const actual = {
     pos: new THREE.Vector3(),
     encuadre: 1,
-    look: new THREE.Vector3(0, 10.2, 2.0),
+    look: new THREE.Vector3(0, 10.1, 0),
     fov: 42,
     iris: 0.30,
     profundidad: 0
@@ -453,7 +417,7 @@ function montar(THREE, lienzo) {
     renderer.setSize(w, h, true);
     camara.aspect = w / h;
     const encuadre = marco.getBoundingClientRect();
-    escala = h / encuadre.height;
+    escala = h * MARGEN_FIJA / encuadre.height;
     recorteX = w/2 - encuadre.left - encuadre.width/2;
     recorteY = h/2 - encuadre.top - encuadre.height/2;
   }
@@ -464,7 +428,6 @@ function montar(THREE, lienzo) {
   let detenido = false;
   let durmiendo = false;
   let activoHasta = 0;
-  const inicioMs = performance.now();
 
   const pausado = () => document.hidden || !!document.querySelector('dialog[open]');
 
@@ -567,21 +530,19 @@ function montar(THREE, lienzo) {
     camara.position.copy(actual.pos);
     camara.lookAt(actual.look);
     const enc = actual.encuadre;
-    camara.rotateZ(-.15 * enc + .025*pulsoTransicion);
     camara.fov = actual.fov;
     camara.zoom = 1 / lerp(1, escala, enc);
     // El desplazamiento de la proyección deja sitio para la tipografía sin
     // deformar el objetivo. Desaparece al llegar al eje óptico.
     camara.setViewOffset(ancho, alto, recorteX * enc, recorteY * enc, ancho, alto);
 
-    const t = (ahora - inicioMs) / 1000;
-    tiempo.value = t;
-    estudio.actualizar(t, ptrX, ptrY, {
+    const z = actual.pos.z;
+    const enEje = Math.abs(actual.pos.y - 11) < 6;
+    estudio.actualizar({
       iris: actual.iris,
-      enfoque,
-      profundidad: actual.profundidad,
-      transicion: pulsoTransicion,
-      cintaProg
+      enfoque: enfoque + cintaProg * 2,
+      dentro: enEje ? 1 - suavizar((z - 13) / 13) : 0,
+      zCamara: enEje ? z : 60
     });
 
     try { renderer.render(escena, camara); }

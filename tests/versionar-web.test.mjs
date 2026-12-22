@@ -9,12 +9,12 @@ test('versionarJs añade ?v= a imports relativos estáticos y dinámicos', () =>
   const src = [
     "import { x } from './datos.js';",
     "import './relato.js';",
-    "const m = import('../vendor/three/three-hud.min.js');"
+    "const m = import('../vendor/three/three-camara.min.js');"
   ].join('\n');
   const out = versionarJs(src, 'abc123');
   assert.ok(out.includes("'./datos.js?v=abc123'"));
   assert.ok(out.includes("'./relato.js?v=abc123'"));
-  assert.ok(out.includes("'../vendor/three/three-hud.min.js?v=abc123'"));
+  assert.ok(out.includes("'../vendor/three/three-camara.min.js?v=abc123'"));
 });
 
 test('versionarHtml y versionarSw actualizan rutas y caché', () => {

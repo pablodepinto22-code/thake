@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es" data-theme="dark" data-vista="inicio">
+<html lang="es" data-theme="light" data-vista="inicio">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Thake Studio · Creative House &amp; Estudio audiovisual en Madrid</title>
   <meta name="description" content="Thake Studio: producción audiovisual, fotografía editorial, motion graphics (2D/3D) y piezas para redes en Madrid. Dos hermanos al mando, estética cinematográfica y dirección directa.">
-  <meta name="theme-color" content="#09090a">
+  <meta name="theme-color" content="#d3d6d2">
   <link rel="icon" type="image/svg+xml" href="./img/icono.svg">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="canonical" href="https://thakestudio.es/">
@@ -17,12 +17,13 @@
   <meta property="og:image" content="./img/thake/1126764368.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preload" as="image" fetchpriority="high"
-    imagesrcset="./img/formatos/camara-432.webp 432w, ./img/formatos/camara-720.webp 720w, ./img/formatos/camara-1080.webp 1080w, ./img/camara-3d.webp 1728w"
-    imagesizes="(max-width: 1024px) and (orientation: portrait) min(41svh, 102vw), min(98svh, 62vw)">
-  <link rel="preload" href="./fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" fetchpriority="high" media="(prefers-color-scheme: light)"
+    imagesrcset="./img/camara/claro-640.webp 640w, ./img/camara/claro-1000.webp 1000w, ./img/camara/claro-1500.webp 1500w, ./img/camara/claro-2000.webp 2000w"
+    imagesizes="(max-aspect-ratio: 1/1) min(166vw, 100svh), min(166svh, 99vw)">
+  <link rel="preload" as="image" fetchpriority="high" media="(prefers-color-scheme: dark)"
+    imagesrcset="./img/camara/oscuro-640.webp 640w, ./img/camara/oscuro-1000.webp 1000w, ./img/camara/oscuro-1500.webp 1500w, ./img/camara/oscuro-2000.webp 2000w"
+    imagesizes="(max-aspect-ratio: 1/1) min(166vw, 100svh), min(166svh, 99vw)">
+  <link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/relato.css">
@@ -57,7 +58,8 @@
       var d = document.documentElement;
       try {
         var t = localStorage.getItem('thake-tema');
-        if (t === 'light' || t === 'dark') d.dataset.theme = t;
+        // Sin elección guardada, el plató sigue la preferencia del sistema.
+        d.dataset.theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         if (!sessionStorage.getItem('thake-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           d.classList.add('con-intro');
         }
@@ -79,18 +81,21 @@
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="fondo-plato" aria-hidden="true">
-    <img class="encuadre-camara" src="./img/camara-3d.webp" width="1728" height="1728" alt=""
-      srcset="./img/formatos/camara-432.webp 432w, ./img/formatos/camara-720.webp 720w, ./img/formatos/camara-1080.webp 1080w, ./img/camara-3d.webp 1728w"
-      sizes="(max-width: 1024px) and (orientation: portrait) min(41svh, 102vw), min(98svh, 62vw)" fetchpriority="high">
+    <span class="rotulo">THAKE</span>
+    <picture>
+      <source id="camaraOscura" media="(prefers-color-scheme: dark)"
+        srcset="./img/camara/oscuro-640.webp 640w, ./img/camara/oscuro-1000.webp 1000w, ./img/camara/oscuro-1500.webp 1500w, ./img/camara/oscuro-2000.webp 2000w" sizes="(max-aspect-ratio: 1/1) min(166vw, 100svh), min(166svh, 99vw)">
+      <img class="encuadre-camara" src="./img/camara/claro-1000.webp" width="2000" height="2000" alt=""
+        srcset="./img/camara/claro-640.webp 640w, ./img/camara/claro-1000.webp 1000w, ./img/camara/claro-1500.webp 1500w, ./img/camara/claro-2000.webp 2000w"
+        sizes="(max-aspect-ratio: 1/1) min(166vw, 100svh), min(166svh, 99vw)" fetchpriority="high">
+    </picture>
+    <script>document.getElementById('camaraOscura').media = document.documentElement.dataset.theme === 'dark' ? 'all' : 'not all';</script>
   </div>
   <div class="escena-velo" aria-hidden="true"></div>
-  <div class="grano-film" aria-hidden="true"></div>
 
   <!-- Cortinilla de apertura (< 0,85 s, una vez por sesión) -->
   <div class="intro" id="intro" aria-hidden="true">
-    <p class="intro-marca">THAKE<span class="marca-sup">®</span></p>
-    <span class="intro-linea"></span>
-    <span class="intro-meta">MADRID · 24 FPS · ESTUDIO AUDIOVISUAL</span>
+    <svg viewBox="0 0 40 40" class="marca-simbolo" fill="currentColor"><use href="#irisMarca"/></svg>
   </div>
 
   <!-- Cabecera editorial mínima -->
@@ -143,14 +148,7 @@
             <div id="zonaCamara" aria-hidden="true"></div>
             <div class="hero-fases">
               <div class="hero-fase-1" id="heroFase1">
-                <div class="hero-slate">
-                  <i class="slate-dot" aria-hidden="true"></i> Estudio audiovisual
-                  <span aria-hidden="true"></span> Madrid, ES
-                </div>
-                <h1 class="hero-titulo" aria-label="Thake Studio">
-                  <span><b>Thake</b></span>
-                  <span><b>Studio<i aria-hidden="true"></i></b></span>
-                </h1>
+                <h1 class="sr-only" aria-label="Thake Studio">Thake Studio</h1>
                 <p class="hero-descripcion">Producción audiovisual, fotografía y motion graphics para marcas y artistas.</p>
                 <div class="hero-acciones">
                   <button type="button" class="btn btn-primario" data-abrir-reel>
@@ -163,7 +161,7 @@
               </div>
 
               <div class="hero-fase-2" id="heroFase2" inert>
-                <h2>Historias que <span class="enfasis">se quedan</span></h2>
+                <h2>Historias que se quedan</h2>
                 <p id="heroBajada"></p>
                 <button type="button" class="btn btn-primario" data-ir="estudio">
                   Conoce el estudio <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
@@ -183,9 +181,6 @@
                   <input type="range" min="-48" max="48" step="1" value="0" id="giroCamara">
                 </label>
                 <button type="button" class="orbita-reset" aria-label="Centrar cámara" title="Centrar cámara"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11c0-5.3 18-5.3 18 0s-18 5.3-18 0ZM6.5 13.8l3 2-3 2.5"/><path d="M12 4v2m0 12v2"/></svg></button>
-              </div>
-              <div class="timecode mono" aria-hidden="true">
-                <i class="slate-dot"></i> REC <span id="heroTimecode">00:00:00:00</span>
               </div>
             </div>
           </div>
@@ -246,7 +241,7 @@
       </div>
 
       <div class="pie-base">
-        <span>© Thake Studio · Madrid · 24 FPS</span>
+        <span>© Thake Studio, Madrid</span>
         <div class="pie-legal">
           <button type="button" data-ir-legal="aviso-legal">Aviso legal</button>
           <button type="button" data-ir-legal="privacidad">Privacidad</button>
@@ -261,9 +256,9 @@
 
   <!-- Showreel modal -->
   <dialog class="modal modal-reel" id="modalReel" aria-label="Showreel de Thake Studio">
-    <div class="modal-cab" style="border-color:rgba(255,255,255,0.16)">
+    <div class="modal-cab">
       <h2 id="modalReelTitulo">Thake Studio · Showreel</h2>
-      <button type="button" class="btn-cerrar" style="color:#ffffff;border-color:rgba(255,255,255,0.28)" data-cerrar-modal="modalReel" aria-label="Cerrar showreel">
+      <button type="button" class="btn-cerrar" data-cerrar-modal="modalReel" aria-label="Cerrar showreel">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>

@@ -4,7 +4,7 @@ import { ico } from './iconos.js';
 import { $, esc, formatoDuracion } from './sec-comun.js';
 
 const secciones = [
-  ['inicio', 'Inicio', './img/formatos/camara-432.webp', 432, 432],
+  ['inicio', 'Inicio', './img/camara/claro-640.webp', 640, 640],
   ['trabajos', 'Proyectos', './img/menu/proyectos.webp', 320, 160],
   ['servicios', 'Servicios', './img/menu/servicios.webp', 296, 197],
   ['estudio', 'Estudio', './img/menu/estudio.webp', 296, 197],

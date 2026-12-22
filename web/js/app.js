@@ -109,32 +109,6 @@ const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').match
 let tFundido = 0;
 let tViaje = 0;
 
-/* ==================== TIMECODE EN PORTADA ==================== */
-let tcTimer = 0;
-let tcFrame = 0;
-function formatearTC(frame) {
-  const fps = 24;
-  const f = frame % fps;
-  const sTot = Math.floor(frame / fps);
-  const s = sTot % 60;
-  const m = Math.floor(sTot / 60) % 60;
-  const h = Math.floor(sTot / 3600) % 24;
-  const z = n => String(n).padStart(2, '0');
-  return `${z(h)}:${z(m)}:${z(s)}:${z(f)}`;
-}
-
-function arrancarTimecode() {
-  clearInterval(tcTimer);
-  if (sinMovimiento()) return;
-  tcTimer = setInterval(() => {
-    if (document.hidden || ui.vista !== 'inicio' || window.scrollY > window.innerHeight * 2) return;
-    const el = $('#heroTimecode');
-    if (!el) return;
-    tcFrame += 3;
-    el.textContent = formatearTC(tcFrame);
-  }, 125);
-}
-
 /* ==================== NAVEGACIÓN SPA ==================== */
 
 function aplicarHashInicial() {
@@ -154,7 +128,7 @@ function actualizarHeroScroll() {
   raiz.classList.toggle('desplazado', y > 0);
   if (!hero) return;
   const op1 = Math.min(1, Math.max(0, 1 - (p - .03) / .32));
-  const op2 = Math.min(1, Math.max(0, (p - .51) / .31));
+  const op2 = Math.min(1, Math.max(0, (p - .68) / .2));
   const f1 = $('#heroFase1');
   const f2 = $('#heroFase2');
   // Si el plano que tenía el foco desaparece, la guía sigue siendo accesible.
@@ -169,7 +143,7 @@ function actualizarHeroScroll() {
   f2.style.opacity = op2;
   f2.style.transform = `translate3d(0, ${(1 - op2) * 48}px, 0)`;
   f2.inert = op2 < .1;
-  raiz.style.setProperty('--velo-portada', (op2 * .76).toFixed(3));
+  raiz.style.setProperty('--avance', p.toFixed(4));
   raiz.classList.toggle('hero-fase-2-activa', p >= .34);
   const texto = $('[data-explorar] span:last-child');
   const siguiente = p >= .9 || sinMovimiento() ? 'Ver selección' : 'Explorar';
@@ -406,6 +380,7 @@ function alternarTema() {
   const siguiente = claro ? 'dark' : 'light';
   document.documentElement.dataset.theme = siguiente;
   try { localStorage.setItem('thake-tema', siguiente); } catch { /* sin almacenamiento */ }
+  $('#camaraOscura').media = claro ? 'all' : 'not all';
   actualizarBotonTema();
 }
 
@@ -834,7 +809,6 @@ function enlazarEventos() {
   window.addEventListener('scroll', actualizarHeroScroll, { passive: true });
   window.addEventListener('resize', actualizarHeroScroll, { passive: true });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
-    arrancarTimecode();
     actualizarHeroScroll();
     actualizarPreferenciaMovimiento().finally(actualizarBoton3D);
   });
@@ -875,11 +849,12 @@ function iniciar() {
   enlazarEventos();
   enlazarMedios();
   pintarVistaActual();
-  arrancarTimecode();
 
-  requestAnimationFrame(() => {
-    iniciarFondo3D().finally(actualizarBoton3D);
-  });
+  // La cámara 3D llega cuando la página ya se ve y está libre: la imagen fija
+  // tiene el mismo encuadre y la misma luz.
+  const arrancar3D = () => (window.requestIdleCallback || setTimeout)(() => iniciarFondo3D().finally(actualizarBoton3D));
+  if (document.readyState === 'complete') arrancar3D();
+  else window.addEventListener('load', arrancar3D, { once: true });
 }
 
 iniciar();

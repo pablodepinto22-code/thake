@@ -15,13 +15,30 @@ SPA estática sin build preparada para desplegar directamente en Cloudflare Page
 
 Hasta 1024 px, el botón **Menú** de la cabecera abre un índice a pantalla completa con cinco secciones, el showreel, el buscador y accesos al modo 3D y al contenido legal. Al girar el móvil, el contenido se distribuye en dos columnas. El diálogo nativo se cierra con **Cerrar**, con Escape o al elegir un destino. Se genera en `js/menu-movil.js` y usa versiones ligeras de las fotos de Thake en `img/menu/`.
 
-## Cámara, movimiento y tipografías
+## Idea visual
 
-- En Inicio, arrastra la cámara en horizontal o usa las flechas del teclado con el control de giro seleccionado. Pulsa el icono de giro para volver al encuadre inicial. El desplazamiento vertical alinea el objetivo y abre el diafragma.
-- El botón 3D alterna entre WebGL y la imagen del modelo en `img/camara-3d.webp`. El modo estático se activa también con movimiento reducido, ahorro de datos, falta de WebGL 2 o rendimiento insuficiente.
-- `js/escena-estudio.js` construye la geometría, los materiales y las luces. El cuerpo y el objetivo comparten un único material físico (`material()`, presets en `MATERIALES`): reflejan un plató procedural (softbox, tiras de luz, techo y dos contraluces naranjas), con fresnel, rugosidad, microtextura de chorreado, cepillado circular en el objetivo y curva fílmica ACES. Para cambiar el aspecto se ajustan los presets o las luces de `entorno()` e `irradiancia()`.
-- `img/camara-3d.webp` y sus variantes en `img/formatos/camara-*.webp` son un render de esa misma escena (tema oscuro, portada sin desplazar, giro 0) recortado al rectángulo de `.encuadre-camara` con fondo transparente. Si cambian los materiales o la geometría, hay que volver a generarlas para que la imagen de carga y el 3D coincidan. En `js/fondo-3d.js`, `ESTACIONES_CAMARA` define las posiciones de cada vista y `calcularTrayectoriaCamara` interpola los viajes. El encuadre inicial sigue las medidas de `.encuadre-camara` en `css/escena-3d.css`.
-- Las fuentes WOFF2 y sus licencias están en `fonts/`. En `css/base.css` se asignan Big Shoulders Display a los titulares, Space Grotesk al texto y los controles, y JetBrains Mono a la numeración y los indicadores de cámara.
+La web es el plató donde se fotografía la cámara: papel de fondo continuo, encendido (tema claro) o apagado (tema oscuro). El único acento es la cinta de marcas (`--cinta`): va siempre como relleno con texto oscuro encima, nunca como color de texto. Cada página lleva un solo trozo de cinta en el titular (`.titulo-seccion .enfasis`). Sin preferencia guardada, el tema sigue al sistema.
+
+Una única familia, Archivo (`fonts/archivo.woff2`, variable, recortada a peso 400–800 y ancho 100–125): titulares en ancho expandido y texto en ancho normal.
+
+Los proyectos se muestran en su formato real. `--r` es la proporción de la pieza y las filas (`.galeria-formatos`) reparten el ancho para que todas tengan la misma altura sin recortar.
+
+## Cámara
+
+- En Inicio, arrastra la cámara en horizontal o usa las flechas con el control de giro seleccionado. El scroll alinea el objetivo, lo atraviesa y abre el diafragma hasta llegar al papel de la página. Entre secciones, el diafragma se cierra y se abre.
+- El modo estático se activa con movimiento reducido, ahorro de datos, falta de WebGL 2 o rendimiento insuficiente. El 3D se carga cuando la página ya está lista.
+- `js/fondo-3d.js`: `ESTACIONES_CAMARA` define la posición de cada vista y `calcularTrayectoriaCamara` interpola los viajes.
+- `js/escena-estudio.js`: lee el modelo y calcula los reflejos con los mismos paneles de luz que Blender.
+
+### Rehacer la cámara
+
+Todo sale de `scripts/camara/` con Blender como módulo de Python (`pip install bpy numpy pillow`, probado con 5.3):
+
+- `modelo.py`: geometría. `escena.py`: materiales y luces de los dos platós.
+- `exportar.py <fuente> <fuente-ancha> web/img/camara`: malla, luz horneada y sombra (unos 4 min).
+- `fijas.py <fuente> <fuente-ancha> web/img/camara claro|oscuro`: imágenes de carga, con el encuadre de `ESTACIONES_CAMARA.inicio` (unos 4 min cada una).
+
+Las fuentes son TTF estáticas de Archivo (peso 600 y ancho 100; peso 700 y ancho 115). Si cambia la geometría, los materiales, las luces o el encuadre, hay que rehacer ambas cosas para que la imagen de carga y el 3D coincidan. `three-camara.min.js` se genera con `esbuild scripts/camara/three-entrada.js --bundle --format=esm --minify` sobre three 0.170.
 
 ## Contenido de thakestudio.es
 

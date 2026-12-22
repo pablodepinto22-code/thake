@@ -19,6 +19,25 @@ function reproductor(pieza) {
     </a>`;
 }
 
+const FORMATOS = { '16:9': 16 / 9, '9:16': 9 / 16, '2:1': 2 };
+/** Proporción real de la pieza; las fotografías son 3:2. */
+export const proporcion = t => (FORMATOS[t.ratio] || 3 / 2).toFixed(4);
+
+/** Pieza en su formato real: el ancho lo reparte la fila (ver .galeria-formatos). */
+export function pintarPieza(t, i, tamanos) {
+  return `
+    <button type="button" class="poster-item" style="--r:${proporcion(t)}" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${esc(i)}">
+      <div class="poster-marco">${imagen(t.imagen, t.imagenAlt, tamanos)}</div>
+      <div class="poster-pie">
+        <div class="poster-titulo">
+          <span class="mono">${esc(String(i + 1).padStart(2, '0'))}</span>
+          <h3>${esc(t.titulo)}</h3>
+        </div>
+        <span class="poster-meta">${esc(t.cliente)}, ${esc(t.duracion ? formatoDuracion(t.duracion) : t.anio)}</span>
+      </div>
+    </button>`;
+}
+
 // Se reserva una columna para la imagen. Nunca flota sobre otras filas.
 export function pintarIndice(lista, inicio = 0) {
   return `<div class="indice-wrap">
@@ -33,7 +52,7 @@ export function pintarIndice(lista, inicio = 0) {
         <span class="indice-rat">${esc(t.ratio)}</span>
         <span class="indice-dur">${esc(t.duracion ? formatoDuracion(t.duracion) : t.anio)}</span>
         <span class="indice-preview">${imagen(t.imagen, t.imagenAlt, '88px')}</span>
-        <span class="indice-flecha" aria-hidden="true">↗</span>
+        <span class="indice-flecha" aria-hidden="true">${ico('flecha')}</span>
       </button>
     `).join('')}
   </div>`;
