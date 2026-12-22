@@ -15,6 +15,7 @@ Resumen de la arquitectura del proyecto para trabajar rápido y mantener el cód
   - `web/js/escena-estudio.js`: carga ese modelo (`img/camara/camara.bin`), reflejos, diafragma y tránsito por el objetivo con Three.js (`three-camara.min.js`).
   - `web/js/fondo-3d.js`: cámara orbital amortiguada por vista, parallax de ratón, vigilancia de rendimiento, ahorro de batería y respaldo estático.
   - `web/js/animaciones.js`: entradas por CSS, inercia de la cinta y fotograma flotante del índice. Sin librerías.
+  - `web/js/imagen-viva.js`: el viaje por el objetivo con la imagen fija, cuando no hay 3D.
   - `web/js/transito.js`: cambio de sección a través del diafragma (3D o 2D) y morphing con View Transitions.
   - `web/js/relato.js`: cortinilla de entrada breve (< 0,9 s, una vez por sesión).
 - **Presentación**:

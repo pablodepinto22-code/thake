@@ -7,6 +7,7 @@ import {
   calcularTrayectoriaCamara,
   calcularProgresoPortada,
   calcularCorte,
+  calcularPaseo,
   distanciaPlena,
   sedoso
 } from '../web/js/fondo-3d.js';
@@ -119,4 +120,16 @@ test('el corte entre secciones empieza y acaba con la página despejada y se cie
   }
   assert.equal(sedoso(0), 0);
   assert.equal(sedoso(1), 1);
+});
+
+test('en el móvil se sale y se entra en cada pestaña por el objetivo, sin rozar el barril', () => {
+  for (const aspecto of [.42, .5, .75, 1.6]) for (const sentido of [1, -1]) {
+    const ini = calcularPaseo(0, aspecto, sentido), fin = calcularPaseo(1, aspecto, sentido), medio = calcularPaseo(.5, aspecto, sentido);
+    assert.ok(Math.abs(ini.pos[2] - fin.pos[2]) < 1e-9 && Math.abs(ini.pos[0]) < 1e-9);
+    assert.ok(medio.pos[2] > 40, 'a mitad de camino la cámara se ve entera');
+    for (let i = 0; i <= 200; i++) {
+      const { pos } = calcularPaseo(i / 200, aspecto, sentido);
+      if (pos[2] < 14.4) assert.ok(Math.hypot(pos[0], pos[1] - 11) < 3.4, `roza el barril en ${i / 200}`);
+    }
+  }
 });

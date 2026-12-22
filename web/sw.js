@@ -23,7 +23,9 @@ self.addEventListener('fetch', e => {
     if (esImagen) {
       const guardada = await caches.match(req);
       if (guardada) return guardada;
-      const res = await fetch(req);
+      // Se revalida con el servidor antes de guardarla: así no se perpetúa una
+      // copia vieja de la caché HTTP dentro de la caché de la versión nueva.
+      const res = await fetch(req, { cache: 'no-cache' });
       if (res.ok && res.type === 'basic') {
         const copia = res.clone();
         caches.open(CACHE).then(c => c.put(req, copia)).catch(() => {});

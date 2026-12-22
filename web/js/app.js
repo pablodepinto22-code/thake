@@ -24,6 +24,7 @@ import {
   actualizarPreferenciaMovimiento, calcularProgresoPortada, fijarAvance
 } from './fondo-3d.js';
 import { transitar, conMorphing } from './transito.js';
+import { usarImagen, moverImagen } from './imagen-viva.js';
 import { renderInicio } from './vista-inicio.js';
 import { renderServicios } from './vista-servicios.js';
 import { renderTrabajos, pintarGrid } from './vista-trabajos.js';
@@ -160,6 +161,8 @@ function avanzarPortada(ahora) {
 function pintarPortada() {
   const p = portada.p;
   fijarAvance(p);
+  if (usarImagen()) moverImagen(p);
+  else if (p <= 0 || document.documentElement.classList.contains('escena-interactiva')) moverImagen(0);
   const op1 = Math.min(1, Math.max(0, 1 - (p - .03) / .3));
   const op2 = Math.min(1, Math.max(0, (p - .8) / .18));
   const f1 = $('#heroFase1');

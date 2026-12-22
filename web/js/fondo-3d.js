@@ -5,7 +5,7 @@ import { VERSION } from './version.js';
 
 const VISTAS = ['inicio', 'trabajos', 'servicios', 'estudio', 'contacto', 'legal'];
 /** Duración de cada tránsito: entrar o salir del objetivo y corte entre secciones. */
-export const VUELO_MS = { entrar: 1500, salir: 1400, corte: 1250 };
+export const VUELO_MS = { entrar: 1500, salir: 1400, corte: 1250, paseo: 1850 };
 const Z_IRIS = 5.42; // plano del diafragma en el eje óptico
 const AP_MAX = 3.07;
 // La imagen fija es 1,6 veces el encuadre (scripts/camara/fijas.py).
@@ -45,6 +45,24 @@ export const ESTACIONES_CAMARA = {
     look: [[0, 11, -1], [0, 11, -2]]
   }
 };
+
+/**
+ * Paseo entre pestañas en el móvil: se sale por el objetivo, la cámara se ve
+ * entera girando y se vuelve a entrar por él. Devuelve la pose y cuánto se ha
+ * alejado (k: 0 en la página, 1 en el punto más lejano).
+ */
+export function calcularPaseo(u, aspecto, sentido = 1) {
+  const c = Math.max(0, Math.min(1, u));
+  const k = c < .5 ? sedoso(c / .5) : 1 - sedoso((c - .5) / .5);
+  const cerca = Z_IRIS + distanciaPlena(aspecto);
+  const lejos = aspecto < 1 ? 58 : 44;
+  const radio = cerca + (lejos - cerca) * k;
+  const giro = sentido * .62 * (1 - 2 * c) * k;
+  return {
+    k, pos: [Math.sin(giro) * radio, 11 + 3.4 * k * k, Math.cos(giro) * radio],
+    look: [0, 11 - .5 * k, -10 + 13 * k], fov: 50 - 14 * k, apertura: AP_MAX - 2.1 * k
+  };
+}
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
@@ -205,9 +223,9 @@ export function puedeFondo3D(lienzo = document.createElement('canvas'), manual =
   }
   const con = navigator.connection;
   if (con?.saveData) return 'imagen';
-  if (!forzado() && ((navigator.deviceMemory || 4) <= 3 || ((navigator.hardwareConcurrency || 4) <= 4 && esTactil()))) {
-    return 'imagen';
-  }
+  // Solo se descartan los equipos sin memoria para la escena. El resto lo intenta:
+  // la resolución se adapta y, si no llega, la imagen fija hace el mismo recorrido.
+  if (!forzado() && (navigator.deviceMemory || 4) <= 2) return 'imagen';
   try {
     const gl = lienzo.getContext('webgl2', {
       antialias: true,
@@ -216,6 +234,10 @@ export function puedeFondo3D(lienzo = document.createElement('canvas'), manual =
       powerPreference: esTactil() ? 'low-power' : 'default'
     });
     if (!gl) return 'imagen';
+    // Sin tarjeta gráfica el navegador dibuja por software y se bloquearía.
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const motor = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    if (!forzado() && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(motor)) return 'imagen';
   } catch {
     return 'imagen';
   }
@@ -305,7 +327,8 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
   document.querySelector('.fondo-plato').after(lienzo);
   const renderer = new THREE.WebGLRenderer({ canvas: lienzo, context: lienzo.getContext('webgl2'), alpha: true });
   // Limitar también el número de píxeles en monitores grandes.
-  const presupuesto = tactil ? 1600000 : 2700000;
+  const modesto = tactil && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4);
+  const presupuesto = modesto ? 700000 : tactil ? 1300000 : 2700000;
   let dpr = Math.min(tactil ? 1.8 : 1.5, window.devicePixelRatio || 1,
     Math.sqrt(presupuesto / (window.innerWidth * window.innerHeight)));
   renderer.setPixelRatio(dpr);
@@ -415,11 +438,11 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
     v.alTerminar();
   }
 
-  function volar({ desde, hacia, alCubrir, alMostrar = () => {}, alAvanzar = () => {}, alTerminar }) {
+  function volar({ desde, hacia, alCubrir, alMostrar = () => {}, alAvanzar = () => {}, alAlejar = () => {}, alTerminar }) {
     if (detenido || document.hidden) return false;
     cerrarVuelo();
-    const tipo = desde === 'inicio' ? 'entrar' : hacia === 'inicio' ? 'salir' : 'corte';
-    vuelo = { tipo, t: 0, cubierto: false, mostrado: false, origen: tipo === 'entrar' ? instantanea() : plena(), alCubrir, alMostrar, alAvanzar, alTerminar,
+    const tipo = desde === 'inicio' ? 'entrar' : hacia === 'inicio' ? 'salir' : tactil ? 'paseo' : 'corte';
+    vuelo = { tipo, t: 0, cubierto: false, mostrado: false, origen: tipo === 'entrar' ? instantanea() : plena(), alCubrir, alMostrar, alAvanzar, alAlejar, alTerminar,
       sentido: VISTAS.indexOf(hacia) >= VISTAS.indexOf(desde) ? 1 : -1 };
     giroManual = 0;
     despertar(4000);
@@ -444,6 +467,20 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
       actual.fov = c.fov;
       Object.assign(r, { apertura: c.apertura, hueco: 1, roll: v.sentido * c.cierre * (.16 + (u - .5) * .3), dentro: 1 });
       if (u >= .47) { cubrir(); mostrar(); }
+    } else if (v.tipo === 'paseo') {
+      const c = calcularPaseo(u, camara.aspect, v.sentido);
+      actual.pos.set(...c.pos);
+      actual.look.set(...c.look);
+      actual.fov = c.fov;
+      actual.encuadre = 0;
+      const z = Math.hypot(c.pos[0], c.pos[2]);
+      const borde = Z_IRIS + distanciaPlena(camara.aspect);
+      const k = suavizar((12.6 - z) / Math.max(.6, 12.6 - borde - .4));
+      Object.assign(r, { apertura: c.apertura, hueco: k });
+      // Con el paso ya convertido en papel se puede tapar la página y cambiarla.
+      if (k <= .001 && u < .5) cubrir();
+      v.alAlejar(k <= .001);
+      if (u > .5 && k > .001) mostrar();
     } else {
       const entra = v.tipo === 'entrar';
       const fin = entra ? plena() : obtenerEstacionCamara('inicio', 0);
@@ -579,6 +616,7 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
     document.documentElement.classList.add('escena-estatica');
   }
 
+  let turno = false;
   const vMetaPos = new THREE.Vector3();
   const vMetaLook = new THREE.Vector3();
   const vLuz = new THREE.Vector3();
@@ -600,6 +638,9 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
     raf = 0;
     if (detenido) return;
     if (pausado()) { durmiendo = true; return; }
+    // En reposo, el vaivén del móvil va a media cadencia para no gastar batería.
+    const reposo = tactil && !vuelo && !luces && ahora > activoHasta;
+    if (reposo && (turno = !turno)) { raf = requestAnimationFrame(fotograma); return; }
     const dt = Math.max(0.001, Math.min(0.1, (ahora - (ultimoPintado || ahora)) / 1000));
     ptrX += (ptrMetaX - ptrX) * Math.min(1, dt * 6);
     ptrY += (ptrMetaY - ptrY) * Math.min(1, dt * 6);
@@ -618,11 +659,13 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
       // el puntero añade un muelle propio.
       const destino = obtenerEstacionCamara(vista, progreso);
       const exterior = destino.encuadre;
-      const angulo = (giroVivo + .085 * ptrX + .018 * Math.sin(reloj * .65)) * exterior;
+      // En el móvil no hay cursor: la cámara gira sola despacio y sigue la inclinación.
+      const vaiven = tactil ? .17 * Math.sin(reloj * .5) : .018 * Math.sin(reloj * .65);
+      const angulo = (giroVivo + (tactil ? .2 : .085) * ptrX + vaiven) * exterior;
       const [x, y, z] = destino.pos;
       const c = Math.cos(angulo), s = Math.sin(angulo);
       const px = ptrX * .32 * (1 - exterior);
-      vMetaPos.set(x * c + z * s + px, y - ptrY * (.23 + 3.6 * exterior), z * c - x * s);
+      vMetaPos.set(x * c + z * s + px, y - ptrY * (.23 + 3.6 * exterior) + (tactil ? 1.6 * Math.sin(reloj * .37) * exterior : 0), z * c - x * s);
       vMetaLook.set(destino.look[0] + px, destino.look[1] - ptrY * .18, destino.look[2]);
       moviendo = actual.pos.distanceTo(vMetaPos) > .02 || Math.abs(giroVivo - giroManual) > .002 || Math.abs(ptrMetaX - ptrX) + Math.abs(ptrMetaY - ptrY) > .01 || Math.abs(recMeta - recVivo) > .01;
       amortiguar(actual.pos, vMetaPos, velPos, .075, dt);
@@ -678,7 +721,7 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
     if (ultimoPintado) {
       vigilar(ahora - ultimoPintado);
       if (detenido) return;
-      adaptar(ahora - ultimoPintado);
+      if (!reposo) adaptar(ahora - ultimoPintado);
     }
     ultimoPintado = ahora;
     // El cierre va después de pintar: el último fotograma ya es la página limpia.
@@ -691,7 +734,7 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
     }
 
     // Fuera de la portada la escena está tapada: no se dibuja nada.
-    if (!moviendo && (vista !== 'inicio' || ((tactil || progreso >= 1) && ahora > activoHasta))) {
+    if (!moviendo && (vista !== 'inicio' || (progreso >= 1 && ahora > activoHasta))) {
       durmiendo = true;
       ultimoPintado = 0;
       return;
@@ -711,6 +754,17 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
     ptrMetaY = (e.clientY / Math.max(1, window.innerHeight) - .5) * 2;
     despertar(2800);
   };
+  // Inclinación del teléfono, respecto a cómo lo sostiene la persona.
+  let base = null;
+  const onInclinar = e => {
+    if (e.gamma == null || vista !== 'inicio') return;
+    if (!base) base = { g: e.gamma, b: e.beta };
+    base.g += (e.gamma - base.g) * .008;
+    base.b += (e.beta - base.b) * .008;
+    const acotar = x => Math.max(-1, Math.min(1, x));
+    ptrMetaX = acotar((e.gamma - base.g) / 16);
+    ptrMetaY = acotar((e.beta - base.b) / 20);
+  };
   const onRec = e => { recMeta = e.detail ? 1 : 0; despertar(); };
   const onGiro = e => {
     giroManual = e.detail * Math.PI / 180;
@@ -723,6 +777,7 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
   window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('thake:rec', onRec);
+  if (tactil) window.addEventListener('deviceorientation', onInclinar, { passive: true });
   window.addEventListener('thake:giro', onGiro);
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', onHide);
@@ -739,7 +794,11 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
 
   camara.position.copy(actual.pos);
   camara.lookAt(actual.look);
-  Promise.resolve(renderer.compileAsync?.(escena, camara)).catch(() => {}).then(() => {
+  // Algunos móviles no llegan a avisar de que han compilado: no se espera sin fin.
+  Promise.race([
+    Promise.resolve(renderer.compileAsync?.(escena, camara)).catch(() => {}),
+    new Promise(si => setTimeout(si, 4000))
+  ]).then(() => {
     if (!detenido) {
       activoHasta = performance.now() + 5000;
       raf = requestAnimationFrame(fotograma);
@@ -757,6 +816,7 @@ function montar(THREE, lienzo, modelo, luzInicial, claroInicial) {
     window.removeEventListener('resize', onResize);
     window.removeEventListener('pointermove', onPointer);
     window.removeEventListener('thake:rec', onRec);
+    window.removeEventListener('deviceorientation', onInclinar);
     window.removeEventListener('thake:giro', onGiro);
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', onHide);

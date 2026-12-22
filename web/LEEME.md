@@ -34,6 +34,8 @@ Los proyectos se muestran en su formato real. `--r` es la proporción de la piez
 
 - **Portada:** un solo avance, suavizado con un muelle en `app.js` (`portada`), mueve cámara, rótulo y textos.
 - **Entre secciones:** `transito.js`. El lienzo 3D pasa por encima de la página (`viajando-camara`) y el diafragma es un agujero transparente; el contenido se cambia con las palas cerradas. El reloj avanza por fotogramas, así que montar una página pesada no provoca saltos. Sin 3D, `corte2D` dibuja el mismo gesto con la misma curva (`calcularCorte`).
+- **Móvil:** entre pestañas se sale por el objetivo, la cámara gira y se vuelve a entrar por él (`calcularPaseo`). En reposo gira sola y sigue la inclinación del teléfono. Sin 3D, `imagen-viva.js` hace el mismo viaje con la foto.
+- **Caché:** el modelo, las texturas y las imágenes de la cámara llevan `?v=` con la versión publicada. Sin eso, el código nuevo podía recibir un modelo antiguo y el 3D no arrancaba.
 - **Morphing:** filtros, disposiciones y ficha de proyecto usan View Transitions si el navegador las admite.
 - **Luces:** al cambiar de tema en la portada, `avanzarLuces` apaga un plató y enciende el otro. Con el plató apagado, el puntero lleva una linterna.
 - **Mecánica:** `giro` en el modelo separa anillo de foco, anillo de diafragma y piñón del motor, que engranan. La pantalla del operador se dibuja en directo y el botón REC abre el showreel.

@@ -53,6 +53,22 @@ html.escena-interactiva .encuadre-camara { opacity: 0; transition: opacity .3s e
 .escena-velo { z-index: 1; background: var(--bg); opacity: 1; transition: opacity .3s ease; }
 html[data-vista="inicio"] .escena-velo { opacity: 0; }
 
+/* Hoja que tapa la página mientras la cámara se ve entera entre dos pestañas. */
+.hoja-papel { position: fixed; inset: 0; z-index: 169; pointer-events: none; visibility: hidden; background: radial-gradient(ellipse 90% 45% at 50% 56%, var(--papel-luz), transparent), var(--bg); }
+html.papel-delante .hoja-papel { visibility: visible; }
+
+/* La foto de la cámara, cuando hace el viaje ella (imagen-viva.js). */
+.fondo-plato picture { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.paso-papel {
+  position: absolute; left: -100px; top: -100px; width: 200px; height: 200px; border-radius: 50%; visibility: hidden; will-change: transform;
+  background: radial-gradient(closest-side, var(--bg) 95%, rgb(255 249 232) 97%, rgb(255 249 232 / 0%) 100%);
+}
+/* En reposo la foto respira, para que la cámara nunca esté parada. */
+html:is(.escena-estatica, .escena-apagada) .encuadre-camara { animation: respira 11s ease-in-out infinite alternate; }
+@keyframes respira { from { translate: -1.1% .3%; scale: 1; } to { translate: 1.1% -.5%; scale: 1.035; } }
+html.viajando-imagen .fondo-plato { z-index: 169; }
+html.viajando-imagen:not([data-vista="inicio"]) .fondo-plato picture { visibility: visible; }
+
 /* Sin 3D, el mismo gesto con un diafragma dibujado. */
 .corte-iris { position: fixed; inset: 0; z-index: 170; width: 100%; height: 100%; pointer-events: none; }
 /* El nombre de la sección, en cinta, sobre las palas cerradas. */

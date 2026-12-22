@@ -5,13 +5,18 @@
    luz, el diafragma de palas y el tránsito a través del objetivo.
    ========================================================================== */
 
+import { VERSION } from './version.js';
+
 const CENTRO_Y = 11;
 const Z_IRIS = 5.42;
 const RUTA = new URL('../img/camara/', import.meta.url);
+// La versión va en la dirección: el modelo y el código siempre son de la misma
+// publicación, aunque el navegador guarde archivos de la anterior.
+const recurso = nombre => new URL(VERSION === 'dev' ? nombre : `${nombre}?v=${VERSION}`, RUTA);
 
 /* ---------- Carga: malla en flujos por atributo, en diferencias y con gzip ---------- */
 export async function cargarCamara() {
-  const res = await fetch(new URL('camara.bin', RUTA));
+  const res = await fetch(recurso('camara.bin'));
   if (!res.ok) throw new Error(`modelo ${res.status}`);
   const datos = new Uint8Array(await new Response(
     res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
@@ -54,7 +59,7 @@ const cargarImagen = nombre => new Promise((si, no) => {
   const im = new Image();
   im.onload = () => si(im);
   im.onerror = () => no(new Error(`no se pudo cargar ${nombre}`));
-  im.src = new URL(nombre, RUTA).href;
+  im.src = recurso(nombre).href;
 });
 
 export const cargarLuz = (claro, movil) => Promise.all([
@@ -216,11 +221,9 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
             vec3 c = vec3(.05 + .05 * r.y);
             for (int i = 0; i < N_P; i++) {
               float d = dot(uP_pos[i], uP_w[i]) / min(dot(r, uP_w[i]), -1e-4);
-              if (d <= 0.) continue;
               vec3 q = r * d - uP_pos[i];
               vec2 k = abs(vec2(dot(q, uP_x[i]), dot(q, uP_y[i])));
-              vec2 f = fwidth(k) + .012;
-              vec2 e = 1. - smoothstep(1. - f, vec2(1.), k);
+              vec2 e = (1. - smoothstep(vec2(.97), vec2(1.), k)) * step(0., d);
               c += uPanel[i] * e.x * e.y * (1. - .35 * dot(k, k) * .5);
             }
             return c;
@@ -374,6 +377,8 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
   rig.add(vidrioLcd);
   let huellaLcd = '';
   function pintarLcd(t, estado) {
+    // En el móvil basta con unas pocas subidas de textura por segundo.
+    if (movil) t = Math.floor(t * 6) / 6;
     const dos = n => String(Math.floor(n)).padStart(2, '0');
     const tc = `${dos(t / 3600 % 24)}:${dos(t / 60 % 60)}:${dos(t % 60)}:${dos(t * 24 % 24)}`;
     const st = 1.8 * Math.pow(3.07 / Math.max(.12, estado.ap), 1);

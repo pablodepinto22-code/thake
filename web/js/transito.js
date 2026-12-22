@@ -5,12 +5,14 @@
    ========================================================================== */
 import { $ } from './sec-comun.js';
 import { volar, aterrizar, calcularCorte, VUELO_MS } from './fondo-3d.js';
+import { usarImagen, moverImagen, viajarImagen } from './imagen-viva.js';
 
 const NOMBRES = {
   inicio: 'Inicio', trabajos: 'Proyectos', servicios: 'Servicios',
   estudio: 'Estudio', contacto: 'Contacto', legal: 'Legal'
 };
 const raiz = document.documentElement;
+const tactil = () => matchMedia('(pointer: coarse)').matches;
 let cancelar = null;
 
 function rotular(vista) {
@@ -118,6 +120,9 @@ function corte2D({ alCubrir, alAvanzar, alTerminar }) {
   return acabar;
 }
 
+// Al llegar, la foto vuelve a su encuadre cuando ya nadie la ve.
+const fijarImagen = () => moverImagen(0);
+
 /** Cambia de sección con el diafragma. `cambiar` monta la página nueva. */
 export function transitar({ desde, hacia, cambiar }) {
   cancelar?.();
@@ -135,7 +140,7 @@ export function transitar({ desde, hacia, cambiar }) {
     cancelar = null;
     clearTimeout(red);
     corte?.remove();
-    raiz.classList.remove('viajando-camara', 'despegando');
+    raiz.classList.remove('viajando-camara', 'despegando', 'papel-delante', 'viajando-imagen');
     main.classList.remove('fundiendo');
   };
 
@@ -147,6 +152,8 @@ export function transitar({ desde, hacia, cambiar }) {
     else raiz.classList.add('viajando-camara');
     const en3D = volar({
       desde, hacia, alAvanzar,
+      // Con la cámara a la vista, una hoja de papel tapa la página que hay detrás.
+      alAlejar: lejos => raiz.classList.toggle('papel-delante', lejos),
       alCubrir() {
         if (hacia === 'inicio') main.classList.add('fundiendo');
         raiz.classList.add('viajando-camara');
@@ -168,7 +175,32 @@ export function transitar({ desde, hacia, cambiar }) {
     cambiar();
     return;
   }
-  cancelar = corte2D({ alCubrir: cambiar, alAvanzar, alTerminar: limpiar });
+  // Sin 3D, la foto de la cámara hace el viaje. En escritorio, entre dos
+  // secciones interiores basta con el diafragma dibujado.
+  const portada = desde === 'inicio' || hacia === 'inicio';
+  if (!usarImagen() || !(portada || tactil())) {
+    cancelar = corte2D({ alCubrir: cambiar, alAvanzar, alTerminar: limpiar });
+    return;
+  }
+  corte?.classList.toggle('sobre-papel', true);
+  main.classList.add('fundiendo');
+  if (desde === 'inicio') {
+    raiz.classList.add('despegando', 'viajando-imagen');
+    cancelar = viajarImagen(0, 1, VUELO_MS.entrar, () => { cambiar(); limpiar(); fijarImagen(); }, alAvanzar);
+  } else if (hacia === 'inicio') {
+    raiz.classList.add('viajando-imagen');
+    cancelar = viajarImagen(1, 0, VUELO_MS.salir, () => { cambiar(); limpiar(); });
+  } else {
+    raiz.classList.add('viajando-imagen');
+    const medio = VUELO_MS.paseo / 2;
+    let segunda = null;
+    const primera = viajarImagen(1, .02, medio, () => {
+      cambiar();
+      main.classList.add('fundiendo');
+      segunda = viajarImagen(.02, 1, medio, () => { limpiar(); fijarImagen(); }, t => alAvanzar(.5 + t / 2));
+    }, t => alAvanzar(t / 2));
+    cancelar = () => { primera(); segunda?.(); };
+  }
 }
 
 /** Cambio de disposición con morphing nativo (View Transitions), si existe. */

@@ -15,9 +15,11 @@ export function versionarJs(src, v) {
     .replace(/(\bimport\s*\(\s*)(['"])(\.\.?\/[^'"?#]+\.js)\2(\s*\))/g, (_, a, q, r, c) => `${a}${q}${conV(r, v)}${q}${c}`);
 }
 
-/** Scripts, precargas y hojas de estilo propias de index.html. */
+/** Scripts, precargas, hojas de estilo e imágenes de la cámara en index.html. */
 export function versionarHtml(html, v) {
-  return html.replace(/((?:src|href)=")(\.\/(?:js|css)\/[^"?#]+\.(?:js|css))(")/g, (_, a, r, c) => `${a}${conV(r, v)}${c}`);
+  return html
+    .replace(/((?:src|href)=")(\.\/(?:js|css)\/[^"?#]+\.(?:js|css))(")/g, (_, a, r, c) => `${a}${conV(r, v)}${c}`)
+    .replace(/\.\/img\/camara\/[\w-]+\.webp(?=[" ])/g, r => conV(r, v));
 }
 
 export function versionarSw(src, v) {

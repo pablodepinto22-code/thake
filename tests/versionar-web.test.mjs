@@ -43,3 +43,8 @@ test('versionarWeb actualiza una copia temporal completa', () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('las imágenes de la cámara llevan versión: nunca se mezclan dos publicaciones', () => {
+  const out = versionarHtml('<source srcset="./img/camara/claro-640.webp 640w, ./img/camara/claro-1000.webp 1000w"><img src="./img/camara/claro-1000.webp">', 'x1');
+  assert.equal(out.match(/\.webp\?v=x1/g).length, 3);
+});
