@@ -73,15 +73,37 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
   const rig = new T.Group();
   rig.position.y = CENTRO_Y;
   escena.add(rig);
-  const foco = new T.Group();
-  rig.add(foco);
+  // Conjuntos mecánicos: 0 fijo, 1 anillo de foco, 2 anillo de diafragma, 3 piñón.
+  const EJE_PINON = [5.74, -2.5];
+  const conjuntos = [rig, new T.Group(), new T.Group(), new T.Group()];
+  rig.add(conjuntos[1], conjuntos[2], conjuntos[3]);
+  conjuntos[3].position.set(...EJE_PINON, 0);
 
   const u = {
     uMax: { value: 1 },
     uPaso: { value: 0 },
     uPapel: { value: new T.Color() },
-    uOcl: { value: 1 }
+    uOcl: { value: 1 },
+    uEnergia: { value: 1 },
+    uApertura: { value: 1 },
+    uGrano: { value: texturaGrano() }
   };
+
+  // Ruido para el grano de la pintura. Sus mipmaps tienden al gris medio, así que
+  // se desvanece solo con la distancia, sin chispeo ni coste por píxel.
+  function texturaGrano() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const d = g.createImageData(128, 128);
+    for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : 64 + Math.random() * 128;
+    g.putImageData(d, 0, 0);
+    const t = new T.Texture(c);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.needsUpdate = true;
+    return t;
+  }
 
   /* ---------- Plató para los reflejos ---------- */
   function plato(claro) {
@@ -116,44 +138,45 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
   function material(nombre, horneado) {
     const [r, g, b, metal, rug, grano] = info.materiales[nombre];
     const m = new T.MeshStandardMaterial({ color: new T.Color(r, g, b), metalness: metal, roughness: rug });
-    if (nombre === 'lcd') m.emissive = new T.Color(.70, .77, .75);
     conReflejo.push(m);
     if (horneado) conLuz.push(m);
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vLocal;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position;');
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLocal, vCara;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position;\nvCara = normal;');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vLocal;
-          uniform float uMax, uPaso, uOcl;
+          varying vec3 vLocal, vCara;
+          uniform float uMax, uPaso, uOcl, uEnergia, uApertura;
+          uniform sampler2D uGrano;
           uniform vec3 uPapel;
           ${TONO}
-          float azar(vec3 p) { p = fract(p * .3183 + .1) * 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-          float ruido(vec3 x) {
-            vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
-            return mix(mix(mix(azar(i), azar(i + vec3(1,0,0)), f.x), mix(azar(i + vec3(0,1,0)), azar(i + vec3(1,1,0)), f.x), f.y),
-                       mix(mix(azar(i + vec3(0,0,1)), azar(i + vec3(1,0,1)), f.x), mix(azar(i + vec3(0,1,1)), azar(i + vec3(1,1,1)), f.x), f.y), f.z);
-          }`)
+          `)
         .replace('#include <normal_fragment_maps>', grano ? `#include <normal_fragment_maps>
           {
-            // Grano de la pintura en polvo; se desvanece por debajo del píxel.
-            vec3 q = vLocal * 22.;
-            float ve = 1. - smoothstep(.35, 1.1, length(fwidth(q)));
-            if (ve > 0.) normal = normalize(normal + ve * ${(0.075 * grano).toFixed(3)} * (vec3(ruido(q), ruido(q + 19.), ruido(q + 37.)) - .5));
+            vec3 e = abs(vCara);
+            vec2 q = e.x > e.y && e.x > e.z ? vLocal.yz : e.y > e.z ? vLocal.xz : vLocal.xy;
+            normal = normalize(normal + ${(0.16 * grano).toFixed(3)} * (texture2D(uGrano, q * .19).rgb - .5));
           }` : '#include <normal_fragment_maps>')
         .replace('#include <lights_fragment_maps>', horneado ? `
           float luz = texture2D(lightMap, vLightMapUv).g;
           luz *= luz * uMax;
+          float oculto = smoothstep(0., uOcl, luz);
+          luz *= uEnergia;
           irradiance += vec3(luz) * PI;
           // Luz que entra por el diafragma al atravesar el objetivo.
           vec3 haz = vLocal - vec3(0., 0., ${Z_IRIS.toFixed(2)});
           float dentro = step(0., haz.z) * step(length(vLocal.xy), 4.3) * step(vLocal.z, 13.6);
           irradiance += uPapel * uPaso * dentro * 5. / (1. + .22 * dot(haz, haz));
-          float oculto = smoothstep(0., uOcl, luz);
           radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness) * mix(.04, 1., oculto);`
           : '#include <lights_fragment_maps>')
+        .replace('#include <opaque_fragment>', nombre === 'pala' ? `
+          // La luz del otro lado se cuela por el filo de cada pala.
+          float borde = max(length(vLocal.xy) - uApertura, 0.);
+          float ranura = smoothstep(.985, 1., sin(atan(vLocal.y, vLocal.x) * 9. - length(vLocal.xy) * 1.9 + uApertura * 3.));
+          outgoingLight += (uPapel + vec3(.10, .085, .05)) * (.9 * exp(-borde * 7.) + .10 * exp(-borde * 1.6) + .05 * ranura * exp(-borde * .7));
+          #include <opaque_fragment>` : '#include <opaque_fragment>')
         .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = tono(gl_FragColor.rgb);');
     };
     m.customProgramCacheKey = () => `thake-${horneado ? 1 : 0}-${grano}`;
@@ -257,7 +280,8 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
       if (!cache.has(clave)) cache.set(clave, material(g.m, Boolean(g.uv)));
       malla = new T.Mesh(geo, cache.get(clave));
     }
-    (g.foco ? foco : rig).add(malla);
+    if (g.giro === 3) malla.position.set(-EJE_PINON[0], -EJE_PINON[1], 0);
+    conjuntos[g.giro].add(malla);
     g.pos = g.nor = g.luz = g.idx = null;
   }
   lentes.sort((a, b) => a.z - b.z).forEach((l, i) => { l.malla.renderOrder = 10 + i; });
@@ -284,8 +308,8 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
   rig.add(mallaPalas);
   let aperturaActual = -1;
   function abrirPalas(ap) {
-    if (Math.abs(ap - aperturaActual) < .002) return;
-    aperturaActual = ap;
+    if (Math.abs(ap - aperturaActual) < .0006) return;
+    aperturaActual = u.uApertura.value = ap;
     const ARCO = 74 * Math.PI / 180, DESDE = -24 * Math.PI / 180;
     const giro = (1 - ap / R_EXT) * 1.1;
     for (let p = 0; p < N; p++) {
@@ -306,15 +330,21 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
     aPos.needsUpdate = palas.attributes.normal.needsUpdate = true;
   }
 
-  // Detrás del diafragma está el papel de la página: al atravesarlo se llega a ella.
-  const matPaso = new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-  const paso = new T.Mesh(new T.CircleGeometry(3.3, 64), matPaso);
+  // El paso del diafragma. En la portada es el papel de la página; durante un
+  // viaje el lienzo va por encima de la página y el paso es un agujero real.
+  const matPaso = new T.MeshBasicMaterial({ blending: T.NoBlending, transparent: false });
+  const uHueco = { value: 0 };
+  matPaso.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uHueco, uPaso: u.uPaso });
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uHueco, uPaso;')
+      .replace('#include <dithering_fragment>', `
+        vec3 cuerpo = mix(vec3(.012), gl_FragColor.rgb, uPaso);
+        gl_FragColor = vec4(cuerpo, 1.) * (1. - uHueco);`);
+  };
+  const paso = new T.Mesh(new T.CircleGeometry(3.4, 64), matPaso);
   paso.position.z = Z_IRIS - .4;
-  paso.renderOrder = 2;
   rig.add(paso);
-  const fondoNegro = new T.Mesh(new T.CircleGeometry(3.4, 48), new T.MeshBasicMaterial({ color: 0x030303 }));
-  fondoNegro.position.z = Z_IRIS - .6;
-  rig.add(fondoNegro);
 
   /* ---------- Sombra sobre el papel ---------- */
   const matSombra = new T.MeshBasicMaterial({ color: 0, transparent: true, depthWrite: false });
@@ -323,6 +353,55 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
   sombra.position.y = info.suelo;
   sombra.renderOrder = 1;
   rig.add(sombra);
+
+  /* ---------- Linterna: con el plató apagado, la luz la lleva el cursor ---------- */
+  const linterna = new T.PointLight(0xfff0d8, 0, 0, 2);
+  escena.add(linterna);
+
+  /* ---------- Pantalla del operador, en directo ---------- */
+  const lcd = document.createElement('canvas');
+  lcd.width = 654;
+  lcd.height = 324;
+  const pincel = lcd.getContext('2d');
+  const texLcd = new T.Texture(lcd);
+  texLcd.colorSpace = T.SRGBColorSpace;
+  texLcd.minFilter = T.LinearMipmapLinearFilter;
+  texLcd.anisotropy = 4;
+  const matLcd = new T.MeshBasicMaterial({ map: texLcd, transparent: true, depthWrite: false });
+  const vidrioLcd = new T.Mesh(new T.PlaneGeometry(5.45, 2.7), matLcd);
+  vidrioLcd.position.set(5.885, 1, -2.825);
+  vidrioLcd.rotation.y = Math.PI / 2;
+  rig.add(vidrioLcd);
+  let huellaLcd = '';
+  function pintarLcd(t, estado) {
+    const dos = n => String(Math.floor(n)).padStart(2, '0');
+    const tc = `${dos(t / 3600 % 24)}:${dos(t / 60 % 60)}:${dos(t % 60)}:${dos(t * 24 % 24)}`;
+    const st = 1.8 * Math.pow(3.07 / Math.max(.12, estado.ap), 1);
+    const T_ = st < 10 ? st.toFixed(1) : String(Math.round(st));
+    const metros = Math.max(.3, 3.6 - estado.enfoque * 1.35).toFixed(1).replace('.', ',');
+    const nueva = `${tc}|${T_}|${metros}|${estado.rec}`;
+    if (nueva === huellaLcd) return;
+    huellaLcd = nueva;
+    const g = pincel;
+    g.clearRect(0, 0, 654, 324);
+    g.fillStyle = '#d5dedb';
+    const texto = (s, x, y, px, alinear = 'left') => { g.font = `600 ${px}px Archivo, sans-serif`; g.textAlign = alinear; g.fillText(s, x, y); };
+    if (estado.rec && t % 1 < .6) { g.fillStyle = '#ff3b22'; g.beginPath(); g.arc(44, 37, 10, 0, 7); g.fill(); g.fillStyle = '#d5dedb'; }
+    texto(tc, 64, 46, 28);
+    texto(`T${T_}`, 440, 46, 28);
+    texto(`${metros} m`, 622, 46, 28, 'right');
+    texto('24.000', 87, 145, 76);
+    texto('180°', 420, 145, 76);
+    texto('800', 78, 262, 76);
+    texto('5600', 398, 262, 76);
+    texto('FPS', 60, 183, 26); texto('OBT', 424, 183, 26);
+    texto('ISO', 60, 299, 26); texto('K', 424, 299, 26);
+    texLcd.needsUpdate = true;
+  }
+
+  // Testigos de grabación.
+  const rojos = ['rojo', 'testigo'].map(n => cache.get(`${n}/1`)).filter(Boolean);
+  for (const m of rojos) m.emissive.set(0xff1c08);
 
   /* ---------- Plató encendido o apagado ---------- */
   const platos = {};
@@ -336,6 +415,7 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
     ts.needsUpdate = true;
     platos[claro] = { luz: tl, sombra: ts, env: plato(claro) };
   }
+  let potencia = 0;
   function iluminar(claro, papel) {
     const p = platos[claro];
     if (!p) return false;
@@ -345,20 +425,47 @@ export function vestirEstudio(T, renderer, escena, info, movil) {
     u.uMax.value = info.max[claro ? 'claro' : 'oscuro'];
     u.uOcl.value = u.uMax.value * (claro ? .62 : .5);
     uPanel.value.forEach((v, i) => { const l = info.luces[i]; v.set(...l.tinte).multiplyScalar(claro ? l.claro : l.oscuro); });
-    matPaso.color.set(papel);
-    u.uPapel.value.set(papel);
+    potencia = claro ? 90 : 1500;
+    entintar(papel);
     return true;
   }
-
-  function actualizar({ iris = .3, enfoque = 0, dentro = 0, zCamara = 60 } = {}) {
-    abrirPalas(.12 + Math.min(1, Math.max(0, iris)) * 2.95);
-    foco.rotation.z = -enfoque * .16;
-    matPaso.opacity = dentro;
-    paso.visible = dentro > .003;
-    u.uPaso.value = dentro;
-    sombra.visible = zCamara > 16;
-    for (const l of lentes) l.cerca.value = Math.min(1, Math.max(0, (zCamara - l.z - .5) / 6)) * (1 - dentro) ** 2;
+  function entintar(papel) {
+    matPaso.color.set(papel);
+    u.uPapel.value.set(papel);
   }
 
-  return { preparar, iluminar, actualizar, listo: claro => Boolean(platos[claro]) };
+  const vPunto = new T.Vector3();
+  function actualizar({ t = 0, apertura = null, iris = .3, enfoque = 0, dentro = 0, hueco = 0, zCamara = 60, energia = 1, rec = 0, luz = null } = {}) {
+    const ap = apertura ?? .12 + Math.min(1, Math.max(0, iris)) * 2.95;
+    abrirPalas(Math.max(.004, ap));
+    // La corona de foco (126 dientes) arrastra el piñón del motor (32).
+    const foco = -enfoque * .2;
+    conjuntos[1].rotation.z = foco;
+    conjuntos[3].rotation.z = -foco * 126 / 32;
+    conjuntos[2].rotation.z = -(ap / 3.07) * .5;
+    u.uPaso.value = dentro;
+    uHueco.value = hueco;
+    u.uEnergia.value = energia;
+    for (const m of conReflejo) m.envMapIntensity = energia;
+    matSombra.opacity = Math.min(1, energia);
+    sombra.visible = zCamara > 13.6;
+    for (const l of lentes) {
+      l.cerca.value = Math.min(1, Math.max(0, (zCamara - l.z - .5) / 6)) * (1 - dentro) ** 2 * energia;
+      l.malla.visible = l.cerca.value > .002;
+    }
+    const fuera = zCamara > 13.6;
+    vidrioLcd.visible = fuera;
+    if (fuera) pintarLcd(t, { ap, enfoque, rec });
+    const brillo = .06 + rec * (.75 + .45 * Math.sin(t * 5.2));
+    for (const m of rojos) m.emissiveIntensity = brillo;
+    if (luz) linterna.position.copy(luz);
+    // De cerca quemaría el metal: se apaga al aproximarse al objetivo.
+    const lejos = Math.min(1, Math.max(0, (zCamara - 24) / 28));
+    linterna.intensity = potencia * energia * lejos * lejos;
+  }
+
+  /** Posición en el mundo del botón REC del panel (para el acceso al showreel). */
+  const puntoRec = () => vPunto.set(6.1, CENTRO_Y - 2.5, -.95);
+
+  return { preparar, iluminar, entintar, actualizar, puntoRec, listo: claro => Boolean(platos[claro]) };
 }

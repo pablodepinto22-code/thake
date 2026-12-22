@@ -45,7 +45,7 @@ export function pintarIndice(lista, inicio = 0) {
       <span>Nº</span><span>Proyecto</span><span>Cliente / contexto</span><span>Formato</span><span>Dur.</span>
     </div>
     ${lista.map((t, i) => `
-      <button type="button" class="indice-fila" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${esc(i)}">
+      <button type="button" class="indice-fila" style="--r:${proporcion(t)}" data-abrir-proyecto="${esc(t.id)}" data-foco-3d="${esc(i)}">
         <span class="indice-num">${esc(String(inicio + i + 1).padStart(2, '0'))}</span>
         <span class="indice-tit">${esc(t.titulo)}</span>
         <span class="indice-cli">${esc(t.cliente)}</span>

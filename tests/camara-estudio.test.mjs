@@ -5,7 +5,10 @@ import {
   ESTACIONES_CAMARA,
   obtenerEstacionCamara,
   calcularTrayectoriaCamara,
-  calcularProgresoPortada
+  calcularProgresoPortada,
+  calcularCorte,
+  distanciaPlena,
+  sedoso
 } from '../web/js/fondo-3d.js';
 
 test('la cámara cruza el eje trasero por el arco corto en ambos sentidos', () => {
@@ -98,4 +101,22 @@ test('la transición de ida y vuelta conserva la posición y la apertura en cada
       if (u === .5) assert.ok(ida.fov > Math.max(inicio.fov, destino.fov));
     }
   }
+});
+
+test('el corte entre secciones empieza y acaba con la página despejada y se cierra a mitad', () => {
+  for (const aspecto of [.46, 1, 1.78, 2.4]) {
+    const [a, m, b] = [0, .5, 1].map(u => calcularCorte(u, aspecto));
+    assert.ok(Math.abs(a.apertura - b.apertura) < 1e-9 && Math.abs(a.z - b.z) < 1e-9);
+    assert.ok(m.apertura < .001, 'las palas deben tapar el cambio de contenido');
+    assert.ok(m.z > a.z && m.z < 13, 'retrocede sin salirse del barril');
+    // Con el diafragma abierto, la esquina de la pantalla cae dentro del paso de luz.
+    const esquina = distanciaPlena(aspecto) * Math.tan(25 * Math.PI / 180) * Math.hypot(1, aspecto);
+    assert.ok(esquina < a.apertura, `se verían las palas con aspecto ${aspecto}`);
+  }
+  // Sin saltos: entre cuadros a 60 fps la apertura nunca cambia más de un 9 %.
+  for (let i = 0; i < 75; i++) {
+    assert.ok(Math.abs(calcularCorte((i + 1) / 75, 1.78).apertura - calcularCorte(i / 75, 1.78).apertura) < 3.07 * .09);
+  }
+  assert.equal(sedoso(0), 0);
+  assert.equal(sedoso(1), 1);
 });

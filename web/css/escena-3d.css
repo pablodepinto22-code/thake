@@ -14,10 +14,27 @@ html:not([data-vista="inicio"]) .fondo-plato > * { visibility: hidden; }
   text-align: center; white-space: nowrap; user-select: none;
   font-weight: 800; font-stretch: 125%; font-size: min(22.3vw, 58svh); line-height: .74; letter-spacing: -.055em; text-indent: -.055em;
   color: var(--rotulo);
-  opacity: calc(1 - var(--avance, 0) * 2.6);
-  transform: scale(calc(1 + var(--avance, 0) * .16));
-  transform-origin: 50% 100%;
 }
+/* Cada letra está a una profundidad distinta: al avanzar la cámara se separan. */
+.rotulo i {
+  display: inline-block; font-style: normal; text-indent: 0; will-change: transform, opacity;
+  opacity: calc(1 - var(--avance, 0));
+  transform: translate3d(calc(var(--avance, 0) * var(--x) * 1vw), calc(var(--avance, 0) * var(--y) * 1vh), 0) scale(calc(1 + var(--avance, 0) * var(--s)));
+}
+html.despegando .rotulo i { opacity: 0; transition: opacity .22s ease; }
+html.despegando .destello { opacity: 0 !important; transition-duration: .22s; }
+.rotulo i:nth-child(1) { --x: -20; --y: -5; --s: .34; }
+.rotulo i:nth-child(2) { --x: -9; --y: 3; --s: .16; }
+.rotulo i:nth-child(3) { --x: 0; --y: -2; --s: .26; }
+.rotulo i:nth-child(4) { --x: 8; --y: 4; --s: .12; }
+.rotulo i:nth-child(5) { --x: 21; --y: -4; --s: .38; }
+/* Charco de luz de la linterna sobre el papel: solo con el plató apagado. */
+.destello {
+  position: absolute; left: 0; top: 0; width: 120vmax; aspect-ratio: 1; margin: -60vmax 0 0 -60vmax;
+  background: radial-gradient(closest-side, rgb(255 240 214 / 17%), rgb(255 240 214 / 6%) 38%, transparent 72%);
+  opacity: 0; transition: opacity .6s ease; will-change: transform;
+}
+html.escena-interactiva[data-theme="dark"] .destello { opacity: 1; }
 
 .encuadre-camara {
   /* --lado es el encuadre de la cámara; la imagen lleva un margen de 1,6 para la sombra. */
@@ -28,10 +45,46 @@ html:not([data-vista="inicio"]) .fondo-plato > * { visibility: hidden; }
 
 .escena-lienzo { opacity: 0; transition: opacity .5s ease; }
 html.escena-interactiva .escena-lienzo { opacity: 1; }
+/* Durante un tránsito la cámara va delante de todo y el diafragma es un agujero
+   real: la página se ve a través de las palas. */
+html.viajando-camara .escena-lienzo { z-index: 170; }
 html.escena-interactiva .encuadre-camara { opacity: 0; transition: opacity .3s ease .35s; }
 
-.escena-velo { z-index: 1; background: var(--bg); opacity: 1; }
-html[data-vista="inicio"] .escena-velo, html.viajando-camara .escena-velo { opacity: 0; }
+.escena-velo { z-index: 1; background: var(--bg); opacity: 1; transition: opacity .3s ease; }
+html[data-vista="inicio"] .escena-velo { opacity: 0; }
+
+/* Sin 3D, el mismo gesto con un diafragma dibujado. */
+.corte-iris { position: fixed; inset: 0; z-index: 170; width: 100%; height: 100%; pointer-events: none; }
+/* El nombre de la sección, en cinta, sobre las palas cerradas. */
+.corte-rotulo { position: fixed; inset: 0; z-index: 180; display: grid; place-items: center; pointer-events: none; }
+.corte-rotulo span {
+  position: relative; z-index: 0; padding: .02em .24em .1em; color: var(--cinta-texto);
+  font-size: clamp(2.6rem, 9vw, 8.4rem); font-weight: 760; font-stretch: 120%; line-height: 1.02; letter-spacing: -.045em;
+  /* Su reloj es el del tránsito (--t, de 0 a 1), no el del navegador. */
+  animation: rotuloVida 1s linear calc(var(--t, 0) * -1s) both paused;
+}
+.corte-rotulo span::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--cinta); clip-path: var(--rasgado); }
+@keyframes rotuloVida {
+  0%, 24% { opacity: 1; clip-path: inset(-10% 101% -10% -2%); transform: rotate(-3.2deg) scale(.97); animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
+  46% { opacity: 1; clip-path: inset(-10% -2% -10% -2%); transform: rotate(-1.6deg) scale(1); animation-timing-function: linear; }
+  60% { opacity: 1; clip-path: inset(-10% -2% -10% -2%); transform: rotate(-1.2deg) scale(1.02); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  78%, 100% { opacity: 0; clip-path: inset(-10% -2% -10% -2%); transform: rotate(-.4deg) scale(1.42); }
+}
+
+/* Acceso al showreel sobre el botón REC del modelo. */
+.punto-rec {
+  position: fixed; left: 0; top: 0; z-index: 3; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; border: 0; border-radius: 50%;
+  background: none; visibility: hidden;
+}
+.punto-rec.visible { visibility: visible; }
+.punto-rec::before { content: ""; position: absolute; inset: 12px; border: 2px solid var(--cinta); border-radius: 50%; animation: pulsoRec 2.6s var(--salida) infinite; }
+.punto-rec span {
+  position: absolute; left: 60%; bottom: 82%; padding: 7px 12px; white-space: nowrap; font-weight: 640; font-size: .97rem; color: var(--cinta-texto);
+  background: var(--cinta); clip-path: var(--rasgado); transform-origin: 0 100%; transform: scaleX(0) rotate(-3deg); opacity: 0; transition: transform .32s var(--salida), opacity .12s;
+}
+.punto-rec:hover span { transform: rotate(-3deg); opacity: 1; }
+@keyframes pulsoRec { 0% { transform: scale(.7); opacity: 0; } 25% { opacity: .95; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+@media (hover: none) { .punto-rec { pointer-events: none; } }
 
 #zonaCamara { display: none; }
 html.escena-interactiva:not(.hero-fase-2-activa) #zonaCamara {

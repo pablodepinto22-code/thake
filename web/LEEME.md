@@ -30,6 +30,15 @@ Los proyectos se muestran en su formato real. `--r` es la proporción de la piez
 - `js/fondo-3d.js`: `ESTACIONES_CAMARA` define la posición de cada vista y `calcularTrayectoriaCamara` interpola los viajes.
 - `js/escena-estudio.js`: lee el modelo y calcula los reflejos con los mismos paneles de luz que Blender.
 
+### Coreografía
+
+- **Portada:** un solo avance, suavizado con un muelle en `app.js` (`portada`), mueve cámara, rótulo y textos.
+- **Entre secciones:** `transito.js`. El lienzo 3D pasa por encima de la página (`viajando-camara`) y el diafragma es un agujero transparente; el contenido se cambia con las palas cerradas. El reloj avanza por fotogramas, así que montar una página pesada no provoca saltos. Sin 3D, `corte2D` dibuja el mismo gesto con la misma curva (`calcularCorte`).
+- **Morphing:** filtros, disposiciones y ficha de proyecto usan View Transitions si el navegador las admite.
+- **Luces:** al cambiar de tema en la portada, `avanzarLuces` apaga un plató y enciende el otro. Con el plató apagado, el puntero lleva una linterna.
+- **Mecánica:** `giro` en el modelo separa anillo de foco, anillo de diafragma y piñón del motor, que engranan. La pantalla del operador se dibuja en directo y el botón REC abre el showreel.
+- Fuera de la portada la escena no se dibuja. Todo se omite con `prefers-reduced-motion`.
+
 ### Rehacer la cámara
 
 Todo sale de `scripts/camara/` con Blender como módulo de Python (`pip install bpy numpy pillow`, probado con 5.3):

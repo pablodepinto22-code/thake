@@ -42,6 +42,7 @@
   <link rel="modulepreload" href="./js/motor-estudio.js">
   <link rel="modulepreload" href="./js/animaciones.js">
   <link rel="modulepreload" href="./js/fondo-3d.js">
+  <link rel="modulepreload" href="./js/transito.js">
   <link rel="modulepreload" href="./js/escena-estudio.js">
   <link rel="modulepreload" href="./js/version.js">
   <link rel="modulepreload" href="./js/vista-inicio.js">
@@ -81,7 +82,8 @@
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="fondo-plato" aria-hidden="true">
-    <span class="rotulo">THAKE</span>
+    <span class="rotulo"><i>T</i><i>H</i><i>A</i><i>K</i><i>E</i></span>
+    <span class="destello"></span>
     <picture>
       <source id="camaraOscura" media="(prefers-color-scheme: dark)"
         srcset="./img/camara/oscuro-640.webp 640w, ./img/camara/oscuro-1000.webp 1000w, ./img/camara/oscuro-1200.webp 1200w, ./img/camara/oscuro-1500.webp 1500w, ./img/camara/oscuro-2000.webp 2000w" sizes="(max-aspect-ratio: 1/1) min(166vw, 100svh), min(166svh, 99vw)">
@@ -146,6 +148,7 @@
         <div class="hero-sticky">
           <div class="contenedor hero-sticky-inner">
             <div id="zonaCamara" aria-hidden="true"></div>
+            <button type="button" class="punto-rec" id="puntoRec" data-abrir-reel tabindex="-1" aria-hidden="true"><span>Ver showreel</span></button>
             <div class="hero-fases">
               <div class="hero-fase-1" id="heroFase1">
                 <h1 class="sr-only" aria-label="Thake Studio">Thake Studio</h1>
@@ -161,7 +164,7 @@
               </div>
 
               <div class="hero-fase-2" id="heroFase2" inert>
-                <h2>Historias que se quedan</h2>
+                <h2 aria-label="Historias que se quedan"><span aria-hidden="true"><i>Historias</i> <i>que</i> <i>se</i> <i>quedan</i></span></h2>
                 <p id="heroBajada"></p>
                 <button type="button" class="btn btn-primario" data-ir="estudio">
                   Conoce el estudio <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>

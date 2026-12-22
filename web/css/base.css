@@ -11,8 +11,15 @@
   font-display: swap;
 }
 
+/* Colores registrados: el papel puede pasar de apagado a encendido sin saltos. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #212324; }
+@property --papel-luz { syntax: "<color>"; inherits: true; initial-value: #34383a; }
+@property --rotulo { syntax: "<color>"; inherits: true; initial-value: #3a3f41; }
+@property --texto { syntax: "<color>"; inherits: true; initial-value: #eff1ee; }
+
 :root {
   color-scheme: dark;
+  --papel: #212324;
   --bg: #212324;
   --papel-luz: #34383a;
   --surf: #2b2e30;
@@ -38,10 +45,15 @@
   --r: 4px;
   --t-rapido: 160ms ease;
   --t-medio: 420ms cubic-bezier(.2, .8, .2, 1);
+  --salida: cubic-bezier(.16, 1, .3, 1);
+  /* Borde de cinta cortada a mano. */
+  --rasgado: polygon(0 6%, .9% 24%, .1% 41%, 1% 60%, .2% 79%, .8% 100%, 99.2% 97%, 100% 80%, 99.1% 62%, 99.9% 44%, 99% 25%, 99.7% 0);
 }
+html.cambiando-luz { transition: --bg .7s ease, --papel-luz .7s ease, --rotulo .7s ease, --texto .45s ease .1s; }
 
 html[data-theme="light"] {
   color-scheme: light;
+  --papel: #d3d6d2;
   --bg: #d3d6d2;
   --papel-luz: #e6e8e4;
   --surf: #c7cbc6;
@@ -186,9 +198,19 @@ html[data-vista="legal"] .vista[data-vista="legal"] { display: block; }
 }
 /* Trozo de cinta rotulada: uno por página. */
 .titulo-seccion .enfasis {
-  display: inline-block; padding: .02em .16em .08em; margin: 0 -.04em;
-  background: var(--cinta); color: var(--cinta-texto);
+  position: relative; z-index: 0; display: inline-block; padding: .02em .17em .08em; margin: 0 -.04em; color: var(--cinta-texto);
 }
+.titulo-seccion .enfasis::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--cinta); clip-path: var(--rasgado);
+}
+/* Entrada: las palabras suben desde su línea y la cinta se pega de un tirón. */
+.palabra { display: inline-block; overflow: clip; overflow-clip-margin: .02em; padding-bottom: .16em; margin-bottom: -.16em; vertical-align: top; }
+.palabra > span { display: inline-block; animation: subePalabra .85s var(--salida) calc(90ms + 65ms * var(--i)) both; }
+.titulo-seccion h1[data-partido] .enfasis { animation: apareceTexto .01s linear calc(250ms + 65ms * var(--i, 0)) both; }
+.titulo-seccion h1[data-partido] .enfasis::before { transform-origin: 0 50%; animation: pegaCinta .62s cubic-bezier(.3, .9, .25, 1) calc(150ms + 65ms * var(--i, 0)) both; }
+@keyframes subePalabra { from { transform: translateY(108%) rotate(4deg); } to { transform: none; } }
+@keyframes apareceTexto { from { color: transparent; } }
+@keyframes pegaCinta { 0% { transform: scaleX(0) skewX(-14deg); } 70% { transform: scaleX(1.03) skewX(2deg); } 100% { transform: none; } }
 .titulo-seccion p {
   grid-column: 7 / -1; max-width: 46ch;
   font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.42; color: var(--texto-2); text-wrap: pretty;

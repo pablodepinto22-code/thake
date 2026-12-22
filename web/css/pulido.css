@@ -2,16 +2,62 @@
    MOVIMIENTO, FOCO, MENÚ MÓVIL Y BUSCADOR (web/css/pulido.css)
    ========================================================================== */
 
-/* La vista saliente deja ver el viaje de la cámara a través del objetivo. */
-.main { opacity: 1; transition: opacity .38s ease; }
-.main.fundiendo { opacity: 0; pointer-events: none; transition-duration: .17s; }
-html.viajando-camara .main.fundiendo { transition-duration: .22s; }
-html.viajando-camara .pie { opacity: 0; }
+/* La página se retira y vuelve sin prisa; el resto lo cuenta el diafragma. */
+.main { opacity: 1; transition: opacity .45s ease; }
+.main.fundiendo { opacity: 0; pointer-events: none; transition-duration: .2s; }
+.main.fundiendo ~ .pie { opacity: 0; }
 
-@keyframes revelarBloque { from { transform: translateY(18px); } to { transform: none; } }
-@keyframes revelarFoto { from { clip-path: inset(0 0 14%); } to { clip-path: inset(0); } }
-.revelado { animation: revelarBloque .7s cubic-bezier(.2, .8, .2, 1) both; }
-.poster-marco.revelado { animation: revelarFoto .8s cubic-bezier(.2, .8, .2, 1) both; }
+/* Entrada de los bloques visibles, escalonada (--i la pone animaciones.js). */
+.entra { animation: entraBloque .9s var(--salida) calc(180ms + 55ms * var(--i, 0)) backwards; }
+@keyframes entraBloque { from { opacity: 0; transform: translate3d(0, 44px, 0); } }
+
+/* Revelado al hacer scroll, en el compositor donde se admite. */
+@keyframes subeMarco { from { opacity: .25; transform: translate3d(0, 64px, 0) scale(.955); } }
+/* El texto nunca se atenúa: solo se mueve, y así siempre es legible. */
+@keyframes estira { from { transform: scaleX(.8); } }
+@keyframes entraLado { from { transform: translate3d(7%, 0, 0); } }
+@keyframes crece { from { transform: scale(.9); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .inicio-cuerpo .poster-marco, .serv-pieza img {
+      animation: subeMarco linear backwards; animation-timeline: view(); animation-range: entry 0% entry 90%;
+    }
+    .tira-fotos button, .proceso-paso, .principio-card, .newsletter-caja, .estudio-cifras dd {
+      animation: crece linear backwards; animation-timeline: view(); animation-range: entry 0% entry 90%;
+    }
+    .estudio-cifras dd { transform-origin: 0 100%; }
+    .tira-fotos button:nth-child(2n), .proceso-paso:nth-child(2n), .principio-card:nth-child(2) { animation-range: entry 14% entry 110%; }
+    .bloque-cab h2, .cierre-titulo, .serv-intro-grid h2 { transform-origin: 0 50%; animation: estira linear backwards; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .cap-titulo { animation: entraLado linear backwards; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+  }
+}
+.revelado { animation: subeMarco .9s var(--salida) backwards; }
+:is(.bloque-cab h2, .cierre-titulo).revelado { transform-origin: 0 50%; animation-name: estira; }
+:is(.tira-fotos button, .proceso-paso, .principio-card).revelado { animation-name: crece; }
+.cap-fila.revelado { animation-name: entraLado; }
+
+/* Fotograma que acompaña al cursor en el índice. */
+.flotante {
+  position: fixed; left: 0; top: 0; z-index: 140; pointer-events: none; overflow: hidden; background: var(--fondo-cine);
+  height: clamp(190px, 24vh, 260px); aspect-ratio: var(--r, 1.778); opacity: 0; clip-path: inset(50% 0); transition: opacity .2s, clip-path .42s var(--salida), aspect-ratio .42s var(--salida);
+}
+.flotante.visible { opacity: 1; clip-path: inset(0); }
+.flotante img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .28s; }
+.flotante img.dentro { opacity: 1; }
+
+/* ==================== MORPHING (View Transitions) ==================== */
+::view-transition-group(*) { animation-duration: .52s; animation-timing-function: cubic-bezier(.3, .85, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+html[data-morphing="luz"]::view-transition-old(root), html[data-morphing="luz"]::view-transition-new(root) { animation-duration: .7s; }
+/* Las fotos se recortan al vuelo entre formatos, sin estirarse. */
+html[data-morphing]::view-transition-old(*), html[data-morphing]::view-transition-new(*) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
+html[data-morphing="panel"]::view-transition-old(panel), html[data-morphing="panel"]::view-transition-new(panel) { height: auto; }
+html[data-morphing="panel"] :is(#servContenido, #legalContenido) { view-transition-name: panel; }
+html[data-morphing="panel"]::view-transition-old(panel) { animation: panelSale .2s ease both; }
+html[data-morphing="panel"]::view-transition-new(panel) { animation: panelEntra .55s var(--salida) .08s both; }
+@keyframes panelSale { to { opacity: 0; transform: translate3d(-28px, 0, 0); } }
+@keyframes panelEntra { from { opacity: 0; transform: translate3d(56px, 0, 0); } }
+html[data-morphing] dialog.modal[open] { animation: none; }
 
 /* Foco: trazo de tinta con filo de cinta, visible sobre papel, foto o cinta. */
 :is(a, button, summary, input, textarea, select, [tabindex="0"]):focus-visible {

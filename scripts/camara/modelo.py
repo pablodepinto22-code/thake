@@ -300,6 +300,9 @@ def construir(fuente, fuente_ancha):
             prisma('estria', redondeado(-7.6 + i * 0.66, 8.18, -7.42 + i * 0.66, 8.82, 0.08, 3), s * 1.1, s * 1.17, 'goma', r=0)
     for z in (-9.1, -0.05):
         tornillo(0, 5.95, z, 'y', 0.24)
+    # Testigo de grabación en el frente del asa.
+    prisma('testigo-marco', redondeado(-0.62, 8.72, 0.62, 9.2, 0.16, 4), 2.72, 2.82, 'negro-mate', r=0.03, segs=1, eje='z')
+    prisma('testigo', redondeado(-0.5, 8.82, 0.5, 9.1, 0.12, 4), 2.8, 2.88, 'testigo', r=0.03, eje='z')
     # ------------------------------------------------------------- visor
     # Bloque EVF en el lado del operador, sujeto al asa por una barra.
     cilindro('evf-barra', 0.36, 6.2, 3.4, 9.28, 2.05, 'acero', 'x', 32)
@@ -311,6 +314,11 @@ def construir(fuente, fuente_ancha):
     cilindro('evf-diop', 0.4, 0.18, 7.32, 8.95, -3.7, 'negro', 'x', 32)
     for z in (0.95, -1.2):
         tornillo(7.3, 9.5, z, 'x', 0.14)
+    # Cinta de marcas pegada por el equipo: la misma que recorre la web.
+    trozo = [(-3.05, 8.14), (-2.97, 8.27), (-3.06, 8.4), (-2.98, 8.55), (-3.05, 8.7), (-3.0, 8.92),
+             (1.12, 8.9), (1.04, 8.78), (1.14, 8.62), (1.05, 8.48), (1.13, 8.32), (1.08, 8.12)]
+    prisma('cinta', trozo, 7.298, 7.318, 'cinta', r=0)
+    rotulo('CÁMARA A', 0.42, fuente_ancha, en_lateral(7.318, 8.31, -0.97), 'negro-mate')
     # --------------------------------------------------- batería y trasera
     caja('v-lock', 7.2, 8.4, 0.55, 0, 0, -10.9, 'negro', 0.1)
     bat = caja('bateria', 7.4, 8.9, 3.4, 0, -0.1, -12.95, 'goma', 0.42, 4)
@@ -339,8 +347,8 @@ def construir(fuente, fuente_ancha):
     cilindro('motor', 1.18, 4.0, mx, my, 4.55, 'cuerpo2', 'z', 56, 0.14)
     cilindro('motor-tapa', 1.0, 0.3, mx, my, 2.5, 'negro', 'z', 48, 0.1)
     cilindro('motor-cuello', 0.62, 1.0, mx, my, 6.8, 'acero', 'z', 32)
-    corona('motor-pinon', 1.3, 6.95, 7.95, 32, 0.17, 'negro', ri=0.3, centro=(mx, my))
-    cilindro('motor-eje', 0.32, 1.3, mx, my, 7.5, 'acero', 'z', 24)
+    corona('pinon-corona', 1.3, 6.95, 7.95, 32, 0.17, 'negro', ri=0.3, centro=(mx, my))
+    cilindro('pinon-eje', 0.32, 1.3, mx, my, 7.5, 'acero', 'z', 24)
     # --------------------------------------------------------- cables
     cable('cable-motor', [(mx + 0.2, my, 2.4), (mx + 1.0, my + 0.1, 1.0), (mx + 1.2, my - 1.6, -1.6), (6.7, -4.6, -4.4), (6.0, -5.3, -7.5), (5.2, -3.6, -11.2)], 0.17)
     cable('cable-evf', [(6.9, 8.0, -3.3), (7.5, 6.7, -4.6), (6.8, 5.0, -7.4), (6.1, 4.2, -10.2), (4.9, 3.0, -11.9), (4.9, 3.0, -11.4)], 0.15)
@@ -354,8 +362,8 @@ def construir(fuente, fuente_ancha):
         prisma('aleta', pts, 1.78, 2.12, 'acero', r=0.05, eje='z')
     barril = lambda n, z0, z1, r, mat='negro', b=0.06: tubo_hueco(n, r, 3.6 if z1 < 5.6 else 4.3, z0, z1, mat, N, b)
     barril('b0', 2.25, 2.95, 4.2)
-    corona('corona-iris', 4.62, 2.98, 3.78, 104, 0.17, 'negro', ri=3.6)
-    barril('b1', 3.8, 5.35, 4.55)
+    corona('iris-corona', 4.62, 2.98, 3.78, 104, 0.17, 'negro', ri=3.6)
+    barril('iris-b1', 3.8, 5.35, 4.55)
     barril('b1f', 5.35, 5.5, 4.36, 'negro-mate')
     barril('foco-b2', 5.5, 6.9, 5.02)
     corona('foco-corona', 5.06, 6.93, 7.97, 126, 0.17, 'negro', ri=4.3)
@@ -396,7 +404,7 @@ def construir(fuente, fuente_ancha):
             bm.faces.new([bm.verts.new(x(u, v)) for u, v in ((-w, 0), (w, 0), (w, largo), (-w, largo))])
             _objeto('foco-marca', bm, 'blanco')
     for i, t in enumerate(['1.8', '2', '2.8', '4', '5.6', '8', '11', '16', '22']):
-        rotulo(t, 0.4, fuente, en_barril(4.55, 4.25, math.radians(140) - i * math.radians(20)), 'blanco')
+        rotulo(t, 0.4, fuente, en_barril(4.55, 4.25, math.radians(140) - i * math.radians(20)), 'blanco', 'iris-t')
     rotulo('35', 0.86, fuente_ancha, en_barril(5.4, 12.5, math.radians(38)), 'blanco')
     rotulo('mm', 0.34, fuente_ancha, en_barril(5.4, 12.5, math.radians(20.5)), 'blanco')
     rotulo('T1.8', 0.5, fuente, en_barril(5.4, 12.5, math.radians(83)), 'blanco')
@@ -407,6 +415,12 @@ def construir(fuente, fuente_ancha):
             a = a0 - x / rr
             return Vector(((rr + y) * math.cos(a), (rr + y) * math.sin(a), 13.51 + 0))
         return f
+    # Aro frontal rotulado, como en los objetivos de cine.
+    aro = 'THAKE CINE PRIME   35 mm   T1.8   MADRID   '
+    for i, c in enumerate(aro * 2):
+        if c != ' ':
+            a = math.radians(150) - 2 * math.pi * i / (2 * len(aro))
+            rotulo(c, 0.2, fuente, lambda x, y, a=a: Vector(((4.5 + y) * math.cos(a - x / 4.5), (4.5 + y) * math.sin(a - x / 4.5), 13.42 + (4.5 + y - 4.36) * 0.43 + .02)), 'blanco', 'aro-frontal')
     # Lentes: grupo frontal y dos elementos internos.
     lente('lente1', 4.2, 13.16, 0.62, 'vidrio')
     lente('lente2', 3.86, 10.2, 0.5, 'vidrio2')

@@ -40,16 +40,22 @@ def unir(obs, nombre):
 
 
 con = lambda f: [o for o in P if f(o)]
-giro = lambda o: o.name.startswith('foco')
+# Conjuntos que giran en la web: 1 anillo de foco, 2 anillo de diafragma, 3 piñón.
+GIROS = ('foco', 'iris', 'pinon')
+giro = lambda o: next((i + 1 for i, g in enumerate(GIROS) if o.name.startswith(g)), 0)
 cuerpo = con(lambda o: o['mat'] not in SIN_LUZ)
-# Se etiqueta el giro del anillo de foco antes de unir.
+# Se etiqueta el giro de cada pieza antes de unir.
 for o in cuerpo:
     at = o.data.attributes.new('foco', 'FLOAT', 'FACE')
-    at.data.foreach_set('value', [1.0 if giro(o) else 0.0] * len(o.data.polygons))
-g_foco = con(lambda o: o['mat'] in ('blanco', 'amarillo', 'lcd') and giro(o))
-g_fijo = con(lambda o: o['mat'] in SIN_LUZ and not giro(o) and not o['mat'].startswith('vidrio'))
+    at.data.foreach_set('value', [float(giro(o))] * len(o.data.polygons))
+pintados = [con(lambda o, g=g: o['mat'] in ('blanco', 'amarillo', 'pantalla') and giro(o) == g) for g in range(3)]
+# El texto de la pantalla lo dibuja la web en directo; en las fijas es geometría.
+for o in con(lambda o: o['mat'] == 'lcd'):
+    P.remove(o)
+    bpy.data.objects.remove(o)
 vidrios = con(lambda o: o['mat'].startswith('vidrio'))
-pintura_g, pintura, base = unir(g_foco, 'pintura-foco'), unir(g_fijo, 'pintura'), unir(cuerpo, 'base')
+pinturas = [unir(g, f'pintura-{i}') for i, g in enumerate(pintados)]
+base = unir(cuerpo, 'base')
 
 # ------------------------------------------------ UV de luz y horneado
 bpy.context.view_layer.objects.active = base
@@ -124,7 +130,7 @@ for tema, enc in (('claro', True), ('oscuro', False)):
     # Sombra: proporción de luz del papel con la cámara y sin ella.
     sue.hide_render = True
     losa.hide_render = False
-    objs = [base, pintura, pintura_g, *vidrios]
+    objs = [base, *pinturas, *vidrios]
     sc.cycles.samples = 220
     con_c = hornear(losa, 512, 'sc')
     for o in objs:
@@ -158,18 +164,18 @@ def extraer(ob, con_uv):
     fo = np.zeros(len(me.polygons), 'f4')
     if 'foco' in me.attributes:
         me.attributes['foco'].data.foreach_get('value', fo)
-    return co.reshape(-1, 3)[vi], no.reshape(-1, 3), uv.reshape(-1, 2), tl.reshape(-1, 3), np.array([nombres.index(m.name) for m in me.materials])[mi][tp], fo[tp] > .5
+    return co.reshape(-1, 3)[vi], no.reshape(-1, 3), uv.reshape(-1, 2), tl.reshape(-1, 3), np.array([nombres.index(m.name) for m in me.materials])[mi][tp], np.round(fo[tp]).astype(int)
 
 
 ESC = 1500.0  # posiciones en int16
 grupos, buf_v, buf_i = [], [], []
 nv = 0
-for ob, conuv, foco_fijo in ((base, True, None), (pintura, False, False), (pintura_g, False, True), *((v, False, False) for v in vidrios)):
+for ob, conuv, foco_fijo in ((base, True, None), *((p, False, i) for i, p in enumerate(pinturas)), *((v, False, 0) for v in vidrios)):
     co, no, uv, tri, mat, fo = extraer(ob, conuv)
     if foco_fijo is not None:
         fo = np.full(len(tri), foco_fijo)
     for m in np.unique(mat):
-        for g in (False, True):
+        for g in range(4):
             sel = tri[(mat == m) & (fo == g)]
             if not len(sel):
                 continue
@@ -181,7 +187,7 @@ for ob, conuv, foco_fijo in ((base, True, None), (pintura, False, False), (pintu
             prim = np.full(len(u), len(inv)); np.minimum.at(prim, inv, np.arange(len(inv)))
             orden = np.argsort(prim); nuevo = np.empty(len(u), int); nuevo[orden] = np.arange(len(u))
             u = u[orden]; inv = nuevo[inv]
-            grupos.append({'m': nombres[m], 'foco': int(g), 'uv': int(conuv), 'v': len(u), 'i': len(inv)})
+            grupos.append({'m': nombres[m], 'giro': g, 'uv': int(conuv), 'v': len(u), 'i': len(inv)})
             buf_v.append(u); buf_i.append(inv)
 
 # Flujos separados por atributo y en diferencias, después gzip.

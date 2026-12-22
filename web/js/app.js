@@ -2,7 +2,7 @@
    CONTROLADOR SPA · THAKE STUDIO (web/js/app.js)
    - Navegación SPA con hash y alias.
    - Reproductor de Vimeo bajo demanda y galería de fotografías.
-   - Vista previa por fila en el índice de filmografía + enfoque 3D (thake:foco).
+   - Vista previa por fila en el índice de filmografía.
    - Tema oscuro/claro, conmutador 3D, buscador ⌘K y Call Sheet.
    ========================================================================== */
 import { iniciarMenuMovil, cerrarMenuMovil } from './menu-movil.js';
@@ -21,8 +21,9 @@ import {
 import * as animaciones from './animaciones.js';
 import {
   iniciarFondo3D, alternarFondo3D, fondo3DApagadoManual,
-  actualizarPreferenciaMovimiento, calcularProgresoPortada, VUELO_MS
+  actualizarPreferenciaMovimiento, calcularProgresoPortada, fijarAvance
 } from './fondo-3d.js';
+import { transitar, conMorphing } from './transito.js';
 import { renderInicio } from './vista-inicio.js';
 import { renderServicios } from './vista-servicios.js';
 import { renderTrabajos, pintarGrid } from './vista-trabajos.js';
@@ -106,8 +107,6 @@ async function copiarTexto(texto, mensajeOk = 'Copiado al portapapeles.') {
 
 const ctx = { ui, datos, esc, ico, icoTxt, formatoDuracion, mostrarToast, copiarTexto };
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let tFundido = 0;
-let tViaje = 0;
 
 /* ==================== NAVEGACIÓN SPA ==================== */
 
@@ -120,15 +119,49 @@ function aplicarHashInicial() {
 
 let cintaArrastro = false;
 
-function actualizarHeroScroll() {
+/* La portada tiene un solo avance, suavizado con un muelle sin rebote. De él
+   salen a la vez la cámara 3D, el rótulo y los textos: nada va por su cuenta. */
+const portada = { meta: 0, p: 0, v: 0, raf: 0, antes: 0 };
+
+function actualizarHeroScroll({ salto = false } = {}) {
   const raiz = document.documentElement;
   const y = window.scrollY;
   const hero = ui.vista === 'inicio' && $('#heroScrollEscena');
-  const p = hero && y > 0 && !sinMovimiento() ? calcularProgresoPortada(y, hero.offsetHeight, window.innerHeight) : 0;
   raiz.classList.toggle('desplazado', y > 0);
-  if (!hero) return;
-  const op1 = Math.min(1, Math.max(0, 1 - (p - .03) / .32));
-  const op2 = Math.min(1, Math.max(0, (p - .68) / .2));
+  portada.meta = hero && y > 0 && !sinMovimiento() ? calcularProgresoPortada(y, hero.offsetHeight, window.innerHeight) : 0;
+  if (!hero) { portada.p = portada.v = 0; fijarAvance(0); return; }
+  if (salto) {
+    portada.p = portada.meta;
+    portada.v = 0;
+    pintarPortada();
+  } else if (!portada.raf) {
+    portada.antes = 0;
+    portada.raf = requestAnimationFrame(avanzarPortada);
+  }
+}
+
+function avanzarPortada(ahora) {
+  portada.raf = 0;
+  const dt = Math.min(.034, portada.antes ? (ahora - portada.antes) / 1000 : .016);
+  portada.antes = ahora;
+  // Muelle con amortiguación crítica, integrado de forma exacta.
+  const w = 15;
+  const d = portada.p - portada.meta;
+  const e = Math.exp(-w * dt);
+  const c = portada.v + w * d;
+  portada.p = portada.meta + (d + c * dt) * e;
+  portada.v = (portada.v - w * c * dt) * e;
+  const quieto = Math.abs(portada.p - portada.meta) < .0003 && Math.abs(portada.v) < .002;
+  if (quieto) { portada.p = portada.meta; portada.v = 0; }
+  pintarPortada();
+  if (!quieto && ui.vista === 'inicio') portada.raf = requestAnimationFrame(avanzarPortada);
+}
+
+function pintarPortada() {
+  const p = portada.p;
+  fijarAvance(p);
+  const op1 = Math.min(1, Math.max(0, 1 - (p - .03) / .3));
+  const op2 = Math.min(1, Math.max(0, (p - .8) / .18));
   const f1 = $('#heroFase1');
   const f2 = $('#heroFase2');
   // Si el plano que tenía el foco desaparece, la guía sigue siendo accesible.
@@ -138,13 +171,14 @@ function actualizarHeroScroll() {
     $('[data-explorar]').focus({ preventScroll: true });
   }
   f1.style.opacity = op1;
-  f1.style.transform = `translate3d(0, ${(op1 - 1) * 46}px, 0)`;
+  f1.style.transform = `translate3d(0, ${((op1 - 1) * 54).toFixed(2)}px, 0)`;
   f1.inert = op1 < .1;
-  f2.style.opacity = op2;
-  f2.style.transform = `translate3d(0, ${(1 - op2) * 48}px, 0)`;
+  // Cada palabra del titular y cada bloque entra con su propio retraso.
+  f2.style.setProperty('--f', op2.toFixed(4));
+  f2.classList.toggle('activa', op2 > .001);
   f2.inert = op2 < .1;
-  raiz.style.setProperty('--avance', p.toFixed(4));
-  raiz.classList.toggle('hero-fase-2-activa', p >= .34);
+  $('.rotulo').style.setProperty('--avance', Math.min(1, p * 2.3).toFixed(4));
+  document.documentElement.classList.toggle('hero-fase-2-activa', p >= .34);
   const texto = $('[data-explorar] span:last-child');
   const siguiente = p >= .9 || sinMovimiento() ? 'Ver selección' : 'Explorar';
   if (texto.textContent !== siguiente) texto.textContent = siguiente;
@@ -161,7 +195,8 @@ function enlazarGiro() {
   };
   control.addEventListener('input', () => girar(control.value));
   $('.orbita-reset').addEventListener('click', () => girar(0));
-  let desde, inicial;
+  let desde, inicial, ultimoX = 0, ultimoT = 0, velocidad = 0;
+  const limitar = g => Math.max(-48, Math.min(48, g));
   zona.addEventListener('pointerdown', e => {
     if (e.button !== 0 || !e.isPrimary) return;
     desde = e.clientX;
@@ -170,8 +205,16 @@ function enlazarGiro() {
   });
   zona.addEventListener('pointermove', e => {
     if (zona.hasPointerCapture(e.pointerId)) {
-      girar(inicial + (desde - e.clientX) * 120 / zona.clientWidth);
+      girar(limitar(inicial + (desde - e.clientX) * 120 / zona.clientWidth));
+      velocidad = .7 * velocidad + .3 * (ultimoX - e.clientX) / Math.max(1, e.timeStamp - ultimoT);
+      ultimoX = e.clientX;
+      ultimoT = e.timeStamp;
     }
+  });
+  // Al soltar conserva parte del impulso; el muelle de la escena lo frena.
+  zona.addEventListener('pointerup', () => {
+    if (Math.abs(velocidad) > .15) girar(limitar(control.valueAsNumber + velocidad * 14));
+    velocidad = 0;
   });
 }
 
@@ -191,10 +234,9 @@ function actualizarIndicadorCinta(pista) {
   if (fill) {
     fill.style.transform = `scaleX(${maxScroll ? .12 + progreso * .88 : 1})`;
   }
-  window.dispatchEvent(new CustomEvent('thake:cinta', { detail: { progreso, indice: idx } }));
 }
 
-let cintaDrag = { pista: null, bajado: false, movido: false, startX: 0, startScroll: 0 };
+let cintaDrag = { pista: null, bajado: false, movido: false, startX: 0, startScroll: 0, x: 0, t: 0, v: 0 };
 let cintaDragGlobalListo = false;
 
 function enlazarCintaFilm() {
@@ -220,7 +262,9 @@ function enlazarCintaFilm() {
   // Arrastre físico con ratón / puntero (distingue drag > 8px de clic)
   pista.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch' || e.button !== 0) return;
+    animaciones.frenarCinta(pista);
     cintaDrag = {
+      x: e.clientX, t: e.timeStamp, v: 0,
       pista,
       bajado: true,
       movido: false,
@@ -238,10 +282,14 @@ function enlazarCintaFilm() {
       const dx = e.clientX - cintaDrag.startX;
       if (Math.abs(dx) > 8) cintaDrag.movido = true;
       cintaDrag.pista.scrollLeft = cintaDrag.startScroll - dx;
+      cintaDrag.v = .75 * cintaDrag.v + .25 * (cintaDrag.x - e.clientX) / Math.max(1, e.timeStamp - cintaDrag.t);
+      cintaDrag.x = e.clientX;
+      cintaDrag.t = e.timeStamp;
     });
-    const soltar = () => {
+    const soltar = e => {
       if (!cintaDrag.bajado) return;
       const mov = cintaDrag.movido;
+      if (mov && e.timeStamp - cintaDrag.t < 90) animaciones.lanzarCinta(cintaDrag.pista, cintaDrag.v);
       cintaDrag.pista?.classList.remove('arrastrando');
       cintaDrag.bajado = false;
       cintaDrag.pista = null;
@@ -271,12 +319,24 @@ function actualizarTrabajos() {
   animaciones.trasRender('trabajos');
 }
 
+// Cada foto viaja de su sitio en una disposición al que le toca en la siguiente.
+function reordenarTrabajos() {
+  const nombrar = si => {
+    for (const el of $$('#gridTrabajos [data-abrir-proyecto]')) {
+      const marco = $('.poster-marco, .film-frame, .indice-preview', el);
+      if (marco) marco.style.viewTransitionName = si ? `pieza-${el.dataset.abrirProyecto}` : '';
+    }
+  };
+  nombrar(true);
+  conMorphing(() => { actualizarTrabajos(); nombrar(true); }, { tipo: 'piezas' }).then(() => nombrar(false));
+}
+
 function pintarVistaActual() {
   const sec = $(`section.vista[data-vista="${ui.vista}"]`);
   if (!sec) return;
   // Medir la portada antes de insertar las galerías evita recalcular
   // toda la página de forma síncrona después de montar las miniaturas.
-  actualizarHeroScroll();
+  actualizarHeroScroll({ salto: true });
   RENDERERS[ui.vista]?.(sec, ctx);
   if (ui.vista === 'inicio') {
     $('#giroCamara').value = 0;
@@ -295,14 +355,9 @@ function actualizarNavActiva() {
   }
 }
 
-function restablecerFoco3D() {
-  window.dispatchEvent(new CustomEvent('thake:foco', { detail: { indice: -1 } }));
-}
-
-function navegar(destino, { empujarHash = true, extra = null } = {}) {
+function navegar(destino, { empujarHash = true, extra = null, luego = null } = {}) {
   cerrarMenuMovil();
   for (const dialogo of $$('dialog[open]')) dialogo.close();
-  restablecerFoco3D();
   const vistaAnterior = ui.vista;
   let vista = destino;
   if (ALIAS_HASH[destino]) {
@@ -325,41 +380,21 @@ function navegar(destino, { empujarHash = true, extra = null } = {}) {
     document.documentElement.dataset.vista = vista;
     actualizarNavActiva();
     pintarVistaActual();
+    animaciones.entrada(vista);
     main.focus({ preventScroll: true });
+    luego?.();
   };
 
   const main = $('#contenido');
   if (mismaVista && !extra && !ALIAS_HASH[destino]) {
     main.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: sinMovimiento() ? 'auto' : 'smooth' });
+    luego?.();
     return;
   }
-  clearTimeout(tFundido);
-  clearTimeout(tViaje);
-  const raiz = document.documentElement;
-  if (!main || sinMovimiento() || mismaVista) {
-    raiz.classList.remove('viajando-camara');
-    main?.classList.remove('fundiendo');
-    ejecutar();
-    return;
-  }
-
-  const conCamara3D = raiz.classList.contains('escena-interactiva');
+  if (sinMovimiento() || mismaVista) { ejecutar(); return; }
   actualizarNavActiva();
-  main.classList.add('fundiendo');
-  raiz.classList.toggle('viajando-camara', conCamara3D);
-  if (conCamara3D) {
-    window.dispatchEvent(new CustomEvent('thake:transicion', {
-      detail: { desde: vistaAnterior, hacia: vista }
-    }));
-  }
-
-  // El nuevo plano se hace legible en la frenada, una vez atravesada la óptica.
-  tFundido = setTimeout(() => {
-    ejecutar();
-    raiz.classList.remove('viajando-camara');
-    tViaje = setTimeout(() => main.classList.remove('fundiendo'), conCamara3D ? 90 : 0);
-  }, conCamara3D ? VUELO_MS * .57 : 170);
+  transitar({ desde: vistaAnterior, hacia: vista, cambiar: ejecutar });
 }
 
 /* ==================== TEMA Y 3D ==================== */
@@ -372,16 +407,27 @@ function actualizarBotonTema() {
     b.title = claro ? 'Modo oscuro' : 'Modo claro';
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--papel').trim();
 }
 
+let tLuz = 0;
 function alternarTema() {
   const claro = document.documentElement.dataset.theme === 'light';
   const siguiente = claro ? 'dark' : 'light';
-  document.documentElement.dataset.theme = siguiente;
+  const aplicar = () => {
+    document.documentElement.dataset.theme = siguiente;
+    $('#camaraOscura').media = claro ? 'all' : 'not all';
+    actualizarBotonTema();
+  };
   try { localStorage.setItem('thake-tema', siguiente); } catch { /* sin almacenamiento */ }
-  $('#camaraOscura').media = claro ? 'all' : 'not all';
-  actualizarBotonTema();
+  const raiz = document.documentElement;
+  if (raiz.classList.contains('escena-interactiva') && ui.vista === 'inicio' && !$('dialog[open]')) {
+    // La escena apaga y enciende sus focos; el papel cambia al mismo ritmo.
+    raiz.classList.add('cambiando-luz');
+    aplicar();
+    clearTimeout(tLuz);
+    tLuz = setTimeout(() => raiz.classList.remove('cambiando-luz'), 900);
+  } else conMorphing(aplicar, { tipo: 'luz' });
 }
 
 function actualizarBoton3D() {
@@ -394,8 +440,37 @@ function actualizarBoton3D() {
 
 /* ==================== MODAL DE PROYECTO ==================== */
 
-function abrirProyecto(id) {
-  restablecerFoco3D();
+let marcoFicha = null;
+const FOTO_FICHA = 'foto-ficha';
+
+/** La foto pulsada se convierte en la portada de la ficha, y vuelve al cerrarla. */
+function abrirProyecto(id, origen = null) {
+  marcoFicha = origen && $('.poster-marco, .film-frame, .indice-preview, img', origen);
+  if (marcoFicha) marcoFicha.style.viewTransitionName = FOTO_FICHA;
+  conMorphing(() => {
+    if (marcoFicha) marcoFicha.style.viewTransitionName = '';
+    montarFicha(id);
+    const portada = $('#modalProyectoCuerpo .video-portada');
+    if (marcoFicha && portada) portada.style.viewTransitionName = FOTO_FICHA;
+  }, { tipo: 'ficha' }).then(() => {
+    const portada = $('#modalProyectoCuerpo .video-portada');
+    if (portada) portada.style.viewTransitionName = '';
+  });
+}
+
+function cerrarFicha() {
+  const dlg = $('#modalProyecto');
+  if (!dlg.open) return;
+  const portada = $('.video-portada', dlg);
+  const marco = marcoFicha?.isConnected ? marcoFicha : null;
+  if (portada && marco) portada.style.viewTransitionName = FOTO_FICHA;
+  conMorphing(() => {
+    dlg.close();
+    if (portada && marco) marco.style.viewTransitionName = FOTO_FICHA;
+  }, { tipo: 'ficha' }).then(() => { if (marco) marco.style.viewTransitionName = ''; });
+}
+
+function montarFicha(id) {
   const t = datos.TRABAJOS.find(x => x.id === id);
   const dlg = $('#modalProyecto');
   const cuerpo = $('#modalProyectoCuerpo');
@@ -452,7 +527,7 @@ function entradasPaleta() {
       titulo: t.titulo,
       sub: `${t.cliente} · ${t.ratio}`,
       texto: t.resumen,
-      acc: () => { navegar('trabajos'); abrirProyecto(t.id); }
+      acc: () => navegar('trabajos', { luego: () => setTimeout(() => abrirProyecto(t.id), sinMovimiento() ? 0 : 750) })
     }))
   ];
 }
@@ -519,7 +594,7 @@ function enlazarEventos() {
         animaciones.desplazarA($('.inicio-cuerpo'));
       } else if (e.detail === 0) {
         window.scrollTo({ top: final, behavior: 'instant' });
-        actualizarHeroScroll();
+        actualizarHeroScroll({ salto: true });
         $('#heroFase2 button').focus({ preventScroll: true });
       } else {
         window.scrollTo({ top: final, behavior: 'smooth' });
@@ -546,9 +621,10 @@ function enlazarEventos() {
     if (btnServTab) {
       ui.servTab = btnServTab.dataset.servTab;
       if (location.hash !== `#${ui.servTab}`) history.pushState(null, '', `#${ui.servTab}`);
-      pintarVistaActual();
-      document.getElementById(btnServTab.id).focus();
-      animaciones.contenido($('#servContenido'));
+      conMorphing(() => {
+        pintarVistaActual();
+        document.getElementById(btnServTab.id).focus({ preventScroll: true });
+      }, { tipo: 'panel' });
       return;
     }
 
@@ -569,16 +645,14 @@ function enlazarEventos() {
     const btnTrabCat = t.closest('[data-trab-cat]');
     if (btnTrabCat) {
       ui.trabCat = btnTrabCat.dataset.trabCat;
-      actualizarTrabajos();
-      animaciones.contenido($('#gridTrabajos'));
+      reordenarTrabajos();
       return;
     }
 
     const btnTrabModo = t.closest('[data-trab-modo]');
     if (btnTrabModo) {
       ui.trabModo = btnTrabModo.dataset.trabModo;
-      actualizarTrabajos();
-      animaciones.contenido($('#gridTrabajos'));
+      reordenarTrabajos();
       return;
     }
 
@@ -608,7 +682,7 @@ function enlazarEventos() {
     const btnAbrirObra = t.closest('[data-abrir-proyecto]');
     if (btnAbrirObra) {
       if (cintaArrastro && btnAbrirObra.closest('.cinta-film-pista')) return;
-      abrirProyecto(btnAbrirObra.dataset.abrirProyecto);
+      abrirProyecto(btnAbrirObra.dataset.abrirProyecto, btnAbrirObra);
       return;
     }
 
@@ -629,9 +703,10 @@ function enlazarEventos() {
     if (btnLegalTab) {
       ui.legalTab = btnLegalTab.dataset.legalTab;
       if (location.hash !== `#${ui.legalTab}`) history.pushState(null, '', `#${ui.legalTab}`);
-      pintarVistaActual();
-      document.getElementById(btnLegalTab.id).focus();
-      animaciones.contenido($('#legalContenido'));
+      conMorphing(() => {
+        pintarVistaActual();
+        document.getElementById(btnLegalTab.id).focus({ preventScroll: true });
+      }, { tipo: 'panel' });
       return;
     }
 
@@ -644,7 +719,8 @@ function enlazarEventos() {
     const btnCerrarModal = t.closest('[data-cerrar-modal]');
     if (btnCerrarModal) {
       const id = btnCerrarModal.dataset.cerrarModal;
-      document.getElementById(id)?.close();
+      if (id === 'modalProyecto') cerrarFicha();
+      else document.getElementById(id)?.close();
       return;
     }
 
@@ -731,23 +807,21 @@ function enlazarEventos() {
     }
 
     if (t.tagName === 'DIALOG') {
-      t.close();
+      if (t.id === 'modalProyecto') cerrarFicha();
+      else t.close();
     }
   });
 
-  // Hover en filas del índice y tarjetas: pivote 3D
-  document.addEventListener('pointerover', e => {
-    const focoEl = e.target.closest('[data-foco-3d]');
-    if (focoEl) {
-      window.dispatchEvent(new CustomEvent('thake:foco', { detail: { indice: Number(focoEl.dataset.foco3d) } }));
-    }
-  });
-
-  document.addEventListener('pointerout', e => {
-    if (e.target.closest('[data-foco-3d]') && !e.relatedTarget?.closest?.('[data-foco-3d]')) {
-      restablecerFoco3D();
-    }
-  });
+  // El botón de showreel y el REC del modelo están conectados: al acercarse a
+  // cualquiera de los dos, la cámara enciende sus testigos.
+  const rec = e => {
+    const dentro = Boolean(e.target.closest?.('#inicio [data-abrir-reel]'));
+    window.dispatchEvent(new CustomEvent('thake:rec', { detail: dentro && e.type !== 'pointerout' && e.type !== 'focusout' }));
+  };
+  for (const tipo of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
+    document.addEventListener(tipo, e => { if (e.target.closest?.('#inicio [data-abrir-reel]')) rec(e); });
+  }
+  $('#modalProyecto').addEventListener('cancel', e => { e.preventDefault(); cerrarFicha(); });
 
   document.addEventListener('input', e => {
     if (e.target.id === 'inputBuscaTrabajo') {
@@ -806,10 +880,10 @@ function enlazarEventos() {
     }
   });
 
-  window.addEventListener('scroll', actualizarHeroScroll, { passive: true });
-  window.addEventListener('resize', actualizarHeroScroll, { passive: true });
+  window.addEventListener('scroll', () => actualizarHeroScroll(), { passive: true });
+  window.addEventListener('resize', () => actualizarHeroScroll({ salto: true }), { passive: true });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
-    actualizarHeroScroll();
+    actualizarHeroScroll({ salto: true });
     actualizarPreferenciaMovimiento().finally(actualizarBoton3D);
   });
 
@@ -849,6 +923,8 @@ function iniciar() {
   enlazarEventos();
   enlazarMedios();
   pintarVistaActual();
+  if (ui.vista !== 'inicio') animaciones.entrada(ui.vista);
+  animaciones.iniciarFlotante();
 
   // La cámara 3D llega cuando la página ya se ve y está libre: la imagen fija
   // tiene el mismo encuadre y la misma luz.
