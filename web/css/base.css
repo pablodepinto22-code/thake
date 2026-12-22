@@ -454,6 +454,13 @@ html[data-vista="legal"] .vista[data-vista="legal"] {
   font-size: clamp(2.55rem, 5.3vw, 5.8rem);
   margin-top: 8px;
 }
+/* Titulares de bloque largos: la tipografía de cartel solo funciona con pocas
+   palabras; con frases enteras baja de tamaño para no competir con el H1. */
+.bloque-cab h2.titulo-largo {
+  font-size: clamp(1.9rem, 3.4vw, 3.6rem);
+  max-width: 24ch;
+  text-wrap: balance;
+}
 
 .bloque-sep {
   padding-top: clamp(44px, 6vw, 86px);
@@ -760,6 +767,8 @@ dialog.modal::backdrop {
   .btn-ctrl { width: 36px; }
   .cab-contacto .ic { width: 14px; }
   .btn { padding-inline: 17px; min-height: 46px; font-size: 14px; }
-  .pie-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Pie: la marca ocupa la fila y los grupos de enlaces van de dos en dos. */
+  .pie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .pie-marca { grid-column: 1 / -1; }
   .titulo-seccion h1 { font-size: clamp(2.65rem, 12.8vw, 4.5rem); }
 }

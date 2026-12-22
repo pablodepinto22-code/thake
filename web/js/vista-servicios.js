@@ -74,7 +74,7 @@ export function renderServicios(raiz, ctx) {
           <div class="bloque-cab">
             <div>
               <span class="etiqueta">Metodología</span>
-              <h2 id="titProceso">${actual.tituloProceso ? esc(actual.tituloProceso) : 'Cómo trabajamos'}</h2>
+              <h2 id="titProceso"${(actual.tituloProceso || '').length > 32 ? ' class="titulo-largo"' : ''}>${actual.tituloProceso ? esc(actual.tituloProceso) : 'Cómo trabajamos'}</h2>
             </div>
           </div>
           ${actual.introProceso ? `<p class="proceso-intro">${esc(actual.introProceso)}</p>` : ''}

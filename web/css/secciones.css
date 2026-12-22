@@ -183,9 +183,17 @@
 
 .proceso-paso p {
   margin-top: 8px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--texto-2);
   line-height: 1.55;
+}
+/* Pasos sin título: el texto es el protagonista del paso. */
+.proceso-paso > p:first-child {
+  margin-top: 0;
+  font-size: clamp(15px, 1.15vw, 17px);
+  color: var(--texto);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .faq-lista {
