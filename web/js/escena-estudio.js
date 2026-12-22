@@ -220,13 +220,31 @@ export function vestirEstudio(T, escena, tiempo, movil) {
   }
   let cargaIniciada = false;
 
-  // La iluminación se evalúa en espacio de mundo. Las aristas de las piezas
-  // captan los reflejos de dos tiras de luz y el contraluz del plató.
-  const metal = (brillo, tinte = [1, 1, 1], mapa = null) =>
-    new T.ShaderMaterial({
+  /* Material físico simplificado para todo el cuerpo y el objetivo: un único
+     programa (una sola compilación) parametrizado por uniforms.
+     - Entorno de plató procedural: softbox principal, tiras de luz, techo y
+       dos contraluces naranjas de marca. El metal se define por lo que refleja.
+     - Fresnel de Schlick, rugosidad que ensancha los reflejos conservando la
+       energía, microtextura de chorreado y cepillado circular en el objetivo.
+     - Los rótulos son pintura sobre el metal y la pantalla, un LCD bajo cristal.
+     - Curva fílmica ACES y salida sRGB. */
+  const MATERIALES = {
+    anodizado: { base: [0.022, 0.022, 0.024], f0: [0.12, 0.12, 0.125], rugosidad: 0.36, micro: 1 },
+    mate: { base: [0.022, 0.022, 0.023], f0: [0.045, 0.045, 0.045], rugosidad: 0.62, micro: 0.6 },
+    cromo: { base: [0, 0, 0], f0: [0.66, 0.66, 0.68], rugosidad: 0.14, micro: 0.35 },
+    canto: { base: [0, 0, 0], f0: [0.42, 0.42, 0.43], rugosidad: 0.24, micro: 0.5 },
+    rojo: { base: [0.09, 0.012, 0.004], f0: [0.62, 0.13, 0.04], rugosidad: 0.28, micro: 0.5 },
+    pantalla: { base: [0, 0, 0], f0: [0.04, 0.04, 0.04], rugosidad: 0.04, micro: 0, emisivo: 1 }
+  };
+  const material = (tipo, mapa = null) => {
+    const m = MATERIALES[tipo];
+    return new T.ShaderMaterial({
       uniforms: {
-        brillo: { value: brillo },
-        tinte: { value: tinte },
+        base: { value: m.base },
+        f0: { value: m.f0 },
+        rugosidad: { value: m.rugosidad },
+        micro: { value: m.micro },
+        emisivo: { value: m.emisivo || 0 },
         rotulo: { value: mapa },
         marcado: { value: Boolean(mapa) },
         dia,
@@ -234,46 +252,132 @@ export function vestirEstudio(T, escena, tiempo, movil) {
       },
       vertexShader: vertBase,
       fragmentShader: `
-      uniform float brillo, dia, uPulso;
-      uniform vec3 tinte;
+      uniform vec3 base, f0;
+      uniform float rugosidad, micro, emisivo, dia, uPulso;
       uniform bool marcado;
       uniform sampler2D rotulo;
       varying vec2 vUv;
       varying vec3 vNormal, vWorldPos;
+
+      float hash1(float n) { return fract(sin(n) * 43758.5453); }
+      float ruido1(float x) {
+        float i = floor(x), f = fract(x);
+        return mix(hash1(i), hash1(i + 1.), f * f * (3. - 2. * f));
+      }
+      float hash3(vec3 p) {
+        p = fract(p * .3183099 + .1) * 17.;
+        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+      }
+      float ruido3(vec3 x) {
+        vec3 i = floor(x), f = fract(x);
+        f = f * f * (3. - 2. * f);
+        return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z);
+      }
+      // Softbox rectangular vista en la dirección r. La rugosidad ensancha el
+      // borde y reduce el pico en la misma proporción (energía constante).
+      float softbox(vec3 r, vec3 d, vec2 tam, float suave) {
+        float c = dot(r, d);
+        if (c <= 0.) return 0.;
+        vec3 u = normalize(cross(abs(d.y) > .9 ? vec3(0., 0., 1.) : vec3(0., 1., 0.), d));
+        vec3 w = cross(d, u);
+        vec2 q = abs(vec2(dot(r, u), dot(r, w)) / c);
+        vec2 e = 1. - smoothstep(tam - suave, tam + suave, q);
+        // Caída de la tela difusora: el centro es más intenso que los bordes.
+        vec2 k = min(q / tam, 1.);
+        float caida = 1. - .6 * dot(k, k) * .5;
+        return e.x * e.y * caida * (tam.x * tam.y) / ((tam.x + suave) * (tam.y + suave));
+      }
+      // Luces del plató: dirección, tamaño angular (tangentes) e intensidad.
+      #define CLAVE normalize(vec3(-.42, .7, .58))
+      #define RELLENO normalize(vec3(-.5, -.12, .86))
+      #define TIRA normalize(vec3(.92, .06, .38))
+      #define TECHO normalize(vec3(.02, 1., -.12))
+      #define CONTRA_D normalize(vec3(.78, .26, -.58))
+      #define CONTRA_I normalize(vec3(-.82, .14, -.56))
+      vec3 naranja() { return vec3(1., .3, .085) * (1. + 1.4 * uPulso); }
+      vec3 ciclorama(float y) {
+        float h = y * .5 + .5;
+        return mix(mix(vec3(.008, .006, .005), vec3(.034, .035, .04), h),
+                   mix(vec3(.05, .046, .042), vec3(.34, .335, .33), h), dia);
+      }
+      vec3 entorno(vec3 r, float s) {
+        vec3 c = ciclorama(r.y);
+        c += vec3(1., .97, .92) * mix(4., 3., dia) * softbox(r, CLAVE, vec2(.7, .42), s);
+        c += vec3(.9, .93, 1.) * mix(.3, .55, dia) * softbox(r, RELLENO, vec2(.95, .6), s);
+        c += vec3(.86, .92, 1.) * mix(3., 1.6, dia) * softbox(r, TIRA, vec2(.07, 1.6), s);
+        c += vec3(.95, .96, 1.) * mix(1.8, 1.3, dia) * softbox(r, TECHO, vec2(1.4, .1), s);
+        c += naranja() * mix(4.2, 1.5, dia) * softbox(r, CONTRA_D, vec2(.12, 1.6), s);
+        c += naranja() * mix(2.2, .7, dia) * softbox(r, CONTRA_I, vec2(.1, 1.2), s);
+        return c;
+      }
+      vec3 irradiancia(vec3 n) {
+        vec3 c = ciclorama(n.y) * 1.3;
+        c += vec3(1., .97, .92) * mix(1.5, 1.2, dia) * max(dot(n, CLAVE), 0.);
+        c += vec3(.9, .93, 1.) * mix(.22, .5, dia) * max(dot(n, RELLENO), 0.);
+        c += vec3(.86, .92, 1.) * mix(.5, .4, dia) * max(dot(n, TIRA), 0.);
+        c += naranja() * mix(.9, .35, dia) * max(dot(n, CONTRA_D), 0.);
+        c += naranja() * mix(.45, .2, dia) * max(dot(n, CONTRA_I), 0.);
+        return c;
+      }
+      vec3 aces(vec3 x) { return clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+
       void main() {
-        vec3 n = normalize(vNormal);
+        vec3 n = normalize(vNormal) * (gl_FrontFacing ? 1. : -1.);
         vec3 v = normalize(cameraPosition - vWorldPos);
-        vec3 r = reflect(-v,n);
-        float fresnel = pow(1.0 - abs(dot(n,v)), 3.0);
-        float lateral = smoothstep(-6., 6., vWorldPos.x);
-        float arriba = smoothstep(5., 18., vWorldPos.y);
-        float clave = clamp(dot(n,normalize(vec3(-.25,.78,.34))),0.,1.);
-        float luz = .017 + .016*arriba + .034*clave + .047*arriba*clave;
-        luz += .14*pow(max(r.y,0.),6.) + .42*pow(max(dot(r,normalize(vec3(-1.,1.,.04))),0.),14.);
-        luz += .11*pow(max(-r.y,0.),6.);
-        luz += .28*pow(max(dot(r,normalize(vec3(.25,1.,-.43))),0.),30.);
-        luz += fresnel*(.08+.55*arriba);
-        float grano = fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-        vec3 color = tinte * brillo * (luz*vec3(.88,.94,1.) + .025*dia);
-        color += (grano-.5) * (.028 + luz*.22);
-        vec3 contra = normalize(vec3(0.32,0.21,-1.0));
-        float lado = max(dot(contra,n),0.);
-        float roja = (.03+.16*lateral)*pow(lado,3.)+.72*pow(max(dot(r,contra),0.),22.);
-        roja += lateral * fresnel * (.54+arriba) + .13*pow(max(r.x,0.),32.);
-        color += vec3(1.,.19,.045) * roja * (.5+.5*brillo) * (.95+uPulso);
-        if(marcado) {
+        float rug = rugosidad;
+        float brillo = 1.;
+
+        // Chorreado del anodizado: microrelieve y manchas suaves de rugosidad.
+        // Se desvanece cuando un grano ocupa menos de un píxel (sin chispeo).
+        vec3 p = vWorldPos * 30.;
+        float nitidez = 1. - smoothstep(.25, .9, length(fwidth(p)));
+        n = normalize(n + micro * nitidez * .06 * (vec3(ruido3(p), ruido3(p + 17.), ruido3(p + 31.)) - .5));
+        rug = clamp(rug + micro * .1 * (ruido3(vWorldPos * 1.7) - .5), .03, 1.);
+
+        // Cepillado circular del mecanizado en el objetivo (delante del cuerpo).
+        vec2 eje = vWorldPos.xy - vec2(0., ${CENTRO_Y.toFixed(1)});
+        float enObjetivo = smoothstep(2.3, 2.6, vWorldPos.z) * step(length(eje), 5.6);
+        float coord = abs(n.z) > .7 ? length(eje) : vWorldPos.z;
+        float cepillo = ruido1(coord * 900.) * .6 + ruido1(coord * 170.) * .4;
+        float nitidezCepillo = 1. - smoothstep(.002, .012, fwidth(coord));
+        brillo *= mix(1., .8 + .4 * cepillo, enObjetivo * micro * nitidezCepillo);
+
+        vec3 col = base, esp = f0;
+        if (marcado) {
+          // Pintura de los grabados: dieléctrica y algo satinada.
           vec4 t = texture2D(rotulo, vUv);
-          color = mix(color, t.rgb * (.62 + .24*arriba + luz), t.a);
+          vec3 pintura = pow(t.rgb, vec3(2.2));
+          float a = t.a * (1. - emisivo);
+          col = mix(col, pintura * .8, a);
+          esp = mix(esp, vec3(.04), a);
+          rug = mix(rug, .5, a);
         }
-        gl_FragColor = vec4(color,1.);
+
+        vec3 r = reflect(-v, n);
+        float nv = clamp(dot(n, v), 0., 1.);
+        vec3 F = esp + (max(vec3(1. - rug), esp) - esp) * pow(1. - nv, 5.);
+        float suave = .02 + rug * rug * 1.1;
+        vec3 especular = entorno(r, suave) * F * brillo;
+        vec3 difusa = col * irradiancia(n) * (1. - F);
+        // Oclusión aproximada: las caras que miran al suelo y las del interior óptico.
+        float oclusion = mix(.55, 1., smoothstep(-1., .4, n.y)) * mix(.45, 1., smoothstep(2.8, 3.9, length(eje) + (1. - enObjetivo) * 9.));
+        vec3 color = (especular + difusa) * oclusion;
+        if (marcado && emisivo > 0.) color += pow(texture2D(rotulo, vUv).rgb, vec3(2.2)) * .85;
+
+        color = aces(color * 1.05);
+        color = pow(color, vec3(1. / 2.2));
+        color += (fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005837)))) - .5) / 255.;
+        gl_FragColor = vec4(color, 1.);
       }`,
       side: T.DoubleSide
     });
-  const matAnodizado = metal(0.88);
-  const matNegroMate = metal(0.44);
-  const matCromo = metal(2.4);
-  const matCanto = metal(1.38);
-  const matRojo = metal(4, [2.4, 0.39, 0.09]);
+  };
+  const matAnodizado = material('anodizado');
+  const matNegroMate = material('mate');
+  const matCromo = material('cromo');
+  const matCanto = material('canto');
+  const matRojo = material('rojo');
   const negro = new T.MeshBasicMaterial({ color: 0x040405 });
   const encendido = new T.MeshBasicMaterial({ color: 0xff4b20 });
   const camaraRig = crearGrupo();
@@ -372,7 +476,7 @@ export function vestirEstudio(T, escena, tiempo, movil) {
     g.fillText('A001   4K     16:9', 270, 565);
     for (let i = 0; i < 37; i++) g.fillRect(45 + 18 * i, 610, 12, 16);
   });
-  agregar(new T.PlaneGeometry(5.61, 4.98), metal(0.8, [1, 1, 1], pantalla), 6.2, 1.45, -2.64).rotation.y = Math.PI / 2;
+  agregar(new T.PlaneGeometry(5.61, 4.98), material('pantalla', pantalla), 6.2, 1.45, -2.64).rotation.y = Math.PI / 2;
   for (let i = 0; i < 4; i++) {
     for (let j = 0; j < 2; j++) {
       cilindro(0.39, 0.25, 6.18, -2 - j * 1.27, -0.32 - i * 1.12, i + j === 0 ? matRojo : matCanto).rotation.y =
@@ -445,7 +549,7 @@ export function vestirEstudio(T, escena, tiempo, movil) {
           }
       }
     });
-    return metal(0.85, [1, 1, 1], mapa);
+    return material('anodizado', mapa);
   }
   anillo(4.55, 3.03, 1.1, matCromo);
   anillo(4.8, 3.33, 0.41, matNegroMate);
@@ -532,7 +636,7 @@ export function vestirEstudio(T, escena, tiempo, movil) {
       g.restore();
     }
   });
-  const frontal = aro(4.22, 5.1, 14.36, metal(0.82, [1, 1, 1], placa));
+  const frontal = aro(4.22, 5.1, 14.36, material('mate', placa));
   // RingGeometry proyecta las UV en el disco unitario.
   frontal.rotation.z = 0.12;
   aro(4.1, 4.21, 14.36, matCanto);
